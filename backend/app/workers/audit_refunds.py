@@ -44,14 +44,17 @@ def handle_web_scan_refund(db: Any, task: AuditTask, result: Any, logger: Any) -
             debit = db.query(TokenTransaction).filter(
                 TokenTransaction.reference_id == task.id, TokenTransaction.transaction_type == "DEBIT_AUDIT"
             ).first()
-            amount = abs(debit.amount) if debit else 1
-            wallet.balance += amount
-            db.add(TokenTransaction(
-                wallet_id=wallet.id, transaction_type="CREDIT_REFUND", amount=amount,
-                balance_after=wallet.balance, reference_id=task.id,
-                note=f"Pengembalian {amount} token: pemindaian web tidak tersedia",
-            ))
-            logger.info("Task %s: %s token refunded because web scan was unavailable.", task.id, amount)
+            if not debit:
+                logger.warning("Task %s: DEBIT_AUDIT tidak ditemukan; refund web scan dilewati.", task.id)
+            else:
+                amount = abs(debit.amount)
+                wallet.balance += amount
+                db.add(TokenTransaction(
+                    wallet_id=wallet.id, transaction_type="CREDIT_REFUND", amount=amount,
+                    balance_after=wallet.balance, reference_id=task.id,
+                    note=f"Pengembalian {amount} token: pemindaian web tidak tersedia",
+                ))
+                logger.info("Task %s: %s token refunded because web scan was unavailable.", task.id, amount)
         note = getattr(result, "web_scan_note", None) or "Pemindaian web tidak tersedia"
         task.error_message = f"{WEB_UNAVAILABLE_MARK} {note}"
     except Exception as ref_err:  # noqa: BLE001

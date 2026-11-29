@@ -85,19 +85,28 @@ def handle_audit_failure(db: Any, audit_task_id: str, exc: Exception, logger: An
     db.commit()
 
 
-def clean_zombie_tasks(db: Any, threshold_minutes: int = 30) -> int:
+def clean_zombie_tasks(db: Any, threshold_minutes: int = 45) -> int:
     cutoff = datetime.now(UTC) - timedelta(minutes=threshold_minutes)
     stuck_processing = and_(
         AuditTask.status == "PROCESSING",
         or_(AuditTask.started_at < cutoff, and_(AuditTask.started_at.is_(None), AuditTask.created_at < cutoff)),
     )
     stuck_queued = and_(AuditTask.status == "QUEUED", AuditTask.created_at < cutoff)
-    zombie_tasks = db.query(AuditTask).filter(or_(stuck_processing, stuck_queued)).all()
+    zombie_tasks = (
+        db.query(AuditTask)
+        .filter(or_(stuck_processing, stuck_queued))
+        .with_for_update(skip_locked=True)
+        .all()
+    )
+    reaped = 0
     for task in zombie_tasks:
+        if task.status not in ("QUEUED", "PROCESSING"):
+            continue
         task.status = "FAILED"
         task.error_message = f"Task execution timed out after exceeding {threshold_minutes} minutes"
         task.completed_at = datetime.now(UTC)
         _refund_audit_debit(db, task, f"Automatic refund for timed out audit task {task.id}")
-    if zombie_tasks:
+        reaped += 1
+    if reaped:
         db.commit()
-    return len(zombie_tasks)
+    return reaped

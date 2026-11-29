@@ -159,7 +159,14 @@ async def test_get_wallet_returns_recent_transactions_and_webhook_logs_audit():
 @pytest.mark.asyncio
 async def test_document_delete_revokes_active_celery_tasks_and_logs_purge():
     doc = Document(id=uuid.uuid4(), user_id=uuid.uuid4(), original_filename="skripsi.pdf", stored_filename="")
-    db = _FakeDB(lambda _s: _FakeResult(items=["celery-task-123"]))
+    active_task = AuditTask(id=uuid.uuid4(), document_id=doc.id, status="PROCESSING", celery_task_id="celery-task-123")
+    calls = {"n": 0}
+
+    def handler(_s):
+        calls["n"] += 1
+        return _FakeResult(items=[active_task]) if calls["n"] == 1 else _FakeResult()
+
+    db = _FakeDB(handler)
     mock_celery = MagicMock()
 
     with patch("app.workers.celery_app.celery_app", mock_celery):

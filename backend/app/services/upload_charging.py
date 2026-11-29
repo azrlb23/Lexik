@@ -91,6 +91,42 @@ async def refund_failed_dispatch(
     )
 
 
+async def refund_active_tasks_for_document(db: AsyncSession, doc_id, user_id) -> list[str]:
+    """Kunci tugas aktif dokumen, batalkan + refund atomik, dan kembalikan daftar celery_task_id."""
+    from datetime import datetime, timezone
+
+    from app.models.audit import AuditTask
+
+    tasks = (
+        await db.execute(
+            select(AuditTask)
+            .where(AuditTask.document_id == doc_id, AuditTask.status.in_(["QUEUED", "PROCESSING"]))
+            .with_for_update()
+        )
+    ).scalars().all()
+    celery_ids: list[str] = []
+    now = datetime.now(timezone.utc)
+    for task in tasks:
+        if not hasattr(task, "status") or not hasattr(task, "celery_task_id"):
+            continue
+        task.status = "CANCELLED"
+        task.completed_at = now
+        c_id = getattr(task, "celery_task_id", None)
+        if isinstance(c_id, str) and c_id:
+            celery_ids.append(c_id)
+        debit = (
+            await db.execute(
+                select(TokenTransaction).where(
+                    TokenTransaction.reference_id == task.id,
+                    TokenTransaction.transaction_type == "DEBIT_AUDIT",
+                )
+            )
+        ).scalar_one_or_none()
+        if debit and abs(debit.amount) > 0:
+            await refund_failed_dispatch(db, task.id, user_id, abs(debit.amount), reason="Dokumen dihapus saat audit aktif")
+    return celery_ids
+
+
 async def estimate_upload(file: UploadFile, user_role: str | None) -> dict:
     """Menghitung kata dan biaya tanpa menyimpan berkas dan tanpa memotong saldo."""
     stored_fn, _, _, words, cost = await stage_upload(file, None)

@@ -202,7 +202,7 @@ def test_worker_refund_helpers_use_for_update():
     db2.query.side_effect = [q_wallet2, q_none2, q_debit2]
     res_obj = MagicMock(web_scan_available=False, web_scan_note="off")
     handle_web_scan_refund(db2, task, res_obj, MagicMock())
-    assert wallet.balance == 6
+    assert wallet.balance == 5
     q_wallet2.filter.return_value.with_for_update.assert_called_once()
 
 

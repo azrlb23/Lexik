@@ -55,10 +55,14 @@ class BillingService:
         pkg = resolve_package(package_id, token_amount)
         date_str = datetime.now(timezone.utc).strftime("%Y%m%d")  # noqa: UP017
         order_id = f"VT-{date_str}-{uuid.uuid4().hex[:12].upper()}"
-        snap_token = (
-            await create_snap_token(order_id, pkg["price"], pkg["name"], pkg["tokens"], customer or {})
-            or f"SNAP-{uuid.uuid4().hex}"
-        )
+        snap_token = await create_snap_token(order_id, pkg["price"], pkg["name"], pkg["tokens"], customer or {})
+        if not snap_token:
+            if settings.ENVIRONMENT.lower() == "production":
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail={"code": "BILLING_002", "message": "Layanan pembayaran sedang tidak tersedia. Coba lagi nanti."},
+                )
+            snap_token = f"SNAP-{uuid.uuid4().hex}"
 
         invoice = Invoice(
             user_id=user_id,

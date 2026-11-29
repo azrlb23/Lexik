@@ -392,9 +392,9 @@ class TestRemediationPhase4(unittest.IsolatedAsyncioTestCase):
     def test_tc_sec_27_reaper_zombie_task_cleanup(self):
         """
         [ROUND3-06] Pembersihan Task Zombie yang Menggantung di Status PROCESSING.
-        - Task yang berstatus PROCESSING melebihi ambang batas (> 30 menit) diubah ke FAILED dengan keterangan timeout.
+        - Task yang berstatus PROCESSING melebihi ambang batas (> 45 menit) diubah ke FAILED dengan keterangan timeout.
         - Kuota token yang sebelumnya didebit dikembalikan secara otomatis ke wallet pengguna (CREDIT_REFUND).
-        - Task yang masih berjalan normal (< 30 menit) atau berstatus QUEUED/SUCCESS tidak diubah.
+        - Task yang masih berjalan normal (< 45 menit) atau berstatus QUEUED/SUCCESS tidak diubah.
         """
         from app.workers.tasks import clean_zombie_tasks
 
@@ -457,7 +457,7 @@ class TestRemediationPhase4(unittest.IsolatedAsyncioTestCase):
                         self._conds.extend(conds)
                         return self
 
-                    def with_for_update(self):
+                    def with_for_update(self, **kwargs):
                         return self
 
                     def all(self):

@@ -16,7 +16,13 @@ from app.models.document import Document
 from app.models.wallet import TokenTransaction
 from app.services.audit_log_helper import record_token_debit
 from app.services.document_validator import validate_file, write_upload_stream
-from app.services.upload_charging import debit_wallet, refund_failed_dispatch, remove_stored_file, stage_upload
+from app.services.upload_charging import (
+    debit_wallet,
+    refund_active_tasks_for_document,
+    refund_failed_dispatch,
+    remove_stored_file,
+    stage_upload,
+)
 
 
 class DocumentService:
@@ -108,23 +114,14 @@ class DocumentService:
 
     @staticmethod
     async def delete_document(db: AsyncSession, doc: Document) -> None:
-        """Hard-delete: revoke task aktif, berkas fisik, percakapan asisten, lalu baris dokumen."""
-        active_tasks = (
-            await db.execute(
-                select(AuditTask.celery_task_id).where(
-                    AuditTask.document_id == doc.id,
-                    AuditTask.status.in_(["QUEUED", "PROCESSING"]),
-                    AuditTask.celery_task_id.isnot(None),
-                )
-            )
-        ).scalars().all()
-        if active_tasks:
+        """Hard-delete: kunci & refund tugas aktif, revoke Celery, hapus berkas fisik, lalu cascade."""
+        celery_ids = await refund_active_tasks_for_document(db, doc.id, doc.user_id)
+        if celery_ids:
             with contextlib.suppress(Exception):
                 from app.workers.celery_app import celery_app
 
-                for c_id in active_tasks:
-                    if isinstance(c_id, str) and c_id:
-                        celery_app.control.revoke(c_id, terminate=True)
+                for c_id in celery_ids:
+                    celery_app.control.revoke(c_id, terminate=True)
 
         if doc.stored_filename:
             file_path = os.path.join(settings.UPLOAD_DIR, doc.stored_filename)
