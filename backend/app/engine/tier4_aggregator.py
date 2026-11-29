@@ -13,6 +13,7 @@ from app.engine.tier1_lexical import LexicalAnalysisResult, WinnowingLexicalEngi
 from app.engine.tier2_semantic import SemanticAnalysisResult, SemanticEngine
 from app.engine.tier3_stylometric import StylometricAnalysisResult, StylometricEngine
 from app.engine.tier4_annotation_builder import HeatmapAnnotationData, build_heatmap_annotations
+from app.engine.tier4_weights import normalize_weights
 from app.engine.tier4_source_builder import (
     MatchedSourceData,
     aggregate_matched_sources,
@@ -56,9 +57,11 @@ class HybridAggregator:
         web_scanner: GeminiWebScanner | None = None,
         citation_verifier: CitationVerifier | None = None,
     ):
-        self.w_lexical = settings.SIMILARITY_LEXICAL_WEIGHT if w_lexical is None else w_lexical
-        self.w_semantic = settings.SIMILARITY_SEMANTIC_WEIGHT if w_semantic is None else w_semantic
-        self.w_stylometric = settings.SIMILARITY_STYLO_WEIGHT if w_stylometric is None else w_stylometric
+        self.w_lexical, self.w_semantic, self.w_stylometric = normalize_weights(
+            settings.SIMILARITY_LEXICAL_WEIGHT if w_lexical is None else w_lexical,
+            settings.SIMILARITY_SEMANTIC_WEIGHT if w_semantic is None else w_semantic,
+            settings.SIMILARITY_STYLO_WEIGHT if w_stylometric is None else w_stylometric,
+        )
         self.preprocessor = TextPreprocessor()
         self.tier1_engine = WinnowingLexicalEngine()
         self.tier2_engine = SemanticEngine()

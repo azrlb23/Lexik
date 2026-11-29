@@ -252,6 +252,7 @@ class TestStylometricEngine(unittest.TestCase):
             SentenceSpan(index=1, text="Penggunaan model pembelajaran mesin memberikan dampak signifikan terhadap efisiensi analisis data berskala besar di kampus.", start_char=105, end_char=210, word_count=13),
             SentenceSpan(index=2, text="Secara keseluruhan dapat disimpulkan bahwa implementasi platform digital membawa banyak kemudahan bagi seluruh mahasiswa aktif.", start_char=215, end_char=325, word_count=13),
             SentenceSpan(index=3, text="Penting untuk dicatat bahwa tata kelola teknologi informasi membutuhkan komitmen berkelanjutan dari setiap pemangku kepentingan.", start_char=330, end_char=440, word_count=13),
+            SentenceSpan(index=4, text="Selain itu pengembangan sistem akademik berbasis kecerdasan buatan menuntut evaluasi berkala terhadap kualitas hasil deteksi.", start_char=445, end_char=560, word_count=13),
         ]
         full_text = " ".join(s.text for s in ai_sentences)
 

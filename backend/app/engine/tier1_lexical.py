@@ -82,7 +82,10 @@ class WinnowingLexicalEngine:
             source_info: dict[str, dict[str, str]] = {}
             for h in s_matched:
                 for ref in corpus_index.get(h, []):
-                    d_id = str(ref.get("doc_id", "corpus-doc"))
+                    raw_id = ref.get("doc_id")
+                    if not raw_id:
+                        continue
+                    d_id = str(raw_id)
                     doc_hits.setdefault(d_id, set()).add(h)
                     source_info.setdefault(d_id, {
                         "title": ref.get("title", "Dokumen Korpus Pembanding"),
@@ -124,7 +127,7 @@ class WinnowingLexicalEngine:
             hit = corpus_hits.setdefault(best_id, {"corpus_doc_id": best_id, "title": best_info["title"], "category": best_info["category"], "match_count": 0})
             hit["match_count"] += len(best_hashes)
 
-        meaningful = max(1, len([s for s in sentences if not s.is_citation]))
+        meaningful = max(1, len([s for s in sentences if not s.is_citation and not is_heading_or_too_short(s.text)]))
         tuned_t1 = round(min(100.0, (sum(m.similarity for m in sentence_matches) / meaningful) * 100.0), 2) if sentence_matches else 0.0
         return LexicalAnalysisResult(
             score_t1=tuned_t1, doc_fingerprints=doc_fps, matched_fingerprints=matched_fps,

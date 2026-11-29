@@ -5,6 +5,7 @@ from typing import ClassVar
 
 from app.engine.evasion_guard import detect_style_shift_blocks
 from app.engine.preprocessor import SentenceSpan, TextPreprocessor
+from app.engine.tier3_calibration import MIN_VALID_SENTENCES_FOR_T3, calibrated_burstiness_factor
 from app.engine.tier3_patterns import AI_TRANSITION_MARKERS, detect_sentence_ai_signals
 
 
@@ -101,9 +102,10 @@ class StylometricEngine:
             return StylometricAnalysisResult(0.0, 0.0, 0.0, 0.0, 0.0, 0, 0, False)
         mu, sigma, burstiness = self.calculate_sentence_length_stats(sentences)
         ttr, total_words, unique_words = self.calculate_type_token_ratio(original_text)
-        b_norm = (self.burstiness_threshold - burstiness) / (self.burstiness_threshold + 0.60)
-        b_factor = max(0.0, min(1.0, b_norm)) if burstiness < self.burstiness_threshold else 0.0
         valid_spans = [s for s in sentences if not s.is_citation and s.word_count > 0]
+        if len(valid_spans) < MIN_VALID_SENTENCES_FOR_T3:
+            return StylometricAnalysisResult(0.0, burstiness, mu, sigma, ttr, total_words, unique_words, False)
+        b_factor = calibrated_burstiness_factor(burstiness, self.burstiness_threshold)
         sentence_signals: dict[int, list[tuple[str, float, str]]] = {}
         marker_hits = structural_hits = 0
         for s in valid_spans:

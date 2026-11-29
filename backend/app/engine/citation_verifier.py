@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from app.engine.bibliography_parser import BibliographyEntry, parse_bibliography_entries
+from app.engine.bibliography_parser import BibliographyEntry, parse_bibliography_with_meta
 from app.engine.citation_api_clients import verify_doi_entry, verify_search_entry
 
 logger = logging.getLogger(__name__)
@@ -66,7 +66,11 @@ class CitationVerifier:
         return sorted(findings, key=lambda f: f.start_char)
 
     def verify_document(self, original_text: str) -> list[CitationFinding]:
-        entries = parse_bibliography_entries(original_text, max_entries=self.max_entries)
+        entries, total, truncated = parse_bibliography_with_meta(original_text, max_entries=self.max_entries)
+        self.last_total_entries = total
+        self.last_truncated = truncated
+        if truncated:
+            logger.info("Daftar pustaka terpotong: %s dari %s entri diverifikasi", len(entries), total)
         return self.verify_entries(entries) if entries else []
 
 
@@ -76,10 +80,12 @@ def merge_citation_annotations(
     for f in findings:
         if f.status not in ("UNVERIFIED", "MISMATCHED_DOI"):
             continue
+        is_ai_flag = f.status == "MISMATCHED_DOI"
         overlaps = [a for a in annotations if int(a["start"]) < f.end_char and int(a["end"]) > f.start_char]
         if overlaps:
             for overlap in overlaps:
-                overlap["ai_flag"] = True
+                if is_ai_flag:
+                    overlap["ai_flag"] = True
                 prev = overlap.get("ai_reason")
                 overlap["ai_reason"] = f"{prev}; {f.reason}" if prev else f.reason
                 overlap["ai_score"] = max(float(overlap.get("ai_score") or 0.0), f.confidence_score)
@@ -88,6 +94,6 @@ def merge_citation_annotations(
                 "start": f.start_char, "end": f.end_char, "tier": "T3", "color": "YELLOW",
                 "similarity": round(f.confidence_score, 2), "source_title": "Verifikasi Sitasi Daftar Pustaka",
                 "text_snippet": f.raw_text, "source_chunk_id": None, "source_url": f.matched_url,
-                "reason": f.reason, "ai_flag": True, "ai_reason": f.reason, "ai_score": f.confidence_score,
+                "reason": f.reason, "ai_flag": is_ai_flag, "ai_reason": f.reason, "ai_score": f.confidence_score,
             })
     return sorted(annotations, key=lambda a: int(a["start"]))
