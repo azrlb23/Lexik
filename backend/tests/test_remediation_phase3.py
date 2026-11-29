@@ -219,9 +219,12 @@ class TestRemediationPhase3TDD(unittest.IsolatedAsyncioTestCase):
 
         mock_db = MockAsyncSession(execute_handler=exec_handler)
 
+        from app.schemas.auth import DeleteAccountRequest
+
         mock_response = Response()
+        user.password_hash = None
         api_resp = await auth_router.delete_own_account(
-            response=mock_response, current_user=user, db=mock_db
+            response=mock_response, req=DeleteAccountRequest(confirm=True), current_user=user, db=mock_db
         )
 
         # 1. Seluruh berkas fisik naskah milik user terhapus dari disk

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_writer
 from app.api.v1.chat_common import charge_ai_usage, get_owned_sentence, read_wallet
 from app.core.database import get_db
+from app.core.rate_limiter import rate_limiter
 from app.models.audit import AuditReport, AuditSentence
 from app.models.user import User
 from app.schemas.chat import (
@@ -55,6 +56,11 @@ async def apply_paraphrase(
         raise HTTPException(status_code=403, detail="PREMIUM_REQUIRED: Fitur parafrase hanya tersedia untuk akun Premium.")
     await get_owned_sentence(db, payload.sentence_id, current_user.id)
     check_standalone_shape(payload.selected_text)
+    if len(payload.selected_text) > 3000:
+        raise HTTPException(status_code=400, detail="Teks pengganti maksimal 3.000 karakter.")
+    allowed, _ = await rate_limiter.check(f"recheck_daily:{current_user.id}", limit=60, window_s=86400)
+    if not allowed:
+        raise HTTPException(status_code=429, detail="Batas harian pemeriksaan ulang parafrase tercapai.")
     async with ai_user_slot(current_user.id, limit=1):
         verdict = await asyncio.to_thread(recheck_replacement, payload.selected_text)
     if not verdict.passed:

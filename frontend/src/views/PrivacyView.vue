@@ -20,6 +20,10 @@ const sections = [
     title: "5. Halaman verifikasi publik",
     body: "Halaman verifikasi sertifikat hanya menampilkan judul berkas, nama yang disamarkan (nama depan dan satu inisial), tanggal pemeriksaan, dan skor. Isi naskah tidak pernah ditampilkan.",
   },
+  {
+    title: "6. Pemroses pihak ketiga dan dasar hukum (UU PDP)",
+    body: "Untuk menjalankan pemeriksaan plagiarisme web, evaluasi gaya bahasa, dan asisten parafrase sesuai persetujuan Anda saat mengunggah atau memakai fitur AI (UU PDP No. 27/2022), potongan kalimat atau kueri penelusuran dapat dikirim secara terenkripsi ke pemroses pihak ketiga berikut: Google Gemini, DeepSeek, OpenRouter (jalur berbayar tanpa pelatihan publik), dan DuckDuckGo Search, serta Midtrans untuk pemrosesan pembayaran token.",
+  },
 ];
 
 </script>

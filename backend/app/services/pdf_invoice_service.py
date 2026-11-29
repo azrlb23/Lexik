@@ -4,6 +4,7 @@ import html
 import io
 import re
 from typing import Any
+from urllib.parse import quote
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -36,7 +37,7 @@ def generate_invoice_pdf(
     base_url = (verify_base_url or settings.FRONTEND_URL).rstrip("/")
     safe_order_id = html.escape(str(order_id or "ORDER-UNKNOWN"))
     safe_user_name = html.escape(str(user_name or "Pengguna VeriText"))
-    safe_user_email = html.escape(str(user_email or "user@veritext.ai"))
+    safe_user_email = html.escape(str(user_email or "-"))
     safe_package_name = html.escape(str(package_name or "Paket Token"))
     safe_status = str(status or "PENDING").upper()
     safe_payment_method = html.escape(str(payment_method or "Midtrans Snap Gateway"))
@@ -72,7 +73,7 @@ def generate_invoice_pdf(
         ),
         Spacer(1, 16),
         build_qr_table(
-            f"{base_url}/verify?type=invoice&order_id={safe_order_id}&invoice_id={invoice_id}",
+            f"{base_url}/verify?type=invoice&order_id={quote(str(order_id or ''), safe='')}&invoice_id={quote(str(invoice_id or ''), safe='')}",
             invoice_id, safe_order_id, styles_dict["body_style"], styles_dict["body_bold"], styles,
         ),
         Spacer(1, 14),

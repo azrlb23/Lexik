@@ -1,23 +1,19 @@
 import re
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.services.session_revocation import end_all_sessions
-from app.api.deps import get_current_user
+from app.api.deps import get_current_writer
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import get_password_hash, verify_password
 from app.models.session import Session
 from app.models.user import User
 from app.models.wallet import TokenWallet
-from app.schemas.auth import (
-    ChangePasswordRequest,
-    UserProfileResponse,
-    UserProfileUpdate,
-)
+from app.schemas.auth import ChangePasswordRequest, DeleteAccountRequest, UserProfileResponse, UserProfileUpdate
 from app.schemas.common import APIResponse
 from app.services.auth_service import AuthService
 
@@ -101,7 +97,7 @@ async def get_user_wallet_info(db: AsyncSession, user_id) -> tuple[int, int, int
 @helpers_router.patch("/profile", response_model=APIResponse[UserProfileResponse])
 async def update_profile(
     req: UserProfileUpdate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     if req.full_name is not None:
@@ -116,7 +112,7 @@ async def update_profile(
 @helpers_router.post("/change-password", response_model=APIResponse[dict])
 async def change_password(
     req: ChangePasswordRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     if not verify_password(req.old_password, current_user.password_hash):
@@ -131,13 +127,18 @@ async def change_password(
 @helpers_router.delete("/me", response_model=APIResponse[dict])
 async def delete_own_account(
     response: Response,
-    current_user: User = Depends(get_current_user),
+    req: DeleteAccountRequest | None = Body(default=None),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
+    if getattr(current_user, "password_hash", None):
+        if not req or not req.password or not verify_password(req.password, current_user.password_hash):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Kata sandi konfirmasi salah atau wajib diisi.")
+    elif not req or not req.confirm:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Konfirmasi penghapusan akun wajib diisi.")
     await AuthService.delete_user_account(db, current_user)
     clear_refresh_cookie(response)
-    msg = "Akun dan seluruh data pribadi naskah Anda telah dihapus secara permanen"
-    return APIResponse(message=msg, data={})
+    return APIResponse(message="Akun dan seluruh data pribadi naskah Anda telah dihapus secara permanen", data={})
 
 
 delete_my_account = delete_own_account

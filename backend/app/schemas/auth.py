@@ -73,3 +73,8 @@ class GoogleCompleteRequest(BaseModel):
     ticket: str = Field(..., min_length=1)
     full_name: str = Field(..., min_length=2, max_length=255)
     password: str = Field(..., min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str | None = None
+    confirm: bool = False

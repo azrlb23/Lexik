@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import logging
 import re
 from pathlib import Path
 from typing import Any
@@ -83,9 +84,7 @@ def _replace_para(para: Any, pairs: list[tuple[str, str]]) -> None:
             para.text = para.text.replace(target, new_t, 1)
 
 
-def _render_docx_bytes(
-    report: AuditReport, sentences: list[AuditSentence], structured_text: str, modified: list[str]
-) -> bytes:
+def _render_docx_bytes(report: AuditReport, sentences: list[AuditSentence], structured_text: str, modified: list[str]) -> tuple[bytes, bool]:
     docx_path = _resolve_docx_path(report)
     if docx_path is not None:
         pairs = [
@@ -103,15 +102,15 @@ def _render_docx_bytes(
             if all(_norm_ws(m) in extracted for m in modified if _norm_ws(m)):
                 buf = io.BytesIO()
                 doc_obj.save(buf)
-                return buf.getvalue()
-        except Exception:
-            pass
+                return buf.getvalue(), False
+        except Exception as exc:  # noqa: BLE001
+            logging.getLogger(__name__).warning("DOCX in-place export fallback ke plain-text: %s", exc)
     out = docx.Document()
     for block in (b.strip() for b in structured_text.split("\n\n") if b.strip()):
         out.add_heading(block, level=2) if _is_heading(block) else out.add_paragraph(block)
     buf = io.BytesIO()
     out.save(buf)
-    return buf.getvalue()
+    return buf.getvalue(), True
 
 
 def _render_pdf_bytes(structured_text: str) -> bytes:
@@ -141,8 +140,11 @@ def build_revised_document_response(report: AuditReport, sentences: list[AuditSe
     if not structured_text or not structured_text.strip():
         raise HTTPException(status_code=400, detail="EMPTY_DOCUMENT: Naskah tidak memiliki konten untuk diekspor.")
     modified = [(getattr(s, "current_text", None) or "").strip() for s in sentences if getattr(s, "is_modified", False) and (getattr(s, "current_text", None) or "").strip()]
-    raw_bytes = _render_docx_bytes(report, sentences, structured_text, modified) if fmt_clean == "docx" else _render_pdf_bytes(structured_text)
+    raw_bytes, used_fallback = _render_docx_bytes(report, sentences, structured_text, modified) if fmt_clean == "docx" else (_render_pdf_bytes(structured_text), False)
     verify_export_integrity(raw_bytes, fmt_clean, modified, structured_text)
     filename = _safe_filename(getattr(report, "document_title", None), fmt_clean)
     media_type = _DOCX_MIME if fmt_clean == "docx" else "application/pdf"
-    return StreamingResponse(io.BytesIO(raw_bytes), media_type=media_type, headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-cache"})
+    headers = {"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-cache"}
+    if used_fallback:
+        headers["X-Export-Fallback"] = "plain-text"
+    return StreamingResponse(io.BytesIO(raw_bytes), media_type=media_type, headers=headers)

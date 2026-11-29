@@ -22,6 +22,9 @@ from app.schemas.auth import UserLoginRequest, UserRegisterRequest
 from app.services.email_verification import schedule_verification_email
 from app.services.auth_session_helper import purge_user_account
 
+_DUMMY_BCRYPT_HASH = get_password_hash("veritext-dummy-timing-guard-2026!")
+_AUTH_FAIL_DETAIL = "AUTH_001: Email atau kata sandi salah."
+
 
 class AuthService:
     delete_user_account = staticmethod(purge_user_account)
@@ -69,16 +72,15 @@ class AuthService:
         email_clean = req.email.lower().strip()
         user = (await db.execute(select(User).where(User.email == email_clean))).scalar_one_or_none()
         if not user:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+            verify_password(req.password, _DUMMY_BCRYPT_HASH)
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_AUTH_FAIL_DETAIL)
 
         now = datetime.now(timezone.utc)  # noqa: UP017
         if user.lockout_until:
             lockout_time = user.lockout_until if user.lockout_until.tzinfo else user.lockout_until.replace(tzinfo=timezone.utc)  # noqa: UP017
             if lockout_time > now:
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail="Account is temporarily locked due to multiple failed login attempts. Please try again later.",
-                )
+                verify_password(req.password, _DUMMY_BCRYPT_HASH)
+                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_AUTH_FAIL_DETAIL)
             user.failed_login_count = 0
             user.lockout_until = None
 
@@ -87,7 +89,7 @@ class AuthService:
             if user.failed_login_count >= 5:
                 user.lockout_until = now + timedelta(minutes=15)
             await db.commit()
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=_AUTH_FAIL_DETAIL)
 
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is currently inactive or suspended")

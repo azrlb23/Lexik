@@ -15,8 +15,9 @@ _LOCK_DETAIL = "Terlalu banyak percobaan masuk yang gagal untuk akun ini. Coba l
 _LOCAL: dict[str, tuple[int, float]] = {}
 
 
-def _key(email: str) -> str:
-    return f"login_fail:{(email or '').lower().strip()}"
+def _key(email: str, ip_address: str | None = None) -> str:
+    ip_part = f":{(ip_address or '').strip()}" if ip_address else ""
+    return f"login_fail:{(email or '').lower().strip()}{ip_part}"
 
 
 def _local_count(key: str) -> int:
@@ -47,15 +48,15 @@ async def _redis_call(op: str, key: str) -> int | None:
         return None
 
 
-async def check_login_lock(email: str) -> None:
-    key = _key(email)
+async def check_login_lock(email: str, ip_address: str | None = None) -> None:
+    key = _key(email, ip_address)
     count = await _redis_call("get", key)
     if (_local_count(key) if count is None else count) >= MAX_LOGIN_FAILURES:
         raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=_LOCK_DETAIL)
 
 
-async def record_login_failure(email: str) -> None:
-    key = _key(email)
+async def record_login_failure(email: str, ip_address: str | None = None) -> None:
+    key = _key(email, ip_address)
     if await _redis_call("incr", key) is None:
         count, exp = _LOCAL.get(key, (0, 0.0))
         _LOCAL[key] = (count + 1, exp if exp > time.time() else time.time() + LOCKOUT_WINDOW_S)
@@ -63,7 +64,7 @@ async def record_login_failure(email: str) -> None:
             _LOCAL.pop(next(iter(_LOCAL)))
 
 
-async def clear_login_failures(email: str) -> None:
-    key = _key(email)
+async def clear_login_failures(email: str, ip_address: str | None = None) -> None:
+    key = _key(email, ip_address)
     _LOCAL.pop(key, None)
     await _redis_call("del", key)

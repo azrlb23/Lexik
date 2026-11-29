@@ -11,13 +11,14 @@ const authStore = useAuthStore();
 const { showNotification } = useNotification();
 const open = ref(false);
 const typed = ref("");
+const password = ref("");
 const busy = ref(false);
 const confirmed = computed(() => typed.value.trim().toUpperCase() === "HAPUS");
 
 async function removeAccount() {
   busy.value = true;
   try {
-    await authService.deleteAccount();
+    await authService.deleteAccount({ password: password.value || undefined, confirm: true });
     await authStore.logout();
     showNotification("Akun dan seluruh naskah Anda sudah dihapus.", "info");
     router.push("/");
@@ -48,7 +49,10 @@ async function removeAccount() {
       <div class="w-full max-w-md rounded-[32px] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
         <h3 id="hapus-konfirmasi" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Yakin menghapus akun?</h3>
         <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
-        <div class="mt-6"><AuthField id="hapus-ketik" v-model="typed" label="Ketik HAPUS" /></div>
+        <div class="mt-6 space-y-4">
+          <AuthField id="hapus-ketik" v-model="typed" label="Ketik HAPUS" />
+          <AuthField id="hapus-sandi" v-model="password" type="password" label="Kata sandi akun (kosongkan jika login Google tanpa sandi)" />
+        </div>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" class="vt-btn-light inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold" @click="open = false">Batal</button>
           <button

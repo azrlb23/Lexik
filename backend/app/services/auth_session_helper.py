@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import contextlib
 import os
+import secrets
+from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
 from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.security import get_password_hash
 from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.audit_log import AuditLog
 from app.models.chat import ChatSession, ChatSessionDocument
@@ -104,3 +107,13 @@ async def purge_user_account(db: AsyncSession, user: User) -> None:
     await db.execute(update(AuditLog).where(AuditLog.actor_id == user.id).values(actor_id=None))
     await db.delete(user)
     await db.commit()
+
+
+async def reclaim_unverified_account_via_google(db: AsyncSession, user: User) -> None:
+    """H5: Klaim ulang akun lokal yang belum terverifikasi saat login Google sah."""
+    if user.email_verified_at is not None:
+        return
+    user.email_verified_at = datetime.now(timezone.utc)
+    user.password_hash = get_password_hash(secrets.token_urlsafe(32))
+    user.token_version = (user.token_version or 0) + 1
+    await db.execute(delete(Session).where(Session.user_id == user.id))

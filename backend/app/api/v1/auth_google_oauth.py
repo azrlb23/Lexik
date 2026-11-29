@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta, timezone
 import secrets
 import sys
-from urllib.parse import quote
 import uuid
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -11,10 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.auth_google_signup import create_google_session, exchange_google_code
 from app.api.v1.auth_helpers import format_user_profile, get_user_wallet_info, set_refresh_cookie
-from app.api.v1.auth_oauth_codes import (
-    bind_oauth_state_cookie, clear_oauth_state_cookie, consume_oauth_exchange_code,
-    store_oauth_exchange_code, verify_oauth_state_cookie,
-)
+from app.api.v1.auth_oauth_codes import bind_oauth_state_cookie, clear_oauth_state_cookie, consume_oauth_exchange_code, store_oauth_exchange_code, verify_oauth_state_cookie
+from app.services.auth_session_helper import reclaim_unverified_account_via_google
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limiter import extract_client_ip
@@ -103,6 +101,7 @@ async def google_callback(
     if user:
         if not user.is_active:
             return _redirect_err("Akun Anda telah dinonaktifkan")
+        await reclaim_unverified_account_via_google(db, user)
         _, rt = await create_google_session(db, user, "Google-SSO-Client", extract_client_ip(request) if request else None)
         one_time_code = await store_oauth_exchange_code(str(user.id), rt)
         return _redirect(f"{settings.FRONTEND_URL}/auth/callback?code={quote(one_time_code)}")
@@ -146,5 +145,6 @@ async def google_verify_token(req: GoogleVerifyRequest, request: Request = None,
         raise HTTPException(status.HTTP_409_CONFLICT, {"code": "SIGNUP_REQUIRED", "signup_ticket": create_signup_ticket(email=email, name=full_name)})
     if not user.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Akun Anda dinonaktifkan")
+    await reclaim_unverified_account_via_google(db, user)
     at, rt = await create_google_session(db, user, "Google-Identity-Services", extract_client_ip(request) if request else None)
     return await _oauth_token_response(db, user, at, rt, response)

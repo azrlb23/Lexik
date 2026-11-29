@@ -77,18 +77,26 @@ def test_annotated_pdf_raises_400_for_empty_document():
     assert "EMPTY_DOCUMENT" in exc.value.detail
 
 
-async def test_preview_pdf_endpoint_allows_free_owner():
+async def test_preview_pdf_endpoint_blocks_free_owner_and_allows_premium():
     free_user = User(id=uuid.uuid4(), role="FREE")
+    prem_user = User(id=uuid.uuid4(), role="PREMIUM")
     s0 = _sent(0, "Paragraf uji <a & b>.", start=0, end=21)
     task = SimpleNamespace(id=uuid.uuid4(), user_id=free_user.id, user=free_user, document=None)
     report = SimpleNamespace(id=uuid.uuid4(), audit_task_id=task.id, document_title="Uji.docx", heatmap_annotations=[], audit_task=task)
 
     db = AsyncMock()
     res_report = MagicMock(scalar_one_or_none=MagicMock(return_value=report))
-    res_sents = MagicMock(scalars=MagicMock(return_value=MagicMock(all=MagicMock(return_value=[s0]))))
-    db.execute.side_effect = [res_report, res_sents]
+    db.execute.side_effect = [res_report]
 
-    resp = await preview_pdf(report.id, current_user=free_user, db=db)
+    with pytest.raises(HTTPException) as exc:
+        await preview_pdf(report.id, current_user=free_user, db=db)
+    assert exc.value.status_code == 403
+
+    task.user_id, task.user = prem_user.id, prem_user
+    res_sents = MagicMock(scalars=MagicMock(return_value=MagicMock(all=MagicMock(return_value=[s0]))))
+    db2 = AsyncMock()
+    db2.execute.side_effect = [res_report, res_sents]
+    resp = await preview_pdf(report.id, current_user=prem_user, db=db2)
     raw_pdf = await _read_stream(resp)
     assert resp.headers.get("content-disposition") == 'inline; filename="preview.pdf"'
     assert raw_pdf.startswith(b"%PDF")

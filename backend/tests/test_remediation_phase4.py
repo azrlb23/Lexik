@@ -194,14 +194,11 @@ class TestRemediationPhase4(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(user.lockout_until)
         self.assertGreater(user.lockout_until, datetime.now(timezone.utc) + timedelta(minutes=14))
 
-        # 3. Percobaan login saat akun terkunci langsung ditolak dengan HTTP 429 (Too Many Requests) / 401
+        # 3. Percobaan login saat akun terkunci tetap ditolak seragam dengan HTTP 401 AUTH_001 (anti-enumerasi)
         with self.assertRaises(HTTPException) as ctx_locked:
             await AuthService.authenticate_user(mock_db, req_wrong)
-        self.assertIn(ctx_locked.exception.status_code, (status.HTTP_429_TOO_MANY_REQUESTS, status.HTTP_401_UNAUTHORIZED))
-        self.assertTrue(
-            "locked" in ctx_locked.exception.detail.lower() or "terkunci" in ctx_locked.exception.detail.lower(),
-            f"Detail must indicate locked account: {ctx_locked.exception.detail}",
-        )
+        self.assertEqual(ctx_locked.exception.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertIn("AUTH_001", str(ctx_locked.exception.detail))
 
         # 4. Setelah masa lockout berakhir, login dengan password benar berhasil dan me-reset counter ke 0
         user.lockout_until = datetime.now(timezone.utc) - timedelta(seconds=1)

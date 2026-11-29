@@ -29,7 +29,8 @@ def recheck_replacement(text: str) -> RecheckResult:
 
     Level FULL berarti pemindaian web ikut berjalan; LOCAL berarti hanya pembanding internal yang diperiksa.
     """
-    sentences = TextPreprocessor().segment_sentences(text)
+    clean = (text or "").strip()[:3000]
+    sentences = TextPreprocessor().segment_sentences(clean)
     if not sentences:
         return RecheckResult(True, RECHECK_LOCAL)
     bank = ReferenceCorpusBank.get_instance()

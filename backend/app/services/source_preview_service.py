@@ -110,13 +110,15 @@ def _fill_missing_quotes(matches: list[dict[str, Any]], full_text: str) -> None:
 
 
 def _corpus_result(doc_title: str | None, category: str | None, full_text: str, matches: list[dict[str, Any]]) -> dict[str, Any]:
+    from app.services.source_preview_guard import truncate_corpus_window
+
     _fill_missing_quotes(matches, full_text)
     return {
         "title": doc_title or "Dokumen Korpus",
         "category": category or "Bank Korpus",
         "source_type": "corpus",
         "source_url": None,
-        "full_text": full_text,
+        "full_text": truncate_corpus_window(full_text, matches),
         "matched_highlights": matches,
     }
 
@@ -124,6 +126,9 @@ def _corpus_result(doc_title: str | None, category: str | None, full_text: str, 
 async def build_source_preview(
     db: AsyncSession, report: AuditReport, title: str | None = None, corpus_doc_id: str | None = None, source_url: str | None = None
 ) -> dict[str, Any]:
+    from app.services.source_preview_guard import enforce_report_source_access
+
+    enforce_report_source_access(report, title, corpus_doc_id, source_url)
     matches = _collect_matches(report, title, source_url)
     builtin = _find_builtin_corpus(corpus_doc_id, title)
     if builtin:

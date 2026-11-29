@@ -16,6 +16,16 @@ from app.services.pdf_certificate_service import clean_pdf_filename, generate_pd
 from app.services.report_coverage_view import coverage_fields, ensure_certificate_allowed, mask_person_name
 
 
+def _mask_filename(filename: str | None) -> str:
+    raw = (filename or "Naskah").strip()
+    if "." in raw:
+        stem, ext = raw.rsplit(".", 1)
+        prefix = stem[:4] if len(stem) > 4 else stem[:2]
+        return f"{prefix}***.{ext}"
+    prefix = raw[:4] if len(raw) > 4 else raw[:2]
+    return f"{prefix}***"
+
+
 def check_report_authorization(report: AuditReport, current_user: User, allow_free: bool = True) -> None:
     """Hanya pemilik laporan yang boleh membaca isinya; ADMIN tidak punya akses ke isi naskah."""
     task = report.audit_task
@@ -88,7 +98,7 @@ async def lookup_verification_data(verification_uuid: str, db) -> APIResponse[Au
         data=AuditVerificationResponse(
             is_valid=True,
             verification_uuid=str(verification_uuid),
-            document_title=doc.original_filename,
+            document_title=_mask_filename(doc.original_filename),
             user_name=mask_person_name(user.full_name),
             **coverage_fields(task, report.heatmap_annotations),
             audit_date=report.generated_at,

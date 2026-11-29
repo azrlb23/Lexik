@@ -116,8 +116,8 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  async function deleteAccount() {
-    await authService.deleteAccount();
+  async function deleteAccount(payload?: { password?: string; confirm?: boolean }) {
+    await authService.deleteAccount(payload);
     clearLocalSession();
   }
 

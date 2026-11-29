@@ -128,7 +128,7 @@ async def preview_pdf(
     if not report:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Audit report not found")
 
-    check_report_authorization(report, current_user, allow_free=True)
+    check_report_authorization(report, current_user, allow_free=False)
     sentences = (await db.execute(
         select(AuditSentence).where(AuditSentence.audit_task_id == report.audit_task_id).order_by(AuditSentence.sentence_index.asc())
     )).scalars().all()

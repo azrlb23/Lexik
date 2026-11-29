@@ -14,6 +14,7 @@ from app.api.v1.chat_sessions import router as chat_sessions_router
 from app.api.v1.documents import router as documents_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.source_preview import router as source_preview_router
+from app.api.v1.verify_invoice import router as verify_invoice_router
 
 api_v1_router = APIRouter(prefix="/api/v1")
 
@@ -31,3 +32,4 @@ api_v1_router.include_router(chat_paraphrase_router)
 api_v1_router.include_router(chat_messages_router)
 api_v1_router.include_router(chat_batch_router)
 api_v1_router.include_router(chat_sessions_router)
+api_v1_router.include_router(verify_invoice_router)

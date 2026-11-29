@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.models.user import User
 from app.schemas.auth import UserProfileResponse, VerifyEmailRequest
 from app.schemas.common import APIResponse
+from app.services.auth_security import clear_otp_attempts
 from app.services.email_verification import send_verification_email_now, verify_user_email
 from app.services.upload_limits import enforce_rate_limit
 
@@ -31,6 +32,7 @@ async def resend_verification(current_user: User = Depends(get_current_user)):  
     if current_user.email_verified:
         return APIResponse(message="Email sudah terverifikasi", data={"sent": False})
     await enforce_rate_limit(str(current_user.id), "email_verify_resend", limit=3, detail="Terlalu sering meminta kode. Tunggu sebentar.")
+    await clear_otp_attempts(f"verify:{current_user.email}")
     sent = await send_verification_email_now(current_user)
     if not sent:
         raise HTTPException(

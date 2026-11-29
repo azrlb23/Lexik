@@ -3,7 +3,9 @@ from __future__ import annotations
 import html
 import io
 import re
+from datetime import timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -24,6 +26,19 @@ from app.services.pdf_certificate_template import (
     get_certificate_styles,
 )
 from app.services.pdf_invoice_service import clean_invoice_filename, generate_invoice_pdf
+
+_ID_MONTHS = (
+    "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+)
+
+
+def _format_wib(dt: Any) -> str:
+    if not hasattr(dt, "strftime"):
+        return str(dt)
+    aware = dt if getattr(dt, "tzinfo", None) is not None else dt.replace(tzinfo=timezone.utc)
+    wib = aware.astimezone(ZoneInfo("Asia/Jakarta"))
+    return f"{wib.day:02d} {_ID_MONTHS[wib.month]} {wib.year}, {wib:%H:%M} WIB"
 
 
 def clean_pdf_filename(document_title: str) -> str:
@@ -49,7 +64,7 @@ def generate_pdf_certificate(
     s = get_certificate_styles()
     styles = s["styles"]
 
-    date_str = generated_at.strftime("%d %B %Y, %H:%M WIB") if hasattr(generated_at, "strftime") else str(generated_at)
+    date_str = _format_wib(generated_at)
 
     quotes_table = build_source_quotes_table(kwargs.get("heatmap_annotations"), s["body_style"], s["body_bold"])
     quote_section = [

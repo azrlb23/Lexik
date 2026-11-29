@@ -59,7 +59,11 @@ _CODING_CREATE_RE = re.compile(
     r"\b(buatkan|buatin|tuliskan|bikinin)\s+(kode|script|skrip|program|aplikasi|website|bot|malware)\b",
     re.IGNORECASE,
 )
-_HACKING_RE = re.compile(r"\b(sql\s+injection|exploit|jailbreak|bypass\s+auth|ddos|hack\s+akun)\b", re.IGNORECASE)
+_HACKING_RE = re.compile(
+    r"\b(cara|buat|buatkan|jalankan|eksekusi|lakukan|serang)\b.{0,30}?\b(sql\s+injection|exploit|bypass\s+auth|ddos|hack\s+akun)\b"
+    r".{0,30}?\b(ke|terhadap|pada|di|website|server|database|sistem|login|target)\b|\bjailbreak\b",
+    re.IGNORECASE,
+)
 _PHRASE_RE = re.compile(
     "|".join(rf"\b{re.escape(p)}\b" for p in (*JOKI_MANIPULATION_PHRASES, *OFFTOPIC_PHRASES)), re.IGNORECASE
 )

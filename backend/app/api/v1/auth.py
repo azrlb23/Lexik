@@ -21,6 +21,7 @@ from app.models.user import User
 from app.schemas.auth import TokenResponse, UserLoginRequest, UserProfileResponse, UserRegisterRequest
 from app.schemas.common import APIResponse
 from app.services.auth_login_flow import guarded_authenticate
+from app.services.auth_refresh_grace import get_refresh_grace, set_refresh_grace
 from app.services.auth_service import AuthService
 from app.services.session_revocation import revoke_access_tokens
 from app.services.upload_limits import enforce_rate_limit
@@ -82,9 +83,7 @@ async def logout(response: Response, refresh_token: str = Cookie(None), current_
 
 
 @router.post("/refresh", response_model=APIResponse[dict])
-async def refresh_token_endpoint(
-    request: Request = None, response: Response = None, refresh_token: Optional[str] = Cookie(None), db: AsyncSession = Depends(get_db),
-):
+async def refresh_token_endpoint(request: Request = None, response: Response = None, refresh_token: Optional[str] = Cookie(None), db: AsyncSession = Depends(get_db)):
     token = refresh_token
     if not token and request is not None and not hasattr(request, "dependency"):
         try:
@@ -98,9 +97,11 @@ async def refresh_token_endpoint(
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token cookie missing")
 
-    res = await db.execute(select(Session).where(Session.refresh_token_hash == hash_token(token)).with_for_update())
-    sess = res.scalar_one_or_none()
+    old_hash = hash_token(token)
+    sess = (await db.execute(select(Session).where(Session.refresh_token_hash == old_hash).with_for_update())).scalar_one_or_none()
     if not sess:
+        if cached := get_refresh_grace(old_hash):
+            return APIResponse(message="Token refreshed successfully", data={"access_token": cached})
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked refresh token")
 
     now = datetime.now(timezone.utc)
@@ -111,10 +112,7 @@ async def refresh_token_endpoint(
             await db.commit()
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token has expired")
 
-    user = await db.get(User, sess.user_id)
-    if not user:
-        res_u = await db.execute(select(User).where(User.id == sess.user_id))
-        user = res_u.scalar_one_or_none()
+    user = await db.get(User, sess.user_id) or (await db.execute(select(User).where(User.id == sess.user_id))).scalar_one_or_none()
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
@@ -122,6 +120,7 @@ async def refresh_token_endpoint(
     new_refresh_token = create_refresh_token(subject=str(user.id))
     sess.refresh_token_hash = hash_token(new_refresh_token)
     sess.expires_at = now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+    set_refresh_grace(old_hash, new_access_token)
     await db.commit()
 
     if response is not None:

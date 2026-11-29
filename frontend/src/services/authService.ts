@@ -89,8 +89,8 @@ export const authService = {
     return res.data;
   },
 
-  async deleteAccount() {
-    const res = await apiClient.delete("/auth/me");
+  async deleteAccount(payload?: { password?: string; confirm?: boolean }) {
+    const res = await apiClient.delete("/auth/me", { data: payload ?? { confirm: true } });
     return res.data;
   },
 

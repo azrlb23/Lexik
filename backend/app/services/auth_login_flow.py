@@ -9,13 +9,13 @@ from app.services.login_lockout import check_login_lock, clear_login_failures, r
 
 
 async def guarded_authenticate(db: AsyncSession, req: UserLoginRequest, user_agent: str | None, ip_addr: str | None):
-    """Login dengan penguncian per akun: kegagalan dari banyak IP tetap dihitung untuk email yang sama."""
-    await check_login_lock(req.email)
+    """Login dengan penguncian per akun dan IP."""
+    await check_login_lock(req.email, ip_addr)
     try:
         result = await AuthService.authenticate_user(db, req, user_agent=user_agent, ip_address=ip_addr)
     except HTTPException as exc:
         if exc.status_code == status.HTTP_401_UNAUTHORIZED:
-            await record_login_failure(req.email)
+            await record_login_failure(req.email, ip_addr)
         raise
-    await clear_login_failures(req.email)
+    await clear_login_failures(req.email, ip_addr)
     return result
