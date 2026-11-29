@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_current_writer
 from app.core.database import get_db
 from app.models.document import Document
 from app.models.user import User
@@ -23,7 +23,7 @@ router = APIRouter(prefix="/documents", tags=["Documents"])
 async def upload_document(
     file: UploadFile = File(...),
     audit_depth: Optional[str] = Form("FULL"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     await enforce_rate_limit(current_user.id, "upload")
@@ -108,7 +108,7 @@ async def get_document(
 @router.delete("/{doc_id}", response_model=APIResponse[dict])
 async def delete_document(
     doc_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     stmt = select(Document).where(Document.id == doc_id, Document.user_id == current_user.id)

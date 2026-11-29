@@ -51,7 +51,7 @@ async def create_google_session(
     client_tag: str,
     ip_addr: Optional[str] = None,
 ) -> tuple[str, str]:
-    access_token = create_access_token(subject=str(user.id), role=user.role)
+    access_token = create_access_token(subject=str(user.id), role=user.role, token_version=user.token_version)
     refresh_token = create_refresh_token(subject=str(user.id))
     sess = Session(
         user_id=user.id,
@@ -114,6 +114,7 @@ async def google_complete(
         password_hash=get_password_hash(req.password),
         role="FREE",
         is_active=True,
+        email_verified_at=datetime.now(timezone.utc),
     )
     db.add(new_user)
     await db.flush()

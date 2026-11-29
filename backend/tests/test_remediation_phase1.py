@@ -213,10 +213,10 @@ class TestRemediationPhase1(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resp_owner.media_type, "application/pdf")
         self.assertTrue(resp_owner.body.startswith(b"%PDF-"))
 
-        # Direct call with admin -> 200 OK binary
-        resp_admin = await report_router.export_pdf(report_id=report_id, current_user=admin_user, db=mock_db)
-        self.assertEqual(resp_admin.media_type, "application/pdf")
-        self.assertTrue(resp_admin.body.startswith(b"%PDF-"))
+        # Admin hanya pemantau: isi naskah pengguna tidak boleh dibuka -> 403
+        with self.assertRaises(HTTPException) as ctx_admin:
+            await report_router.export_pdf(report_id=report_id, current_user=admin_user, db=mock_db)
+        self.assertEqual(ctx_admin.exception.status_code, status.HTTP_403_FORBIDDEN)
 
         # HTTP Endpoint Integration Check via TestClient
         client = TestClient(app)

@@ -71,17 +71,17 @@ async def test_paragraph_scope_absorbs_neighbors_without_duplication(tmp_path):
     task = AuditTask(id=uuid.uuid4(), document_id=uuid.uuid4(), user_id=uuid.uuid4(), sentences=[s0, s1, s2], document=doc_meta)
     report = AuditReport(audit_task_id=task.id, audit_task=task, score_lexical=50.0, score_semantic=40.0, score_stylometric=0.0, score_composite=39.0)
 
-    res = AssistantService.apply_paraphrase_in_place(s1, "Paragraf gabungan baru yang orisinal.", [s0, s1, s2], report, mode="PARAGRAPH")
-    assert res["current_text"] == "Paragraf gabungan baru yang orisinal."
+    res = AssistantService.apply_paraphrase_in_place(s1, "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil.", [s0, s1, s2], report, mode="PARAGRAPH")
+    assert res["current_text"] == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
     assert s0.is_modified and s0.current_text == "" and s2.is_modified and s2.current_text == ""
-    assert report.document_text == "Paragraf gabungan baru yang orisinal."
+    assert report.document_text == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
 
     with patch("app.services.report_text_builder.settings.UPLOAD_DIR", str(tmp_path)):
         structured, _ = build_structured_report_view(report, [], [s0, s1, s2])
-        assert structured == "Paragraf gabungan baru yang orisinal."
+        assert structured == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
         resp = build_revised_document_response(report, [s0, s1, s2], "docx")
     raw = b"".join([p if isinstance(p, bytes) else p.encode("utf-8") async for p in resp.body_iterator])
-    assert "\n".join(p.text for p in docx.Document(io.BytesIO(raw)).paragraphs) == "Paragraf gabungan baru yang orisinal."
+    assert "\n".join(p.text for p in docx.Document(io.BytesIO(raw)).paragraphs) == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
 
 
 def test_anti_aisigns_prompt_and_real_predicted_score():

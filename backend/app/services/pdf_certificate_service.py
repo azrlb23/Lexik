@@ -16,6 +16,7 @@ from app.services.pdf_certificate_draw import (
     build_certificate_meta_table,
     build_certificate_qr_table,
 )
+from app.services.pdf_certificate_notes import build_coverage_notes
 from app.services.pdf_certificate_template import (
     build_matched_sources_table,
     build_scores_table,
@@ -67,6 +68,7 @@ def generate_pdf_certificate(
         Spacer(1, 10),
         build_scores_table(score_composite, score_lexical, score_semantic, score_stylometric, s),
         Spacer(1, 10),
+        *build_coverage_notes(kwargs, s["body_style"], s["sec_title"]),
         Paragraph("<b>RUJUKAN KORPUS DOKUMEN YANG COCOK</b>", s["sec_title"]),
         Spacer(1, 3),
         build_matched_sources_table(matched_sources, s["body_style"], s["body_bold"]),

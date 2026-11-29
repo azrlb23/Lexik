@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.session_revocation import end_all_sessions
 from app.api.deps import get_current_user
 from app.core.config import settings
 from app.core.database import get_db
@@ -52,6 +53,7 @@ def format_user_profile(
         token_balance=balance,
         ai_trial_remaining=ai_trial,
         ai_chat_allowance_remaining=ai_chat,
+        email_verified=user.email_verified_at is not None,
     )
 
 
@@ -121,7 +123,7 @@ async def change_password(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
     validate_strong_password(req.new_password)
     current_user.password_hash = get_password_hash(req.new_password)
-    await db.execute(delete(Session).where(Session.user_id == current_user.id))
+    await end_all_sessions(db, current_user.id)
     await db.commit()
     return APIResponse(message="Password changed successfully", data={})
 

@@ -135,6 +135,6 @@ class TestAuthAccountUpgrades(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(res.success)
         self.assertEqual(res.message, "Semua sesi perangkat telah diakhiri.")
         self.assertTrue(db.committed)
-        self.assertEqual(len(db.executed), 1)
+        self.assertEqual(len(db.executed), 2)  # hapus sesi + naikkan token_version
         mock_resp.delete_cookie.assert_called_once()
         self.assertEqual(mock_resp.delete_cookie.call_args.kwargs.get("key"), "refresh_token")

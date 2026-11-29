@@ -756,7 +756,7 @@ class TestWhiteboxFeature4ReportsVerification(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(resp.data.is_valid)
         self.assertEqual(resp.data.document_title, "Skripsi_Ibnu.pdf")
-        self.assertEqual(resp.data.user_name, "Ibnu Dwiki")
+        self.assertEqual(resp.data.user_name, "Ibnu D.")
 
     def test_tc_rep_005_clean_pdf_filename_happy_path(self):
         """TC-REP-005 [Happy Ending]: Pembersihan nama berkas sertifikat PDF membuang karakter ilegal."""
@@ -842,7 +842,7 @@ class TestWhiteboxFeature4ReportsVerification(unittest.IsolatedAsyncioTestCase):
             generated_at=datetime.now(timezone.utc),
         )
         mock_db = MockAsyncSession(execute_handler=lambda s: MockQueryResult([report]))
-        resp = await report_router.export_pdf(report_id=report_id, db=mock_db)
+        resp = await report_router.export_pdf(report_id=report_id, current_user=user, db=mock_db)
         self.assertEqual(resp.media_type, "application/pdf")
         self.assertTrue(resp.body.startswith(b"%PDF-"))
 

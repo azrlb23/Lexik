@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "veritext-ai-super-secret-key-development-minimum-32-chars!"
     JWT_SECRET_KEY: str = "veritext-jwt-signing-secret-key-development-secure-random!"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 120  # 2 hours; renewed via silent refresh
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # pendek karena tidak dicabut saat logout; diperbarui lewat refresh senyap
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # Database (PostgreSQL + pgvector)

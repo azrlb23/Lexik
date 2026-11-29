@@ -44,12 +44,12 @@ Baca berkas ini terlebih dahulu pada setiap sesi baru. Berkas ini adalah rujukan
 
 1. **Self-Service SaaS 3-Role Model (`FREE`, `PREMIUM`, `ADMIN`)**:
    - **TIDAK ADA** peran `Dosen`, `Mahasiswa`, atau `Superadmin`.
-   - `FREE`: Otomatis mendapat **5 Token Gratis** + **3x Kuota Trial AI Chatbot/Parafrase** (`ai_trial_remaining = 3`) saat registrasi; batas maksimal **2.500 kata per dokumen** (1 Token); ukuran berkas maksimal **15 MB**; *View-Only* laporan di web (tidak bisa mengunduh PDF resmi).
+   - `FREE`: Otomatis mendapat **5 Token Gratis** + **3x Kuota Trial AI Chatbot/Parafrase** (`ai_trial_remaining = 3`) saat registrasi (baru dapat dipakai setelah email diverifikasi dengan kode 6 digit); batas maksimal **2.500 kata per dokumen** (1 Token); ukuran berkas maksimal **15 MB**; *View-Only* laporan di web (tidak bisa mengunduh PDF resmi).
    - `PREMIUM`: Otomatis di-upgrade oleh sistem saat webhook Midtrans berstatus `settlement` atau `capture`; mendukung naskah panjang hingga 15 MB, akses penuh AI Chatbot & Parafrase 3-Mode, serta unduh PDF resmi ber-QR Code.
    - `ADMIN`: **100% Read-Only Monitoring** (murni metode HTTP `GET`). Admin **dilarang keras** memiliki fitur mutasi status/suspend pengguna, mutasi saldo token manual, unggah ZIP korpus manual, atau pengubahan bobot algoritma di UI.
 2. **Rumus Biaya Token & Sub-Kredit AI**:
    - Biaya audit dokumen: $\text{Biaya} = \min(5, \lceil \text{Jumlah Kata} / 2500 \rceil)$ Token (1 Token per 2.500 kata, dengan *Token Cap* maksimal 5 Token untuk skripsi/tesis panjang).
-   - Konsumsi AI Chatbot & Parafrase (Premium User setelah 3x Trial habis): **1 Token = 10x interaksi chat / parafrase kalimat / paragraf** (dilacak pada kolom `ai_chat_allowance_remaining`), atau **1 Token per 2 halaman penuh** untuk mode *Full-Page Batch Paraphrase*.
+   - Konsumsi AI Chatbot & Parafrase (Premium User setelah 3x Trial habis): **1 Token = 10x interaksi chat / parafrase kalimat / paragraf** (dilacak pada kolom `ai_chat_allowance_remaining`), atau **1 Token per 2 halaman penuh** untuk mode *Full-Page Batch Paraphrase*. Satu halaman penuh = 1.800 karakter (`_CHARS_PER_PAGE`); implementasinya menghitung satu parafrase halaman penuh setara 5 dari 10 interaksi dalam 1 Token.
 3. **Skema Pembelian Token Midtrans Snap**:
    - **By Token (Satuan)**: Rp 2.000 / token (minimal pembelian 5 Token = Rp 10.000).
    - **By Paket Token (Bundling)**: Paket Starter (15 Token = Rp 25.000), Paket Skripsi Pro (50 Token = Rp 65.000), Paket Riset Intensif (150 Token = Rp 150.000).

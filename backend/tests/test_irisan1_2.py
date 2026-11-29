@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from app.api.v1 import chat as chat_router
+from app.api.v1 import chat_common as chat_router
 from app.core.config import settings
 from app.engine.ai_detector import GeminiAIDetector
 from app.engine.preprocessor import SentenceSpan
@@ -197,7 +197,9 @@ def test_worker_refund_helpers_use_for_update():
     q_wallet2 = MagicMock()
     q_wallet2.filter.return_value.with_for_update.return_value.first.return_value = wallet
     db2 = MagicMock()
-    db2.query.side_effect = [q_wallet2, q_none2]
+    q_debit2 = MagicMock()
+    q_debit2.filter.return_value.first.return_value = None
+    db2.query.side_effect = [q_wallet2, q_none2, q_debit2]
     res_obj = MagicMock(web_scan_available=False, web_scan_note="off")
     handle_web_scan_refund(db2, task, res_obj, MagicMock())
     assert wallet.balance == 6
@@ -242,7 +244,7 @@ def test_apply_paraphrase_recomputes_composite_and_shifts_offsets():
 async def test_chat_sentence_idor_returns_404():
     db = _FakeAsyncDB(lambda _stmt: _FakeResult([]))
     with pytest.raises(HTTPException) as exc:
-        await chat_router._get_owned_sentence(db, uuid.uuid4(), uuid.uuid4())
+        await chat_router.get_owned_sentence(db, uuid.uuid4(), uuid.uuid4())
     assert exc.value.status_code == 404
 
 

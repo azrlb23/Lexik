@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 import logging
 import socket
 from types import SimpleNamespace
@@ -73,7 +75,7 @@ def test_paraphrase_schema_and_paywall():
 
 
 def test_chat_sentence_idor_returns_404_before_llm():
-    user = User(id=uuid.uuid4(), role="FREE", email="u@example.com", is_active=True)
+    user = User(id=uuid.uuid4(), role="FREE", email="u@example.com", is_active=True, email_verified_at=datetime.now(timezone.utc))
     wallet = TokenWallet(user_id=user.id, ai_trial_remaining=3, balance=0, ai_chat_allowance_remaining=0)
     db = SimpleNamespace(execute=AsyncMock(side_effect=[SimpleNamespace(scalar_one_or_none=lambda: wallet), SimpleNamespace(scalar_one_or_none=lambda: None)]))
 
@@ -132,3 +134,10 @@ def test_email_prod_redaction_and_html_escape(monkeypatch, caplog, capsys):
     html_body = smtp_srv.send_message.call_args[0][0].get_payload()[1].get_payload()
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in html_body
     assert "<script>" not in html_body
+
+
+def test_extract_client_ip_ignores_headers_from_public_peer():
+    spoofed = SimpleNamespace(headers={"x-real-ip": "1.2.3.4", "x-forwarded-for": "5.6.7.8"}, client=SimpleNamespace(host="93.184.216.34"))
+    assert extract_client_ip(spoofed) == "93.184.216.34"
+    proxied = SimpleNamespace(headers={"x-real-ip": "203.0.113.10"}, client=SimpleNamespace(host="172.18.0.5"))
+    assert extract_client_ip(proxied) == "203.0.113.10"

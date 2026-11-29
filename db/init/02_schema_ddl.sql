@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     failed_login_count SMALLINT NOT NULL DEFAULT 0,
     lockout_until TIMESTAMPTZ,
+    email_verified_at TIMESTAMPTZ,
+    token_version INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

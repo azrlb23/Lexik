@@ -21,7 +21,7 @@ def build_certificate_header_table(
     left_header = [
         Paragraph("VERITEXT <font color='#0F766E'>AI</font>", brand_style),
         Spacer(1, 2),
-        Paragraph("SISTEM AUDIT ORISINALITAS &amp; INTEGRITAS NASKAH AKADEMIK", brand_sub),
+        Paragraph("SISTEM AUDIT ORISINALITAS &amp; INTEGRITAS NASKAH", brand_sub),
     ]
     badge_table = Table(
         [[Paragraph("SERTIFIKAT RESMI", badge_style)]],

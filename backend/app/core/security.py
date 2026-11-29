@@ -35,12 +35,12 @@ def generate_secure_token(nbytes: int = 32) -> str:
 
 
 def create_access_token(
-    subject: Union[str, Any], role: str = "FREE", expires_delta: Optional[timedelta] = None,
+    subject: Union[str, Any], role: str = "FREE", expires_delta: Optional[timedelta] = None, token_version: int = 0,
 ) -> str:
     """Creates a signed JWT access token."""
     now = datetime.now(timezone.utc)
     expire = now + (expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
-    to_encode: Dict[str, Any] = {"sub": str(subject), "role": role, "exp": expire, "iat": now, "type": "access"}
+    to_encode: Dict[str, Any] = {"sub": str(subject), "role": role, "exp": expire, "iat": now, "type": "access", "tv": int(token_version or 0)}
     return jwt.encode(to_encode, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
 
 

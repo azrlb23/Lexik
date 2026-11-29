@@ -10,14 +10,12 @@ from app.llm.gateway import DualEngineLLMGateway
 from app.models.audit import AuditReport, AuditSentence
 from app.models.user import User
 from app.models.wallet import TokenWallet
+from app.services import ai_quota
 from app.services.chat_guardrail import enforce_academic_guardrail
 from app.services.paraphrase_helper import apply_paraphrase_update
 from app.services.paraphrase_prompt import build_paraphrase_prompt, score_paraphrase_variations
 
 logger = logging.getLogger(__name__)
-_PREMIUM_DETAIL = "PREMIUM_REQUIRED: Fitur parafrase hanya tersedia untuk akun Premium."
-_TRIAL_DETAIL = "CHAT_002: Batas kuota Trial AI Chatbot/Parafrase (3x) untuk Free User telah habis."
-_TOKEN_DETAIL = "AUDIT_001: Saldo token tidak mencukupi."
 AI_UNAVAILABLE = "AI_001: Layanan AI sedang tidak tersedia. Kuota Anda tidak dipotong, coba lagi beberapa saat lagi."
 
 
@@ -40,43 +38,11 @@ class AssistantService:
 
     @classmethod
     def check_ai_quota_available(cls, user: User, wallet: TokenWallet | None, mode: str = "CHAT") -> None:
-        mode_upper = (mode or "CHAT").strip().upper()
-        role = str(getattr(user, "role", "FREE") or "FREE").upper()
-        if mode_upper != "CHAT" and role == "FREE":
-            raise HTTPException(status_code=403, detail=_PREMIUM_DETAIL)
-        if ((wallet.ai_trial_remaining or 0) if wallet else 0) > 0:
-            return
-        if role == "FREE":
-            raise HTTPException(status_code=402, detail=_TRIAL_DETAIL)
-        balance = (wallet.balance or 0) if wallet else 0
-        allowance = (wallet.ai_chat_allowance_remaining or 0) if wallet else 0
-        if (mode_upper == "FULL_PAGE" and balance < 1) or (allowance <= 0 and balance < 1):
-            raise HTTPException(status_code=402, detail=_TOKEN_DETAIL)
+        ai_quota.check_available(user, wallet, mode)
 
     @classmethod
     def consume_ai_quota(cls, user: User, wallet: TokenWallet, mode: str = "CHAT") -> tuple[int, int, int, bool]:
-        mode_upper = (mode or "CHAT").strip().upper()
-        role = str(getattr(user, "role", "FREE") or "FREE").upper()
-        if mode_upper != "CHAT" and role == "FREE":
-            raise HTTPException(status_code=403, detail=_PREMIUM_DETAIL)
-        trial, balance, allowance = wallet.ai_trial_remaining or 0, wallet.balance or 0, wallet.ai_chat_allowance_remaining or 0
-        if trial > 0:
-            wallet.ai_trial_remaining = trial - 1
-            return (wallet.ai_trial_remaining, balance, allowance, False)
-        if role == "FREE":
-            raise HTTPException(status_code=402, detail=_TRIAL_DETAIL)
-        if mode_upper == "FULL_PAGE":
-            if balance < 1:
-                raise HTTPException(status_code=402, detail=_TOKEN_DETAIL)
-            wallet.balance = balance - 1
-            return (0, wallet.balance, allowance, True)
-        if allowance > 0:
-            wallet.ai_chat_allowance_remaining = allowance - 1
-            return (0, wallet.balance, wallet.ai_chat_allowance_remaining, False)
-        if balance < 1:
-            raise HTTPException(status_code=402, detail=_TOKEN_DETAIL)
-        wallet.balance, wallet.ai_chat_allowance_remaining = balance - 1, 9
-        return (0, wallet.balance, 9, True)
+        return ai_quota.consume(user, wallet, mode)
 
     @classmethod
     def generate_paraphrase_variations(
@@ -121,6 +87,6 @@ class AssistantService:
     def apply_paraphrase_in_place(
         cls, sentence: AuditSentence, selected_text: str,
         all_sentences: list[AuditSentence], report: AuditReport | None = None,
-        mode: str = "SENTENCE",
+        mode: str = "SENTENCE", recheck_level: str | None = None,
     ) -> dict[str, Any]:
-        return apply_paraphrase_update(sentence, selected_text, all_sentences, report, mode=mode)
+        return apply_paraphrase_update(sentence, selected_text, all_sentences, report, mode=mode, recheck_level=recheck_level)

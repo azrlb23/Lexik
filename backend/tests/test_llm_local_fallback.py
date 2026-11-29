@@ -87,7 +87,7 @@ def test_generate_local_paraphrases_returns_three_variations() -> None:
 
     assert len(results) == 3
     assert [r["option_id"] for r in results] == [1, 2, 3]
-    assert [r["style"] for r in results] == ["Formal", "Ringkas", "Akademik"]
+    assert [r["style"] for r in results] == ["Formal", "Ringkas", "Formal Baku"]
     assert all(isinstance(r["predicted_score"], float) and r["text"] for r in results)
     called_prompt = mock_tokenizer.call_args[0][0]
     assert called_prompt.startswith("paraphrase: ")

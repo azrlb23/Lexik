@@ -10,6 +10,10 @@ class UserRegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
 
 
+class VerifyEmailRequest(BaseModel):
+    code: str = Field(..., pattern=r"^\d{6}$")
+
+
 class UserLoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(..., min_length=1, max_length=128)
@@ -26,6 +30,7 @@ class UserProfileResponse(BaseModel):
     token_balance: int = 0
     ai_trial_remaining: int = 0
     ai_chat_allowance_remaining: int = 0
+    email_verified: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

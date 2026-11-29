@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_current_writer
 from app.core.database import get_db
 from app.models.chat import ChatMessage
 from app.models.user import User
@@ -37,7 +37,7 @@ async def get_session_messages(
 @router.delete("/{session_id}", response_model=APIResponse[dict])
 async def delete_session(
     session_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),  # noqa: B008
+    current_user: User = Depends(get_current_writer),  # noqa: B008
     db: AsyncSession = Depends(get_db),  # noqa: B008
 ):
     session = await get_owned_session(db, current_user.id, session_id)

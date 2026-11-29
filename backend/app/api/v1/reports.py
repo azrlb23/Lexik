@@ -13,6 +13,7 @@ from app.schemas.audit import AuditReportResponse, AuditVerificationResponse
 from app.schemas.common import APIResponse
 from app.services.annotated_pdf_service import build_annotated_pdf_response
 from app.services.document_export_service import build_revised_document_response
+from app.services.report_coverage_view import apply_coverage
 from app.services.report_text_builder import build_structured_report_view
 from app.services.report_view_helper import (
     build_report_pdf_response,
@@ -50,6 +51,7 @@ async def get_report(
     structured_text, aligned_annos = build_structured_report_view(report, data.heatmap_annotations, sentences)
     data.document_text = structured_text or data.document_text
     data.heatmap_annotations = aligned_annos
+    apply_coverage(data, report)
     return APIResponse(message="Audit report retrieved", data=data)
 
 

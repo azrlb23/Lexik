@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import statistics
+import unicodedata
 import zlib
 from typing import Any
 
@@ -14,16 +15,27 @@ CYRILLIC_TO_LATIN: dict[str, str] = {
     "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0425": "X", "\u0422": "T",
     "\u041c": "M", "\u041d": "H", "\u041a": "K", "\u0412": "B",
 }
-_CYRILLIC_TABLE = str.maketrans(CYRILLIC_TO_LATIN)
+GREEK_TO_LATIN: dict[str, str] = {
+    "\u03bf": "o", "\u03b1": "a", "\u03bd": "v", "\u03c1": "p", "\u03b9": "i", "\u03ba": "k", "\u03c5": "u",
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I", "\u039a": "K",
+    "\u039c": "M", "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T", "\u03a5": "Y", "\u03a7": "X",
+}
+CYRILLIC_TO_LATIN.update({"\u0455": "s", "\u0458": "j", "\u04bb": "h", "\u0501": "d", "\u0406": "I", "\u0408": "J"})
+HOMOGLYPHS: dict[str, str] = {**CYRILLIC_TO_LATIN, **GREEK_TO_LATIN}
+_HOMOGLYPH_TABLE = str.maketrans(HOMOGLYPHS)
+_FULLWIDTH_RE = re.compile(r"[\uff01-\uff5e]")
 
 
 def normalize_evasion(text: str) -> str:
-    """Strips invisible evasion characters and normalizes Cyrillic homoglyphs."""
-    return ZERO_WIDTH_RE.sub("", text).translate(_CYRILLIC_TABLE) if text else ""
+    """Membuang karakter tak terlihat, meratakan huruf fullwidth (NFKC), dan memetakan homoglyph Cyrillic/Yunani."""
+    if not text:
+        return ""
+    flattened = unicodedata.normalize("NFKC", text)
+    return ZERO_WIDTH_RE.sub("", flattened).translate(_HOMOGLYPH_TABLE)
 
 
 def detect_evasion_signals(text: str) -> list[tuple[str, float, str]]:
-    """Detects zero-width characters and mixed Cyrillic-Latin homoglyph evasion."""
+    """Mendeteksi karakter tak terlihat, homoglyph, dan huruf fullwidth yang dipakai menyamarkan teks."""
     if not text:
         return []
     signals: list[tuple[str, float, str]] = []
@@ -31,9 +43,13 @@ def detect_evasion_signals(text: str) -> list[tuple[str, float, str]]:
         signals.append(
             ("evasion_zw", 0.92, "Terdeteksi karakter tak terlihat (zero-width/soft-hyphen) indikasi manipulasi teks")
         )
-    if any(ch in CYRILLIC_TO_LATIN for ch in text) and _LATIN_RE.search(text):
+    if any(ch in HOMOGLYPHS for ch in text) and _LATIN_RE.search(text):
         signals.append(
-            ("evasion_homoglyph", 0.92, "Terdeteksi aksara homoglyph (Cyrillic) bercampur huruf Latin indikasi manipulasi teks")
+            ("evasion_homoglyph", 0.92, "Terdeteksi aksara homoglyph (Cyrillic/Yunani) bercampur huruf Latin indikasi manipulasi teks")
+        )
+    if _FULLWIDTH_RE.search(text) and _LATIN_RE.search(text):
+        signals.append(
+            ("evasion_fullwidth", 0.85, "Terdeteksi huruf fullwidth bercampur huruf Latin indikasi manipulasi teks")
         )
     return signals
 

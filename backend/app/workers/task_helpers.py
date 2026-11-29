@@ -15,11 +15,12 @@ from sqlalchemy import and_, or_
 
 from app.models.audit import AuditTask
 from app.models.corpus import CorpusDocument, DocumentChunk, LexicalFingerprint
-from app.models.wallet import TokenTransaction, TokenWallet
+from app.workers.corpus_candidates import LEXICAL_CANDIDATE_DOCS, pick_candidate_docs
+from app.workers.audit_refunds import _refund_audit_debit, handle_web_scan_refund  # noqa: F401
 
 
 def load_corpus_indexes(
-    db: Any, corpus_bank: Any, logger: Any, doc_text: str | None = None
+    db: Any, corpus_bank: Any, logger: Any, doc_text: str | None = None, max_candidate_docs: int = LEXICAL_CANDIDATE_DOCS
 ) -> tuple[dict[int, list[dict[str, Any]]], list[dict[str, Any]]]:
     corpus_index: dict[int, list[dict[str, Any]]] = dict(corpus_bank.get_fingerprint_index())
     # Potongan korpus basis data dicari lewat indeks HNSW pgvector (lihat PgvectorChunkSearch), bukan dimuat ke memori.
@@ -44,7 +45,8 @@ def load_corpus_indexes(
             hash_docs: dict[int, set[str]] = {}
             for fp_hash, doc_id, *_ in raw_rows:
                 hash_docs.setdefault(fp_hash, set()).add(str(doc_id))
-            rows = [r for r in raw_rows if len(hash_docs.get(r[0], ())) <= 50]
+            candidates = pick_candidate_docs(hash_docs, max_candidate_docs)
+            rows = [r for r in raw_rows if str(r[1]) in candidates]
             cand_ids = list({r[1] for r in rows})
             doc_texts: dict[Any, str] = {}
             for i in range(0, len(cand_ids), 200):
@@ -69,51 +71,6 @@ def load_corpus_indexes(
     except Exception as e:  # noqa: BLE001
         logger.warning("Database corpus query fallback to ReferenceCorpusBank: %s", e)
     return corpus_index, corpus_chunks
-
-
-def _refund_audit_debit(db: Any, task: Any, note: str) -> None:
-    if not task.user_id:
-        return
-    db.query(AuditTask).filter(AuditTask.id == task.id).with_for_update().first()
-    wallet = db.query(TokenWallet).filter(TokenWallet.user_id == task.user_id).with_for_update().first()
-    if not wallet:
-        return
-    debit = db.query(TokenTransaction).filter(
-        TokenTransaction.reference_id == task.id, TokenTransaction.transaction_type == "DEBIT_AUDIT"
-    ).first()
-    already = db.query(TokenTransaction).filter(
-        TokenTransaction.reference_id == task.id, TokenTransaction.transaction_type == "CREDIT_REFUND"
-    ).first()
-    if debit and not already:
-        wallet.balance += abs(debit.amount)
-        db.add(TokenTransaction(
-            wallet_id=wallet.id, transaction_type="CREDIT_REFUND", amount=abs(debit.amount),
-            balance_after=wallet.balance, reference_id=task.id, note=note,
-        ))
-
-
-def handle_web_scan_refund(db: Any, task: AuditTask, result: Any, logger: Any) -> None:
-    if task.audit_depth != "FULL" or getattr(result, "web_scan_available", True) or not task.user_id:
-        return
-    try:
-        wallet = db.query(TokenWallet).filter(TokenWallet.user_id == task.user_id).with_for_update().first()
-        if not wallet:
-            return
-        already = db.query(TokenTransaction).filter(
-            TokenTransaction.reference_id == task.id,
-            TokenTransaction.transaction_type.in_(["CREDIT_REFUND", "REFUND"]),
-        ).first()
-        if not already:
-            wallet.balance += 1
-            db.add(TokenTransaction(
-                wallet_id=wallet.id, transaction_type="CREDIT_REFUND", amount=1,
-                balance_after=wallet.balance, reference_id=task.id,
-                note="Pengembalian 1 token: pemindaian web tidak tersedia",
-            ))
-            task.error_message = getattr(result, "web_scan_note", "Pemindaian web tidak tersedia (1 token dikembalikan)")
-            logger.info("Task %s: 1 token refunded because web scan was unavailable.", task.id)
-    except Exception as ref_err:  # noqa: BLE001
-        logger.warning("Gagal memproses refund 1 token: %s", ref_err)
 
 
 def handle_audit_failure(db: Any, audit_task_id: str, exc: Exception, logger: Any) -> None:

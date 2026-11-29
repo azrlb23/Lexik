@@ -7,6 +7,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models.invoice import Invoice
 from app.models.wallet import TokenTransaction, TokenWallet
 from app.schemas.billing import MidtransWebhookPayload
@@ -75,7 +76,7 @@ class BillingService:
 
     @staticmethod
     async def process_midtrans_webhook(db: AsyncSession, payload: MidtransWebhookPayload) -> bool:
-        if payload.order_id.startswith("payment_notif_test_"):
+        if payload.order_id.startswith("payment_notif_test_") and settings.ENVIRONMENT.lower() != "production":
             return True
 
         verify_midtrans_signature(payload)

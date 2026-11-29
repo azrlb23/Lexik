@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta, timezone
-import logging
 from typing import Optional
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
@@ -21,10 +20,11 @@ from app.models.session import Session
 from app.models.user import User
 from app.schemas.auth import TokenResponse, UserLoginRequest, UserProfileResponse, UserRegisterRequest
 from app.schemas.common import APIResponse
+from app.services.auth_login_flow import guarded_authenticate
 from app.services.auth_service import AuthService
+from app.services.session_revocation import revoke_access_tokens
 from app.services.upload_limits import enforce_rate_limit
 
-logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 validate_strong_password = _helpers_mod.validate_strong_password
@@ -61,7 +61,7 @@ async def login(req: UserLoginRequest, request: Request, response: Response, db:
         limit=10,
         detail="Terlalu banyak percobaan masuk. Silakan coba lagi dalam 1 menit.",
     )
-    user, access_token, refresh_token = await AuthService.authenticate_user(db, req, user_agent=request.headers.get("user-agent"), ip_address=ip_addr)
+    user, access_token, refresh_token = await guarded_authenticate(db, req, request.headers.get("user-agent"), ip_addr)
     set_refresh_cookie(response, refresh_token, settings.REFRESH_TOKEN_EXPIRE_DAYS if req.remember_me else None)
     bal, trial, chat = await _helpers_mod.get_user_wallet_info(db, user.id)
     return APIResponse(message="Login successful", data=TokenResponse(access_token=access_token, user=format_user_profile(user, bal, trial, chat)))
@@ -76,6 +76,7 @@ async def logout(response: Response, refresh_token: str = Cookie(None), current_
         if session_obj:
             await db.delete(session_obj)
             await db.commit()
+    await revoke_access_tokens(db, current_user.id)
     _helpers_mod.clear_refresh_cookie(response)
     return APIResponse(message="Logged out successfully", data={})
 
@@ -97,8 +98,7 @@ async def refresh_token_endpoint(
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token cookie missing")
 
-    hashed = hash_token(token)
-    res = await db.execute(select(Session).where(Session.refresh_token_hash == hashed).with_for_update())
+    res = await db.execute(select(Session).where(Session.refresh_token_hash == hash_token(token)).with_for_update())
     sess = res.scalar_one_or_none()
     if not sess:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or revoked refresh token")
@@ -118,7 +118,7 @@ async def refresh_token_endpoint(
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive")
 
-    new_access_token = create_access_token(subject=str(user.id), role=user.role)
+    new_access_token = create_access_token(subject=str(user.id), role=user.role, token_version=user.token_version)
     new_refresh_token = create_refresh_token(subject=str(user.id))
     sess.refresh_token_hash = hash_token(new_refresh_token)
     sess.expires_at = now + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)

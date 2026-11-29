@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_current_writer
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.invoice import Invoice
@@ -48,7 +48,7 @@ async def get_wallet(
 @router.post("/topup", response_model=APIResponse[TopupResponse], status_code=status.HTTP_201_CREATED)
 async def topup_tokens(
     req: TopupRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     inv = await BillingService.create_topup_invoice(

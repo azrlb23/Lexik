@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, get_current_writer
 from app.core.database import get_db
 from app.core.security import sanitize_csv_formula
 from app.core.url_guard import escape_ilike
@@ -24,7 +24,7 @@ router = APIRouter(prefix="/audits", tags=["Audits"])
 @router.post("", response_model=APIResponse[AuditTaskStatusResponse], status_code=status.HTTP_201_CREATED)
 async def start_audit(
     req: AuditStartRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     await enforce_rate_limit(current_user.id, "upload")
@@ -42,7 +42,7 @@ async def get_audit_status(task_id: uuid.UUID, current_user: User = Depends(get_
 @router.post("/{task_id}/cancel", response_model=APIResponse[dict])
 async def cancel_audit(
     task_id: uuid.UUID,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_writer),
     db: AsyncSession = Depends(get_db),
 ):
     await AuditService.cancel_task(db, task_id, current_user.id)

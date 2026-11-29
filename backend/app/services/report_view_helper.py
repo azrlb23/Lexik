@@ -4,7 +4,6 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, Response, status
-from fastapi.params import Depends as DependsParam
 from sqlalchemy import select
 
 from app.core.config import settings
@@ -14,30 +13,23 @@ from app.models.user import User
 from app.schemas.audit import AuditVerificationResponse
 from app.schemas.common import APIResponse
 from app.services.pdf_certificate_service import clean_pdf_filename, generate_pdf_certificate
+from app.services.report_coverage_view import coverage_fields, ensure_certificate_allowed, mask_person_name
 
 
 def check_report_authorization(report: AuditReport, current_user: User, allow_free: bool = True) -> None:
-    eff = current_user
-    if isinstance(eff, DependsParam) or hasattr(eff, "dependency"):
-        if report.audit_task and report.audit_task.user:
-            eff = report.audit_task.user
-        else:
-            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
-
-    role_upper = (getattr(eff, "role", None) or "").upper()
-    is_admin = role_upper == "ADMIN"
-    t_owner = report.audit_task.user_id if (report.audit_task and report.audit_task.user_id) else (
-        report.audit_task.user.id if (report.audit_task and report.audit_task.user) else None
-    )
-    if not is_admin and (t_owner is None or str(t_owner) != str(eff.id)):
+    """Hanya pemilik laporan yang boleh membaca isinya; ADMIN tidak punya akses ke isi naskah."""
+    task = report.audit_task
+    owner_id = task.user_id if task and task.user_id else (task.user.id if task and task.user else None)
+    if owner_id is None or str(owner_id) != str(current_user.id):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: You do not have permission to access this report")
-    if not allow_free and role_upper == "FREE":
+    if not allow_free and (getattr(current_user, "role", None) or "").upper() == "FREE":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: Free users cannot download official PDF certificates.")
 
 
 def build_report_pdf_response(report: AuditReport, current_user: User | None = None) -> Response:
     if current_user is not None and (getattr(current_user, "role", None) or "").upper() == "FREE":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden: Free users cannot download official PDF certificates.")
+    cert_notes = ensure_certificate_allowed(report)
     doc_title = report.document_title or "Naskah"
     pdf_bytes = generate_pdf_certificate(
         report_id=str(report.id),
@@ -52,6 +44,7 @@ def build_report_pdf_response(report: AuditReport, current_user: User | None = N
         matched_sources=report.matched_sources or [],
         heatmap_annotations=report.heatmap_annotations or [],
         verify_base_url=settings.FRONTEND_URL.rstrip("/"),
+        **cert_notes,
     )
     filename = clean_pdf_filename(doc_title)
     return Response(content=pdf_bytes, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-cache"})
@@ -82,7 +75,7 @@ async def lookup_verification_data(verification_uuid: str, db) -> APIResponse[Au
             data=AuditVerificationResponse(is_valid=False, verification_uuid=str(verification_uuid), message="Dokumen ini tidak terdaftar atau telah dihapus."),
         )
 
-    report, _task, doc, user = result
+    report, task, doc, user = result
     if doc.deleted_at is not None or doc.status == "DELETED":
         return APIResponse(
             success=False,
@@ -96,7 +89,8 @@ async def lookup_verification_data(verification_uuid: str, db) -> APIResponse[Au
             is_valid=True,
             verification_uuid=str(verification_uuid),
             document_title=doc.original_filename,
-            user_name=user.full_name,
+            user_name=mask_person_name(user.full_name),
+            **coverage_fields(task, report.heatmap_annotations),
             audit_date=report.generated_at,
             score_composite=float(report.score_composite) if report.score_composite else 0.0,
             tier_scores={

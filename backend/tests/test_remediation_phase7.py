@@ -207,13 +207,10 @@ class TestRemediationPhase7(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(resp_owner.data.id, report.id)
 
-        # 2. Admin mengakses laporan user -> Sukses
-        resp_admin = await report_router.get_report(
-            report_id=report.id,
-            current_user=admin_user,
-            db=mock_db,
-        )
-        self.assertEqual(resp_admin.data.id, report.id)
+        # 2. Admin tidak boleh membuka isi laporan pengguna -> 403
+        with self.assertRaises(HTTPException) as ctx_admin:
+            await report_router.get_report(report_id=report.id, current_user=admin_user, db=mock_db)
+        self.assertEqual(ctx_admin.exception.status_code, status.HTTP_403_FORBIDDEN)
 
         # 3. User lain mencoba mengakses laporan milik user pertama -> Ditolak 403 Forbidden (BOLA/IDOR Defense)
         with self.assertRaises(HTTPException) as ctx_idor:

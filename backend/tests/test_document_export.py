@@ -14,7 +14,7 @@ BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
-from app.api.v1.chat import apply_paraphrase
+from app.api.v1.chat_paraphrase import apply_paraphrase
 from app.api.v1.reports import export_document
 from app.models.user import User
 from app.models.wallet import TokenWallet

@@ -57,7 +57,13 @@ def test_consume_quota_premium_allowance_and_full_page():
     assert (trial, bal, allow, deducted) == (0, 1, 8, False)
 
     trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
+    assert (trial, bal, allow, deducted) == (0, 1, 3, False)
+
+    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
     assert (trial, bal, allow, deducted) == (0, 0, 8, True)
+
+    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
+    assert (trial, bal, allow, deducted) == (0, 0, 3, False)
 
     with pytest.raises(HTTPException) as exc:
         AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
@@ -109,7 +115,7 @@ def test_apply_paraphrase_in_place():
 
 def test_build_prompt_paraphrase_task():
     prompt = build_prompt("Parafrasekan kalimat ini.", "Kutipan uji", [], task_mode="PARAPHRASE_TASK")
-    assert "spesialis parafrase akademik Bahasa Indonesia" in prompt
+    assert "spesialis parafrase Bahasa Indonesia formal" in prompt
     assert "Kutipan uji" in prompt
     assert "Parafrasekan kalimat ini." in prompt
 

@@ -6,6 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.services.session_revocation import end_all_sessions
 from app.api.deps import get_current_user
 from app.api.v1.auth_helpers import clear_refresh_cookie, validate_strong_password
 from app.core.config import settings
@@ -124,7 +125,7 @@ async def reset_password(
     user.lockout_until = None
     reset_entry.is_used = True
 
-    await db.execute(delete(Session).where(Session.user_id == user.id))
+    await end_all_sessions(db, user.id)
     await db.commit()
     if email_clean:
         await clear_otp_attempts(email_clean)
@@ -138,7 +139,7 @@ async def logout_all(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    await db.execute(delete(Session).where(Session.user_id == current_user.id))
+    await end_all_sessions(db, current_user.id)
     await db.commit()
     if response is not None:
         clear_refresh_cookie(response)

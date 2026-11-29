@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Boolean, Column, DateTime, SmallInteger, String, func
+from sqlalchemy import Boolean, Column, DateTime, Integer, SmallInteger, String, func
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base
@@ -18,6 +18,8 @@ class User(Base):
     is_active = Column(Boolean, nullable=False, default=True)
     failed_login_count = Column(SmallInteger, nullable=False, default=0)
     lockout_until = Column(DateTime(timezone=True), nullable=True)
+    email_verified_at = Column(DateTime(timezone=True), nullable=True)
+    token_version = Column(Integer, nullable=False, default=0, server_default="0")
     created_at = Column(DateTime(timezone=True), nullable=False, default=func.now())
     updated_at = Column(
         DateTime(timezone=True),
@@ -35,6 +37,10 @@ class User(Base):
     audit_tasks = relationship("AuditTask", back_populates="user")
     uploaded_corpus = relationship("CorpusDocument", back_populates="uploader")
     audit_logs = relationship("AuditLog", back_populates="actor")
+
+    @property
+    def email_verified(self) -> bool:
+        return self.email_verified_at is not None
 
     @property
     def token_balance(self) -> int:

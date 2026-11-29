@@ -117,7 +117,7 @@ async def google_exchange_code(req: GoogleExchangeRequest, response: Response = 
     user = await db.get(User, uuid.UUID(payload["user_id"]))
     if not user or not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Akun pengguna tidak ditemukan atau dinonaktifkan")
-    return await _oauth_token_response(db, user, create_access_token(subject=str(user.id), role=user.role), payload["refresh_token"], response)
+    return await _oauth_token_response(db, user, create_access_token(subject=str(user.id), role=user.role, token_version=user.token_version), payload["refresh_token"], response)
 
 
 @google_router.post("/google/verify", response_model=APIResponse[TokenResponse])

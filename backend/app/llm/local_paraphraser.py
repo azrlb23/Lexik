@@ -8,7 +8,7 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 _MODEL_CACHE: dict[str, tuple[Any, Any]] = {}
-_STYLE_LABELS: tuple[str, ...] = ("Formal", "Ringkas", "Akademik")
+_STYLE_LABELS: tuple[str, ...] = ("Formal", "Ringkas", "Formal Baku")
 
 
 def _load_paraphrase_model(model_name: str) -> tuple[Any, Any]:

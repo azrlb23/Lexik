@@ -18,6 +18,9 @@ VALUES
     ('33333333-3333-3333-3333-333333333333', 'Azriel Albian', 'albianazriel3@gmail.com', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'FREE', TRUE)
 ON CONFLICT (email) DO NOTHING;
 
+-- Akun seed dianggap sudah terverifikasi emailnya.
+UPDATE users SET email_verified_at = NOW() WHERE email_verified_at IS NULL;
+
 -- 2. SEED DOMPET TOKEN (Wallets)
 INSERT INTO token_wallets (id, user_id, balance, ai_trial_remaining, ai_chat_allowance_remaining)
 VALUES 

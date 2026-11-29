@@ -64,6 +64,10 @@ class AuditReportResponse(BaseModel):
     generated_at: datetime
     document_title: Optional[str] = None
     user_name: Optional[str] = None
+    coverage: str = "FULL"
+    coverage_note: Optional[str] = None
+    edited_sentences: int = 0
+    edited_unverified: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -76,4 +80,8 @@ class AuditVerificationResponse(BaseModel):
     audit_date: Optional[datetime] = None
     score_composite: Optional[float] = None
     tier_scores: Optional[dict] = None
+    coverage: str = "FULL"
+    coverage_note: Optional[str] = None
+    edited_sentences: int = 0
+    edited_unverified: int = 0
     message: str

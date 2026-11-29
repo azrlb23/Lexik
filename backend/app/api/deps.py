@@ -53,6 +53,13 @@ async def get_current_user(
             detail="User associated with token no longer exists",
         )
 
+    if int(payload.get("tv", 0)) != int(user.token_version or 0):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Access token has been revoked",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -73,3 +80,18 @@ def require_role(*roles: str):
         return current_user
 
     return role_checker
+
+
+async def get_current_writer(current_user: User = Depends(get_current_user)) -> User:
+    """Dependency untuk endpoint yang mengubah data; ADMIN murni pemantau (baca-saja)."""
+    if (current_user.role or "").upper() == "ADMIN":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="ADMIN_READ_ONLY: Akun admin hanya untuk pemantauan dan tidak dapat mengubah data.",
+        )
+    if not getattr(current_user, "email_verified", False):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="EMAIL_NOT_VERIFIED: Verifikasi email Anda dulu untuk memakai fitur ini.",
+        )
+    return current_user

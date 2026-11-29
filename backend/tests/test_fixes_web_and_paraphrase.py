@@ -42,7 +42,7 @@ def test_paraphrase_prompt_locks_original_language() -> None:
     assert len(captured_prompts) == 1
     prompt = captured_prompts[0]
     assert "WAJIB pertahankan bahasa yang sama persis dengan teks asli" in prompt
-    assert "bahasa Indonesia akademik baku" in prompt
+    assert "bahasa Indonesia formal baku" in prompt
     assert "jangan diterjemahkan ke bahasa lain" in prompt
 
 

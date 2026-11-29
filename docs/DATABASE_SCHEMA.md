@@ -35,6 +35,8 @@ CREATE TABLE users (
     role VARCHAR(20) NOT NULL DEFAULT 'FREE' CHECK (role IN ('FREE', 'PREMIUM', 'ADMIN')),
     password_hash VARCHAR(255),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    email_verified_at TIMESTAMPTZ,              -- NULL = email belum diverifikasi; akun hanya boleh membaca
+    token_version INTEGER NOT NULL DEFAULT 0,   -- dinaikkan saat logout/ganti sandi; token akses dengan versi lama ditolak
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

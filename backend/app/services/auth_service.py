@@ -19,6 +19,7 @@ from app.models.session import Session
 from app.models.user import User
 from app.models.wallet import TokenWallet
 from app.schemas.auth import UserLoginRequest, UserRegisterRequest
+from app.services.email_verification import schedule_verification_email
 from app.services.auth_session_helper import purge_user_account
 
 
@@ -45,7 +46,7 @@ class AuthService:
         db.add(wallet)
         await db.flush()
 
-        access_token = create_access_token(subject=str(new_user.id), role=new_user.role)
+        access_token = create_access_token(subject=str(new_user.id), role=new_user.role, token_version=new_user.token_version)
         refresh_token = create_refresh_token(subject=str(new_user.id))
 
         session_obj = Session(
@@ -58,6 +59,7 @@ class AuthService:
         db.add(session_obj)
         await db.commit()
         await db.refresh(new_user)
+        schedule_verification_email(new_user)
         return new_user, access_token, refresh_token
 
     @staticmethod
@@ -93,7 +95,7 @@ class AuthService:
         user.failed_login_count = 0
         user.lockout_until = None
 
-        access_token = create_access_token(subject=str(user.id), role=user.role)
+        access_token = create_access_token(subject=str(user.id), role=user.role, token_version=user.token_version)
         refresh_token = create_refresh_token(subject=str(user.id))
 
         session_days = settings.REFRESH_TOKEN_EXPIRE_DAYS if getattr(req, "remember_me", True) else 1
