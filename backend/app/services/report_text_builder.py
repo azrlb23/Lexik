@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
 import re
 from typing import Any
 
-from app.core.config import settings
 from app.models.audit import AuditReport
-from app.services.safe_extract import extract_text_limited
+from app.services.text_cache import get_or_extract_document_text
 
 _HEADING_PREFIXES = ("bagian ", "tahap ", "bab ", "langkah ", "sub-cpmk")
 
@@ -17,14 +15,7 @@ def _read_original_document_text(report: AuditReport) -> str | None:
     stored = getattr(doc, "stored_filename", None) if doc else None
     if not doc or not stored:
         return None
-    file_path = Path(settings.UPLOAD_DIR) / stored
-    if not file_path.is_file():
-        return None
-    try:
-        extracted = extract_text_limited(str(file_path), getattr(doc, "mime_type", None))
-    except Exception:
-        return None
-    return extracted if extracted and extracted.strip() else None
+    return get_or_extract_document_text(getattr(doc, "id", None), stored, getattr(doc, "mime_type", None))
 
 
 def _reconstruct_from_sentences(ordered: list[Any]) -> str | None:

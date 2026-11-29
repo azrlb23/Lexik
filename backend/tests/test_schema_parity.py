@@ -40,4 +40,4 @@ def test_alembic_head_is_single_and_current():
     script = ScriptDirectory.from_config(cfg)
     heads = script.get_heads()
     assert len(heads) == 1
-    assert heads[0].startswith("0010_")
+    assert heads[0].startswith("0011_")

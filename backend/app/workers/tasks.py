@@ -14,6 +14,7 @@ from app.engine.tier4_aggregator import HybridAggregator
 from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.document import Document
 from app.services.sentence_embeddings import index_task_sentences_sync
+from app.services.text_cache import write_cached_text
 from app.workers.celery_app import celery_app
 from app.workers.task_helpers import (
     clean_zombie_tasks,
@@ -58,6 +59,7 @@ def execute_audit_pipeline(db: Any, audit_task_id: str, document_id: str) -> dic
 
     try:
         doc_text = _extract_document_text(doc, document_id)
+        write_cached_text(doc.id, doc_text)
         sentences = TextPreprocessor.segment_sentences(doc_text)
         db.query(AuditSentence).filter(AuditSentence.audit_task_id == task.id).delete()
         for s in sentences:
@@ -141,8 +143,6 @@ def preprocess_and_audit(self, audit_task_id: str, document_id: str) -> dict[str
 
 
 run_plagiarism_audit = preprocess_and_audit
-
-
 @celery_app.task(name="app.workers.tasks.reap_zombie_tasks")
 def reap_zombie_tasks() -> dict[str, Any]:
     with SyncSessionLocal() as db:

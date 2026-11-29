@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import os
 
@@ -30,11 +31,12 @@ async def stage_upload(file: UploadFile, user_role: str | None) -> tuple[str, in
     stored_fn, file_size, sha256 = await write_upload_stream(file, EMPTY_FILE_MESSAGE)
     try:
         path = os.path.join(settings.UPLOAD_DIR, stored_fn)
-        verify_content(
+        await asyncio.to_thread(
+            verify_content,
             path, extension_of(file.filename), file.content_type,
             settings.MAX_DOCX_UNCOMPRESSED_MB * 1024 * 1024, settings.MAX_DOCX_COMPRESSION_RATIO,
         )
-        words = count_strict_words_in_file(path, file.content_type)
+        words = await asyncio.to_thread(count_strict_words_in_file, path, file.content_type)
         ensure_minimum_words(words)
         ensure_within_plan(user_role, words)
     except Exception:

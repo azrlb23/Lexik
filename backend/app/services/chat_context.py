@@ -77,10 +77,12 @@ async def load_audited_sentences_map(db: AsyncSession, user_id, document_ids: li
 
 
 def _document_sentences(doc: Document) -> list[str]:
-    path = os.path.join(settings.UPLOAD_DIR, doc.stored_filename or "")
-    if not doc.stored_filename or not os.path.exists(path):
+    from app.services.text_cache import get_or_extract_document_text
+
+    txt = get_or_extract_document_text(getattr(doc, "id", None), doc.stored_filename, doc.mime_type)
+    if not txt:
         return []
-    return [s.text.strip()[:MAX_SENTENCE_CHARS] for s in TextPreprocessor.segment_sentences(extract_text_limited(path, doc.mime_type))[:MAX_SENTENCES_PER_DOCUMENT] if s.text.strip()]
+    return [s.text.strip()[:MAX_SENTENCE_CHARS] for s in TextPreprocessor.segment_sentences(txt)[:MAX_SENTENCES_PER_DOCUMENT] if s.text.strip()]
 
 
 def select_relevant_indices(question: str, sentences: list[str], top_k: int = TOP_SENTENCES_PER_MESSAGE) -> list[int]:

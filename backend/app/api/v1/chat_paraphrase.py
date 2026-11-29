@@ -35,6 +35,7 @@ async def paraphrase_sentence(
     AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode=payload.mode)
     scope_text = await resolve_paraphrase_scope_text(db, sentence, payload.mode)
     sources = await load_scope_sources(db, sentence, payload.mode)
+    await db.commit()
     async with ai_user_slot(current_user.id, limit=1):
         variations, active_engine = await asyncio.to_thread(
             AssistantService.generate_paraphrase_variations, scope_text, mode=payload.mode, preferred_engine=payload.preferred_engine, source_texts=sources

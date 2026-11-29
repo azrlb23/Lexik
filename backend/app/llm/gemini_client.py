@@ -53,14 +53,20 @@ class GeminiFlashClient:
         for m in (self.model, *GEMINI_FALLBACK_MODELS):
             if m and m not in seen:
                 seen.append(m)
-        return seen
+        return seen[:3]
 
-    def _post_model(self, model: str, payload: dict[str, Any], max_retries: int = 1) -> dict[str, Any] | None:
+    def _post_model(
+        self, model: str, payload: dict[str, Any], max_retries: int = 1, deadline: float | None = None
+    ) -> dict[str, Any] | None:
         url = _ENDPOINT_FMT.format(model=model)
         headers = {"Content-Type": "application/json", "x-goog-api-key": self.api_key}
         for attempt in range(max_retries + 1):
+            remaining = (deadline - time.monotonic()) if deadline is not None else float(self.timeout_s)
+            if remaining <= 0.5:
+                return None
+            req_timeout = min(float(self.timeout_s), remaining)
             try:
-                with httpx.Client(timeout=float(self.timeout_s)) as client:
+                with httpx.Client(timeout=req_timeout) as client:
                     response = client.post(url, headers=headers, json=payload)
                 if response.status_code == 200:
                     return response.json()
@@ -80,15 +86,16 @@ class GeminiFlashClient:
                 return None
         return None
 
-    def generate_json(self, prompt: str, max_retries: int = 1) -> dict[str, Any] | None:
+    def generate_json(self, prompt: str, max_retries: int = 1, budget_s: float = 60.0) -> dict[str, Any] | None:
         if not self.api_key or not self.api_key.strip():
             return None
+        deadline = time.monotonic() + budget_s
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
         }
         for model in self._candidate_models():
-            data = self._post_model(model, payload, max_retries=max_retries)
+            data = self._post_model(model, payload, max_retries=max_retries, deadline=deadline)
             if not data:
                 continue
             try:
@@ -100,15 +107,16 @@ class GeminiFlashClient:
                 logger.warning("Gemini JSON parse gagal pada %s: %s", model, exc)
         return None
 
-    def generate_text(self, prompt: str) -> str | None:
+    def generate_text(self, prompt: str, budget_s: float = 60.0) -> str | None:
         if not self.api_key or not self.api_key.strip():
             return None
+        deadline = time.monotonic() + budget_s
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": settings.LLM_MAX_OUTPUT_TOKENS},
         }
         for model in self._candidate_models():
-            data = self._post_model(model, payload, max_retries=0)
+            data = self._post_model(model, payload, max_retries=0, deadline=deadline)
             if not data:
                 continue
             try:

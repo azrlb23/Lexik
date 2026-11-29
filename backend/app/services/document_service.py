@@ -16,6 +16,7 @@ from app.models.document import Document
 from app.models.wallet import TokenTransaction
 from app.services.audit_log_helper import record_token_debit
 from app.services.document_validator import validate_file, write_upload_stream
+from app.services.text_cache import delete_cached_text
 from app.services.upload_charging import (
     debit_wallet,
     refund_active_tasks_for_document,
@@ -128,6 +129,7 @@ class DocumentService:
             if os.path.exists(file_path):
                 with contextlib.suppress(OSError):
                     os.remove(file_path)
+        delete_cached_text(doc.id)
 
         linked = select(ChatSessionDocument.session_id).where(ChatSessionDocument.document_id == doc.id)
         await db.execute(delete(ChatSession).where(or_(ChatSession.id.in_(linked), ChatSession.document_id == doc.id)))

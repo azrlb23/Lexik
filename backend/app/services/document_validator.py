@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import hashlib
 import os
@@ -39,7 +40,7 @@ async def write_upload_stream(file: UploadFile, empty_msg: str) -> tuple[str, in
                         detail=f"File exceeds maximum allowed size of {settings.MAX_FILE_SIZE_MB}MB",
                     )
                 hasher.update(chunk)
-                f.write(chunk)
+                await asyncio.to_thread(f.write, chunk)
                 if (
                     isinstance(getattr(file.read, "return_value", None), (bytes, bytearray))
                     and file.read.return_value == chunk

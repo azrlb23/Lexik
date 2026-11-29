@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -48,7 +49,9 @@ async def get_report(
     data = AuditReportResponse.model_validate(report)
     sentences = report.audit_task.sentences if report.audit_task else []
     data.heatmap_annotations = attach_sentence_ids(data.heatmap_annotations, sentences)
-    structured_text, aligned_annos = build_structured_report_view(report, data.heatmap_annotations, sentences)
+    structured_text, aligned_annos = await asyncio.to_thread(
+        build_structured_report_view, report, data.heatmap_annotations, sentences
+    )
     data.document_text = structured_text or data.document_text
     data.heatmap_annotations = aligned_annos
     apply_coverage(data, report)

@@ -153,7 +153,9 @@ def test_web_scan_refund_returns_full_debit_and_marks_partial():
 
 
 def test_rate_limiter_memory_store_is_pruned(monkeypatch):
-    monkeypatch.setattr(rate_limiter, "_MEMORY_STORE_LIMIT", 5)
+    from app.core import rate_limit_backends
+
+    monkeypatch.setattr(rate_limit_backends, "_MEMORY_STORE_LIMIT", 5)
     limiter = rate_limiter.RateLimiter(redis_url="")
     for i in range(8):
         limiter._check_memory(f"k{i}", 10, 0)
@@ -244,13 +246,16 @@ async def test_end_all_sessions_bumps_token_version_and_deletes_sessions():
     assert db.execute.await_count == 2
 
 
-def test_rate_limiter_fails_closed_on_sensitive_routes_in_production(monkeypatch):
+@pytest.mark.asyncio
+async def test_rate_limiter_fails_closed_on_sensitive_routes_in_production(monkeypatch):
+    from app.core import rate_limit_backends
+
     limiter = rate_limiter.RateLimiter(redis_url="redis://127.0.0.1:1/0")
-    monkeypatch.setattr(rate_limiter.settings, "ENVIRONMENT", "production")
-    assert limiter.check("k", 5, 60, fail_closed=True) == (False, 30)
-    assert limiter.check("k2", 5, 60, fail_closed=False)[0] is True
-    monkeypatch.setattr(rate_limiter.settings, "ENVIRONMENT", "development")
-    assert limiter.check("k3", 5, 60, fail_closed=True)[0] is True
+    monkeypatch.setattr(rate_limit_backends.settings, "ENVIRONMENT", "production")
+    assert await limiter.check("k", 5, 60, fail_closed=True) == (False, 30)
+    assert (await limiter.check("k2", 5, 60, fail_closed=False))[0] is True
+    monkeypatch.setattr(rate_limit_backends.settings, "ENVIRONMENT", "development")
+    assert (await limiter.check("k3", 5, 60, fail_closed=True))[0] is True
 
 
 def test_candidate_docs_are_ranked_by_rarity_not_by_common_overlap():

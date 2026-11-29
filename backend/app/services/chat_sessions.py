@@ -36,7 +36,7 @@ async def session_document_ids(db: AsyncSession, session_id) -> list:
 async def recent_history(db: AsyncSession, session_id, limit: int = 6) -> list[tuple[str, str]]:
     rows = await db.execute(
         select(ChatMessage.role, ChatMessage.content).where(ChatMessage.session_id == session_id)
-        .order_by(ChatMessage.created_at.desc()).limit(limit)
+        .order_by(ChatMessage.created_at.desc(), ChatMessage.seq.desc(), ChatMessage.id.desc()).limit(limit)
     )
     return [(r, c) for r, c in reversed(rows.all())]
 
@@ -45,7 +45,7 @@ async def last_assistant_citations(db: AsyncSession, session_id) -> list[dict]:
     """Kutipan pada jawaban asisten terakhir di sesi (untuk pertanyaan lanjutan seperti "jelaskan H3")."""
     row = (await db.execute(
         select(ChatMessage.suggested_options).where(ChatMessage.session_id == session_id, ChatMessage.role == "ASSISTANT")
-        .order_by(ChatMessage.created_at.desc()).limit(1)
+        .order_by(ChatMessage.created_at.desc(), ChatMessage.seq.desc(), ChatMessage.id.desc()).limit(1)
     )).scalar_one_or_none()
     return list(row.get("citations", [])) if isinstance(row, dict) else []
 
@@ -73,7 +73,9 @@ async def list_sessions(db: AsyncSession, user_id) -> list[dict]:
     if counts:
         latest_rows = (await db.execute(
             select(ChatMessage.session_id, ChatMessage.content)
-            .join(stats_sq, (ChatMessage.session_id == stats_sq.c.sid) & (ChatMessage.created_at == stats_sq.c.max_ts))
+            .where(ChatMessage.session_id.in_(sids))
+            .distinct(ChatMessage.session_id)
+            .order_by(ChatMessage.session_id, ChatMessage.created_at.desc(), ChatMessage.seq.desc(), ChatMessage.id.desc())
         )).all()
         last_msg = {sid: content for sid, content in latest_rows}
 

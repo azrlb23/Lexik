@@ -244,22 +244,21 @@ class TestRemediationPhase6(unittest.IsolatedAsyncioTestCase):
         """
         TC-SEC-36: Memvalidasi keberadaan HTTP security headers dan nonaktifnya rute /docs pada mode produksi.
         """
-        with patch("app.main.check_system_health", return_value=(True, {"database": "ok", "redis": "ok"})):
-            # 1. OWASP HTTP Security Headers validation on standard response
-            resp = self.client.get("/health")
-            self.assertEqual(resp.status_code, 200)
+        # 1. OWASP HTTP Security Headers validation on standard response
+        resp = self.client.get("/health")
+        self.assertEqual(resp.status_code, 200)
 
-            # Check all 5 mandatory security headers
-            self.assertEqual(resp.headers.get("x-content-type-options"), "nosniff")
-            self.assertEqual(resp.headers.get("x-frame-options"), "DENY")
-            self.assertEqual(resp.headers.get("x-xss-protection"), "1; mode=block")
-            self.assertIn("max-age=", resp.headers.get("strict-transport-security", ""))
-            self.assertEqual(resp.headers.get("referrer-policy"), "strict-origin-when-cross-origin")
+        # Check all 5 mandatory security headers
+        self.assertEqual(resp.headers.get("x-content-type-options"), "nosniff")
+        self.assertEqual(resp.headers.get("x-frame-options"), "DENY")
+        self.assertEqual(resp.headers.get("x-xss-protection"), "1; mode=block")
+        self.assertIn("max-age=", resp.headers.get("strict-transport-security", ""))
+        self.assertEqual(resp.headers.get("referrer-policy"), "strict-origin-when-cross-origin")
 
-            # 2. In development mode: /docs is accessible
-            with patch.object(settings, "ENVIRONMENT", "development"):
-                res_dev = self.client.get("/health")
-                self.assertEqual(res_dev.status_code, 200)
+        # 2. In development mode: /docs is accessible
+        with patch.object(settings, "ENVIRONMENT", "development"):
+            res_dev = self.client.get("/health")
+            self.assertEqual(res_dev.status_code, 200)
             res_root = self.client.get("/")
             self.assertEqual(res_root.json().get("docs"), "/docs")
 

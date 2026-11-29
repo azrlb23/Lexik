@@ -40,6 +40,9 @@ async def purge_user_account(db: AsyncSession, user: User) -> None:
             if os.path.exists(file_path):
                 with contextlib.suppress(OSError):
                     os.remove(file_path)
+        from app.services.text_cache import delete_cached_text
+
+        delete_cached_text(getattr(doc, "id", None))
 
     if user_doc_ids:
         task_stmt = select(AuditTask).where((AuditTask.user_id == user.id) | (AuditTask.document_id.in_(user_doc_ids)))

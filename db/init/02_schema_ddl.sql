@@ -303,10 +303,12 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     suggested_options JSONB,
     applied_to_document BOOLEAN NOT NULL DEFAULT FALSE,
     target_sentence_id UUID REFERENCES audit_sentences(id) ON DELETE SET NULL,
+    seq INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_chat_messages_session_id ON chat_messages (session_id);
 CREATE INDEX IF NOT EXISTS idx_chat_messages_target_sentence_id ON chat_messages (target_sentence_id);
+CREATE INDEX IF NOT EXISTS ix_chat_messages_session_order ON chat_messages (session_id, created_at, seq, id);
 
 

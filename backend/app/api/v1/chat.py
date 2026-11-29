@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func
@@ -43,8 +44,12 @@ async def _resolve_session(db: AsyncSession, user_id, payload: ChatMessageReques
 
 
 async def _save_turn(db: AsyncSession, session, payload: ChatMessageRequest, answer: str, options: dict) -> ChatMessage:
-    db.add(ChatMessage(session_id=session.id, role="USER", content=payload.prompt, target_sentence_id=payload.sentence_id))
-    msg = ChatMessage(session_id=session.id, role="ASSISTANT", content=answer, mode="CONSULTATION", target_sentence_id=payload.sentence_id, suggested_options=options)
+    now = datetime.now(timezone.utc)
+    db.add(ChatMessage(session_id=session.id, role="USER", content=payload.prompt, target_sentence_id=payload.sentence_id, seq=1, created_at=now))
+    msg = ChatMessage(
+        session_id=session.id, role="ASSISTANT", content=answer, mode="CONSULTATION",
+        target_sentence_id=payload.sentence_id, suggested_options=options, seq=2, created_at=now + timedelta(microseconds=1),
+    )
     db.add(msg)
     session.updated_at = func.now()
     await db.commit()
@@ -91,6 +96,7 @@ async def send_chat_message(
     if engine_pref == "auto" and task_mode == "QA_DOCUMENT":
         task_mode, engine_pref = classify_task_and_engine(payload.prompt, bool(docs), doc_count=len(docs), history=history)
     prompt_text = build_prompt(payload.prompt, context, history, task_mode=task_mode)
+    await db.commit()
     async with ai_user_slot(current_user.id, limit=1):
         ai_text, engine = await asyncio.to_thread(DualEngineLLMGateway().generate_text_with_failover, prompt_text, engine_pref)
     if not ai_text:

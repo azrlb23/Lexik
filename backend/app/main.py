@@ -6,9 +6,8 @@ from fastapi.responses import JSONResponse
 
 from app.api.v1.router import api_v1_router
 from app.core.config import settings
-from app.core.health_checks import check_system_health
 from app.core.logging_config import setup_logging
-from app.core.rate_limiter import enforce_rate_limit
+from app.core.rate_limiter import enforce_rate_limit, rate_limiter
 from app.core.startup_checks import validate_startup_configuration
 
 setup_logging()
@@ -20,7 +19,7 @@ async def lifespan(app: FastAPI):
     validate_startup_configuration()
 
     yield
-    # Shutdown actions
+    await rate_limiter.close()
 
 
 is_production = settings.ENVIRONMENT.lower() == "production"
@@ -45,7 +44,7 @@ async def security_headers_middleware(request: Request, call_next):
     if settings.ENVIRONMENT.lower() == "production" and request.url.path in {"/docs", "/docs/", "/redoc", "/redoc/", "/openapi.json"}:
         return JSONResponse(status_code=status.HTTP_404_NOT_FOUND, content={"detail": "Not Found"})
 
-    rate_resp = enforce_rate_limit(request)
+    rate_resp = await enforce_rate_limit(request)
     response = rate_resp if rate_resp is not None else await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
@@ -78,16 +77,7 @@ async def root():
 
 @app.get("/health", tags=["Health"])
 async def health_check():
-    all_ok, deps = check_system_health()
-    payload = {
-        "status": "healthy" if all_ok else "degraded",
-        "app_name": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "dependencies": deps,
-    }
-    if not all_ok:
-        return JSONResponse(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, content=payload)
-    return payload
+    return {"status": "ok"}
 
 
 # Include unified API v1 routes

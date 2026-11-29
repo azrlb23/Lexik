@@ -1,5 +1,5 @@
 import uuid
-from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import Boolean, CheckConstraint, Column, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
 from sqlalchemy.types import JSON
@@ -26,7 +26,12 @@ class ChatSession(Base):
         onupdate=func.now(),
     )
 
-    messages = relationship("ChatMessage", back_populates="session", cascade="all, delete-orphan", order_by="ChatMessage.created_at")
+    messages = relationship(
+        "ChatMessage",
+        back_populates="session",
+        cascade="all, delete-orphan",
+        order_by="ChatMessage.created_at, ChatMessage.seq, ChatMessage.id",
+    )
     document_links = relationship("ChatSessionDocument", cascade="all, delete-orphan")
 
 
@@ -51,6 +56,7 @@ class ChatMessage(Base):
     suggested_options = Column(JsonType, nullable=True)
     applied_to_document = Column(Boolean, nullable=False, default=False)
     target_sentence_id = Column(GUID(), ForeignKey("audit_sentences.id", ondelete="SET NULL"), nullable=True)
+    seq = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime(timezone=True), nullable=False, default=func.now())
 
     __table_args__ = (

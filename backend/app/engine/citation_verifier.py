@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import logging
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -46,18 +47,22 @@ class CitationVerifier:
         if not entries:
             return []
         findings: list[CitationFinding] = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(entries))) as executor:
-            futures = [executor.submit(self._verify_one, e) for e in entries[: self.max_entries]]
-            try:
-                for fut in concurrent.futures.as_completed(futures, timeout=self.overall_timeout_s):
-                    try:
-                        findings.append(fut.result())
-                    except Exception as err:  # noqa: BLE001
-                        logger.debug("Citation worker error: %s", err)
-            except concurrent.futures.TimeoutError:
-                for fut in futures:
-                    if not fut.done():
-                        fut.cancel()
+        deadline = time.monotonic() + self.overall_timeout_s
+        executor = concurrent.futures.ThreadPoolExecutor(max_workers=min(3, len(entries)))
+        futures = [executor.submit(self._verify_one, e) for e in entries[: self.max_entries]]
+        try:
+            remaining = max(0.05, deadline - time.monotonic())
+            for fut in concurrent.futures.as_completed(futures, timeout=remaining):
+                try:
+                    findings.append(fut.result())
+                except Exception as err:  # noqa: BLE001
+                    logger.debug("Citation worker error: %s", err)
+        except concurrent.futures.TimeoutError:
+            for fut in futures:
+                if not fut.done():
+                    fut.cancel()
+        finally:
+            executor.shutdown(wait=False, cancel_futures=True)
         return sorted(findings, key=lambda f: f.start_char)
 
     def verify_document(self, original_text: str) -> list[CitationFinding]:
