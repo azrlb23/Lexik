@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { onUnmounted, ref, watch } from "vue";
+import { computed, onUnmounted, ref, toRef, watch } from "vue";
 import { useRouter } from "vue-router";
 import { friendlyChatError } from "../../composables/useAssistant";
+import { useModalA11y } from "../../composables/useModalA11y";
 import { chatService, type ParaphraseVariation, type PrioritySentenceItem } from "../../services/chatService";
+import { useAuthStore } from "../../stores/auth";
 
 type VariationItem = ParaphraseVariation & { wordOverlapPct: number | null };
 
 const props = defineProps<{ open: boolean; documentId: string; isFree: boolean }>();
 const emit = defineEmits<{ (e: "close"): void; (e: "applied"): void }>();
 const router = useRouter();
+const authStore = useAuthStore();
+const dialogRef = ref<HTMLElement | null>(null);
+useModalA11y(toRef(props, "open"), dialogRef, () => emit("close"));
 
 const items = ref<PrioritySentenceItem[]>([]);
 const loading = ref(false);
 const error = ref("");
-const genId = ref<string | null>(null);
+const generatingIds = ref<Set<string>>(new Set());
+const hasInFlight = computed(() => generatingIds.value.size > 0);
 const applyKey = ref<string | null>(null);
 const variations = ref<Record<string, VariationItem[]>>({});
 const applied = ref<Record<string, boolean>>({});
@@ -42,8 +48,9 @@ async function loadItems() {
 }
 
 async function generate(item: PrioritySentenceItem) {
-  if (props.isFree) { emit("close"); return router.push("/billing"); }
-  genId.value = item.sentence_id;
+  if (props.isFree && (authStore.user?.ai_trial_remaining ?? 0) <= 0) { emit("close"); return router.push("/billing"); }
+  if (hasInFlight.value) return;
+  generatingIds.value = new Set(generatingIds.value).add(item.sentence_id);
   error.value = "";
   try {
     const res = await chatService.paraphrase(item.sentence_id, "SENTENCE");
@@ -52,8 +59,13 @@ async function generate(item: PrioritySentenceItem) {
       return { ...v, wordOverlapPct: sim ? Math.round(sim.word_overlap_pct) : null };
     }));
     variations.value = { ...variations.value, [item.sentence_id]: checked };
+    void authStore.fetchProfile();
   } catch (err: any) { error.value = friendlyChatError(err); }
-  finally { genId.value = null; }
+  finally {
+    const next = new Set(generatingIds.value);
+    next.delete(item.sentence_id);
+    generatingIds.value = next;
+  }
 }
 
 async function copyText(key: string, text: string) {
@@ -82,8 +94,8 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#14111C]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')" @keydown.esc="emit('close')">
-      <div role="dialog" aria-modal="true" aria-labelledby="priority-fix-title" class="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-[32px] bg-white p-6 shadow-float sm:p-8">
+    <div v-if="open" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#14111C]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')">
+      <div ref="dialogRef" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="priority-fix-title" class="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-[32px] bg-white p-6 shadow-float sm:p-8">
         <div class="flex items-start justify-between gap-4 border-b border-[#E8ECEB] pb-4">
           <div>
             <h2 id="priority-fix-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#14111C]">Perbaiki 5 kalimat prioritas</h2>
@@ -108,8 +120,8 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
             </div>
             <p class="mt-2.5 text-[15px] leading-relaxed text-[#14111C]">{{ item.text }}</p>
             <div v-if="!applied[item.sentence_id]" class="mt-3.5">
-              <button type="button" :disabled="genId === item.sentence_id" class="vt-btn-dark inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate(item)">
-                {{ genId === item.sentence_id ? "Membuat saran..." : "Buat saran AI" }}
+              <button type="button" :disabled="hasInFlight" class="vt-btn-dark inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate(item)">
+                {{ generatingIds.has(item.sentence_id) ? "Membuat saran..." : "Buat saran AI" }}
               </button>
             </div>
             <ul v-if="variations[item.sentence_id]?.length" class="mt-4 space-y-3 border-t border-[#E8ECEB] pt-4">

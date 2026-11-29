@@ -59,14 +59,14 @@ onMounted(() => {
         <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-[14px] text-[#4B4757]">
           <span>
             Basis Data:
-            <strong class="ml-1 font-semibold" :class="loading ? 'text-[#14111C]' : isHealthy(health.database_status) ? 'text-[#0F766E]' : 'text-[#B91C1C]'">
-              {{ loading ? "-" : isHealthy(health.database_status) ? "Normal" : "Terganggu" }}
+            <strong class="ml-1 font-semibold" :class="loading || health.database_status === 'UNKNOWN' ? 'text-[#5E5A6B]' : isHealthy(health.database_status) ? 'text-[#0F766E]' : 'text-[#B91C1C]'">
+              {{ loading ? "-" : health.database_status === 'UNKNOWN' ? "Tidak diketahui" : isHealthy(health.database_status) ? "Normal" : "Terganggu" }}
             </strong>
           </span>
           <span>
             Antrean Pemeriksaan:
-            <strong class="ml-1 font-semibold" :class="loading ? 'text-[#14111C]' : isHealthy(health.redis_status) ? 'text-[#0F766E]' : 'text-[#B91C1C]'">
-              {{ loading ? "-" : isHealthy(health.redis_status) ? "Normal" : "Terganggu" }}
+            <strong class="ml-1 font-semibold" :class="loading || health.redis_status === 'UNKNOWN' ? 'text-[#5E5A6B]' : isHealthy(health.redis_status) ? 'text-[#0F766E]' : 'text-[#B91C1C]'">
+              {{ loading ? "-" : health.redis_status === 'UNKNOWN' ? "Tidak diketahui" : isHealthy(health.redis_status) ? "Normal" : "Terganggu" }}
             </strong>
           </span>
         </div>

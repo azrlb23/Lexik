@@ -22,7 +22,7 @@ export function getStoredUser<T>(): T | null {
   }
 }
 
-export function saveStoredSession(token: string, user: unknown, remember = true): void {
+export function saveStoredSession(token: string, user: unknown, remember = false): void {
   clearStoredSession();
   memoryToken = token;
   (remember ? localStorage : sessionStorage).setItem(USER_KEY, JSON.stringify(user));
@@ -33,6 +33,7 @@ export function updateStoredToken(token: string): void {
 }
 
 export function updateStoredUser(user: unknown): void {
+  if (!memoryToken && !localStorage.getItem(USER_KEY) && !sessionStorage.getItem(USER_KEY)) return;
   const target = localStorage.getItem(USER_KEY) ? localStorage : sessionStorage;
   target.setItem(USER_KEY, JSON.stringify(user));
 }

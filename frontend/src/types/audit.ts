@@ -19,6 +19,7 @@ export interface HeatmapAnnotation {
   source_title?: string;
   source_category?: string;
   source_chunk_id?: string;
+  corpus_doc_id?: string | null;
   similarity: number;
   text_snippet?: string;
   matched_source_text?: string;

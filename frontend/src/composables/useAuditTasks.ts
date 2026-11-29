@@ -26,6 +26,7 @@ export function useAuditTasks(limit = 20) {
   const { showNotification } = useNotification();
   const tasks = ref<AuditTaskRow[]>([]);
   const loading = ref(true);
+  const error = ref<string | null>(null);
   const page = ref(1);
   const pages = ref(1);
   const total = ref(0);
@@ -35,6 +36,7 @@ export function useAuditTasks(limit = 20) {
 
   async function fetchTasks(): Promise<boolean> {
     if (!authStore.token) return true;
+    error.value = null;
     try {
       const data = await auditService.getTasks(page.value, limit);
       tasks.value = (data?.items ?? []).map((i: any) => ({
@@ -50,8 +52,8 @@ export function useAuditTasks(limit = 20) {
       }));
       total.value = data?.total ?? tasks.value.length;
       pages.value = data?.pages ?? Math.max(1, Math.ceil(total.value / limit));
-    } catch {
-      /* jaringan terputus: tampilkan data terakhir */
+    } catch (err: any) {
+      error.value = err?.response?.data?.detail || "Gagal memuat daftar pemeriksaan.";
     } finally {
       loading.value = false;
     }
@@ -105,7 +107,7 @@ export function useAuditTasks(limit = 20) {
   }
 
   onMounted(refresh);
-  return { tasks, loading, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv };
+  return { tasks, loading, error, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv };
 }
 
 const STAGE_LABELS: Record<string, string> = {

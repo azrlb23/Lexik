@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, toRef, watch } from "vue";
+import { useModalA11y } from "../../composables/useModalA11y";
 import { auditService } from "../../services/auditService";
 import type { MatchedSource, SourcePreviewData } from "../../types";
+import { safeHttpUrl } from "../../utils/safeUrl";
+import { buildSourceTextSegments } from "../../utils/sourceHighlight";
 import { splitOverlapTokens } from "../../utils/textOverlap";
 
 const props = defineProps<{
@@ -15,10 +18,13 @@ const emit = defineEmits<{
   (e: "select-source", p: { title?: string; corpus_doc_id?: string; source_url?: string }): void;
 }>();
 
+const dialogRef = ref<HTMLElement | null>(null);
+useModalA11y(toRef(props, "open"), dialogRef, () => emit("close"));
 const loading = ref(false);
 const error = ref("");
 const data = ref<SourcePreviewData | null>(null);
 const activeIdx = ref<number | null>(0);
+let reqSeq = 0;
 const visibleText = computed(() => data.value?.full_text || "");
 const currentSourceIdx = computed(() => {
   const list = props.sources || [];
@@ -30,32 +36,9 @@ function pickSourceAt(idx: number) {
   if (s) emit("select-source", { title: s.title, corpus_doc_id: s.corpus_doc_id, source_url: s.source_url });
 }
 
-const textSegments = computed(() => {
-  const txt = visibleText.value;
-  if (!txt) return [];
-  const needles = (data.value?.matched_highlights || [])
-    .map((m, idx) => ({ idx, needle: (m.matched_source_text || "").trim() }))
-    .filter((x) => x.needle.length >= 16);
-  if (!needles.length) return [{ text: txt, matchIdx: null as number | null }];
-
-  const lower = txt.toLowerCase();
-  const spans: { start: number; end: number; idx: number }[] = [];
-  for (const { idx, needle } of needles) {
-    const pos = lower.indexOf(needle.slice(0, 80).toLowerCase());
-    if (pos >= 0) spans.push({ start: pos, end: Math.min(txt.length, pos + needle.length), idx });
-  }
-  spans.sort((a, b) => a.start - b.start);
-  const out: { text: string; matchIdx: number | null }[] = [];
-  let cur = 0;
-  for (const sp of spans) {
-    if (sp.start < cur) continue;
-    if (sp.start > cur) out.push({ text: txt.slice(cur, sp.start), matchIdx: null });
-    out.push({ text: txt.slice(sp.start, sp.end), matchIdx: sp.idx });
-    cur = sp.end;
-  }
-  if (cur < txt.length) out.push({ text: txt.slice(cur), matchIdx: null });
-  return out;
-});
+const textSegments = computed(() =>
+  buildSourceTextSegments(visibleText.value, data.value?.matched_highlights || [])
+);
 
 async function jumpToMatch(idx: number) {
   activeIdx.value = idx;
@@ -65,22 +48,25 @@ async function jumpToMatch(idx: number) {
 
 watch(() => [props.open, props.target], async ([isOpen]) => {
   if (!isOpen || !props.target || !props.reportId) return;
+  const seq = ++reqSeq;
   loading.value = true; error.value = ""; data.value = null; activeIdx.value = 0;
   try {
-    data.value = await auditService.getSourcePreview(props.reportId, props.target);
+    const res = await auditService.getSourcePreview(props.reportId, props.target);
+    if (seq !== reqSeq) return;
+    data.value = res;
     if (props.target.focusSentence && data.value?.matched_highlights.length) {
       const idx = data.value.matched_highlights.findIndex((m) => m.sentence_text === props.target?.focusSentence);
       await jumpToMatch(idx >= 0 ? idx : 0);
     }
-  } catch { error.value = "Isi teks sumber pembanding belum bisa dimuat."; }
-  finally { loading.value = false; }
+  } catch { if (seq === reqSeq) error.value = "Isi teks sumber pembanding belum bisa dimuat."; }
+  finally { if (seq === reqSeq) loading.value = false; }
 }, { immediate: true });
 </script>
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-[110] flex items-center justify-center bg-[#14111C]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')" @keydown.esc="emit('close')">
-      <div role="dialog" aria-modal="true" aria-labelledby="src-preview-title" class="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-[32px] bg-white p-6 shadow-float sm:p-8">
+    <div v-if="open" class="fixed inset-0 z-[110] flex items-center justify-center bg-[#14111C]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')">
+      <div ref="dialogRef" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="src-preview-title" class="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-[32px] bg-white p-6 shadow-float sm:p-8">
         <div class="flex shrink-0 items-start justify-between gap-4 border-b border-[#E8ECEB] pb-4">
           <div class="min-w-0">
             <p class="text-[12.5px] font-medium text-[#0F766E]">{{ data?.category || "Perbandingan Naskah & Sumber" }}</p>
@@ -139,8 +125,8 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
           </div>
         </div>
 
-        <div v-if="data?.source_url" class="mt-4 flex shrink-0 justify-end border-t border-[#E8ECEB] pt-4">
-          <a :href="data.source_url" target="_blank" rel="noopener noreferrer" class="vt-btn-dark inline-flex h-11 items-center rounded-full px-6 text-[14px] font-semibold">Buka sumber asli</a>
+        <div v-if="safeHttpUrl(data?.source_url)" class="mt-4 flex shrink-0 justify-end border-t border-[#E8ECEB] pt-4">
+          <a :href="safeHttpUrl(data?.source_url)!" target="_blank" rel="noopener noreferrer" class="vt-btn-dark inline-flex h-11 items-center rounded-full px-6 text-[14px] font-semibold">Buka sumber asli</a>
         </div>
       </div>
     </div>

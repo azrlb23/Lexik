@@ -33,17 +33,22 @@ const openSourcePreview = (p: { title?: string; corpus_doc_id?: string; source_u
 const forensicNotice = computed(() => forensicNoticeFor(annotations.value));
 useSentenceDeepLink(route, annotations, selected, drawerOpen);
 let timer: ReturnType<typeof setTimeout> | null = null;
+let loadSeq = 0;
 
 async function load(id: string) {
   if (!id) return;
+  const seq = ++loadSeq;
+  errorMessage.value = "";
   try {
     const s = await auditService.getStatus(id).catch(() => null);
+    if (seq !== loadSeq) return;
     if (s?.document_id) documentId.value = s.document_id;
     if (s?.status === "QUEUED" || s?.status === "PROCESSING") {
       timer = setTimeout(() => load(id), s.status === "QUEUED" ? 3000 : 1500);
       return;
     }
     const data = await auditService.getReport(id);
+    if (seq !== loadSeq) return;
     const prevId = selected.value?.sentence_id;
     report.value = data;
     documentText.value = data.document_text || "";
@@ -51,9 +56,9 @@ async function load(id: string) {
     sources.value = data.matched_sources || [];
     selected.value = prevId ? annotations.value.find((x) => x.sentence_id === prevId) || null : null;
   } catch (err: any) {
-    errorMessage.value = err?.response?.data?.detail || "Laporan belum bisa dimuat.";
+    if (seq === loadSeq) errorMessage.value = err?.response?.data?.detail || "Laporan belum bisa dimuat.";
   } finally {
-    loading.value = false;
+    if (seq === loadSeq) loading.value = false;
   }
 }
 
@@ -62,7 +67,9 @@ async function onApplied(ev: { appliedText: string; newCompositeScore?: number }
   if (!a) return;
   a.color = "RESOLVED_GREEN";
   (a as any).match_type = "RESOLVED_GREEN";
-  if (a.text_snippet && documentText.value.includes(a.text_snippet)) documentText.value = documentText.value.replace(a.text_snippet, ev.appliedText);
+  if (a.text_snippet && documentText.value.includes(a.text_snippet)) {
+    documentText.value = documentText.value.replace(a.text_snippet, () => ev.appliedText);
+  }
   a.text_snippet = ev.appliedText;
   if (report.value && ev.newCompositeScore !== undefined) report.value.score_composite = ev.newCompositeScore;
   showNotification("Kalimat baru sudah dipakai di naskah.", "success");
@@ -75,11 +82,8 @@ async function download() {
   try {
     await auditService.downloadPdfReport(report.value.id, report.value.document_title || "Naskah");
     showNotification("Sertifikat PDF diunduh.", "success");
-  } catch {
-    showNotification("Sertifikat belum bisa diunduh.", "error");
-  } finally {
-    exporting.value = false;
-  }
+  } catch { showNotification("Sertifikat belum bisa diunduh.", "error"); }
+  finally { exporting.value = false; }
 }
 
 async function downloadDoc(fmt: "docx" | "pdf") {
@@ -88,11 +92,8 @@ async function downloadDoc(fmt: "docx" | "pdf") {
   try {
     await auditService.downloadRevisedDocument(report.value.id, fmt, report.value.document_title || "Naskah");
     showNotification(`Naskah revisi ${fmt.toUpperCase()} diunduh.`, "success");
-  } catch {
-    showNotification("Naskah revisi belum bisa diunduh.", "error");
-  } finally {
-    exportingDoc.value = false;
-  }
+  } catch { showNotification("Naskah revisi belum bisa diunduh.", "error"); }
+  finally { exportingDoc.value = false; }
 }
 
 onMounted(() => load(route.params.id as string));
@@ -100,6 +101,8 @@ onUnmounted(() => { if (timer) clearTimeout(timer); });
 watch(() => route.params.id, (id) => {
   if (timer) { clearTimeout(timer); timer = null; }
   drawerOpen.value = false;
+  errorMessage.value = "";
+  loading.value = true;
   if (id) void load(id as string);
 });
 </script>

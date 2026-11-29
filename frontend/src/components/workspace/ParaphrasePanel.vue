@@ -8,7 +8,8 @@ import { useAuthStore } from "../../stores/auth";
 
 const router = useRouter();
 const authStore = useAuthStore();
-const isFree = computed(() => authStore.role === "FREE");
+const trialRemaining = computed(() => authStore.user?.ai_trial_remaining ?? 0);
+const needsUpgrade = computed(() => authStore.role === "FREE" && trialRemaining.value <= 0);
 
 const props = defineProps<{ selected?: HeatmapAnnotation | null }>();
 const emit = defineEmits<{ (e: "applied", d: { appliedText: string; newCompositeScore?: number }): void }>();
@@ -44,7 +45,7 @@ async function copyVariation(id: string | number, text: string) {
 }
 
 async function generate() {
-  if (isFree.value) return router.push("/billing");
+  if (needsUpgrade.value) return router.push("/billing");
   if (!props.selected?.sentence_id) return;
   busy.value = true;
   error.value = "";
@@ -85,7 +86,7 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
 
     <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta asisten menulis ulang.</p>
     <template v-else>
-      <button type="button" :disabled="isFree ? false : busy || !selected.sentence_id" class="vt-btn-dark mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ isFree ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : activeCta }}</button>
+      <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x trial)` : activeCta }}</button>
     </template>
     <p v-if="error" class="mt-3 text-[14px] font-medium text-[#B91C1C]" role="alert">{{ error }}</p>
 
@@ -93,7 +94,7 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
       <li v-for="v in variations" :key="v.option_id" class="rounded-[20px] border border-[#E8ECEB] bg-white p-5">
         <div class="flex items-center justify-between gap-2">
           <p class="text-[13px] font-medium text-[#5E5A6B]">{{ v.style }}</p>
-          <p class="text-[13px] text-[#5E5A6B]">Skor akhir <span class="font-semibold tabular-nums text-[#047857]">{{ v.predicted_score.toFixed(1).replace(".", ",") }}%</span></p>
+          <p class="text-[13px] text-[#5E5A6B]">Skor akhir <span class="font-semibold tabular-nums text-[#047857]">{{ (v.predicted_score ?? 0).toFixed(1).replace(".", ",") }}%</span></p>
         </div>
         <p class="mt-2 text-[15.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
         <p v-if="v.similar_to_source" class="mt-2 text-[13.5px] font-medium text-[#B45309]">Masih mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%). Tidak bisa dipakai; coba buat ulang atau tulis sendiri.</p>

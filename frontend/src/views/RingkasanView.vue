@@ -11,7 +11,7 @@ import { useAuthStore } from "../stores/auth";
 const router = useRouter();
 const authStore = useAuthStore();
 const { sectionRef, isVisible } = useSectionReveal({ threshold: 0.06, rootMargin: "0px" });
-const { tasks, loading, activeTasks, doneTasks, cancel } = useAuditTasks();
+const { total, loading, activeTasks, doneTasks, cancel } = useAuditTasks();
 
 const firstName = computed(() => (authStore.user?.full_name || "").split(" ")[0] || "Anda");
 const recent = computed(() => doneTasks.value.slice(0, 3));
@@ -30,7 +30,7 @@ const average = computed(() => {
     </div>
 
     <div class="space-y-8">
-      <SummaryCards :balance="authStore.tokenBalance" :total="tasks.length" :done="doneTasks.length" :average="average" :role="authStore.role" />
+      <SummaryCards :balance="authStore.tokenBalance" :total="total" :done="doneTasks.length" :average="average" :role="authStore.role" />
       <ActiveAudits :tasks="activeTasks" />
 
       <section class="vt-reveal vt-d-2 pt-1" aria-labelledby="terakhir-judul">

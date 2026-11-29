@@ -3,6 +3,7 @@ import { billingService } from "../services/billingService";
 import { useAuthStore } from "../stores/auth";
 import { openSnap } from "../utils/midtransSnap";
 import { useNotification } from "./useNotification";
+import { usePolling } from "./usePolling";
 
 export interface TokenPackage {
   id: string;
@@ -45,9 +46,11 @@ export function useTokenPurchase() {
   const invoices = ref<InvoiceRow[]>([]);
   const target = ref<PurchaseTarget | null>(null);
   const processing = ref(false);
+  const waitingConfirmation = ref(false);
+  let baselineBalance = 0;
+  let pollDeadline = 0;
 
-  async function load() {
-    void authStore.fetchProfile();
+  async function loadInvoices() {
     try {
       const data = await billingService.listInvoices();
       invoices.value = (Array.isArray(data) ? data : []).map((i: any) => ({
@@ -62,20 +65,49 @@ export function useTokenPurchase() {
     }
   }
 
+  async function load() {
+    await Promise.allSettled([authStore.fetchProfile(), loadInvoices()]);
+  }
+
+  const { start: startBalancePoll } = usePolling(async () => {
+    await authStore.fetchProfile();
+    const cur = authStore.user?.token_balance ?? 0;
+    if (cur > baselineBalance) {
+      waitingConfirmation.value = false;
+      await loadInvoices();
+      showNotification("Saldo token berhasil ditambahkan.", "success");
+      return true;
+    }
+    if (Date.now() >= pollDeadline) {
+      waitingConfirmation.value = false;
+      await loadInvoices();
+      showNotification("Menunggu konfirmasi pembayaran dari Midtrans.", "info");
+      return true;
+    }
+    return false;
+  }, { intervalMs: 3000, immediate: true });
+
   async function confirm() {
     if (!target.value) return;
     processing.value = true;
+    baselineBalance = authStore.user?.token_balance ?? 0;
     try {
       const res = await billingService.topup(target.value.id, target.value.tokenAmount);
       target.value = null;
       if (res.payment_ready && res.client_key) {
         const result = await openSnap(res.snap_token, res.client_key, Boolean(res.is_production));
-        const msg = result === "paid" ? "Pembayaran berhasil. Token segera masuk." : result === "pending" ? "Menunggu pembayaran Anda diselesaikan." : "Pembayaran belum diselesaikan.";
+        const msg = result === "paid" ? "Pembayaran berhasil. Menunggu konfirmasi pembayaran..." : result === "pending" ? "Menunggu pembayaran Anda diselesaikan." : "Pembayaran belum diselesaikan.";
         showNotification(msg, result === "paid" ? "success" : "info");
+        if (result === "paid" || result === "pending") {
+          waitingConfirmation.value = true;
+          pollDeadline = Date.now() + 60_000;
+          startBalancePoll();
+          return;
+        }
       } else {
         showNotification(`Pesanan ${res.order_id} dicatat, tetapi pembayaran online belum diaktifkan.`, "info");
       }
-      await Promise.all([load(), authStore.fetchProfile()]);
+      await load();
     } catch (err: any) {
       showNotification(err?.response?.data?.detail || "Pesanan belum bisa dibuat.", "error");
     } finally {
@@ -84,5 +116,5 @@ export function useTokenPurchase() {
   }
 
   onMounted(load);
-  return { invoices, target, processing, confirm };
+  return { invoices, target, processing, waitingConfirmation, confirm };
 }

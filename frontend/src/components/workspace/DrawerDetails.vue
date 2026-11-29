@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import type { HeatmapAnnotation } from "../../types";
+import { safeHttpUrl } from "../../utils/safeUrl";
 import { splitOverlapTokens } from "../../utils/textOverlap";
 
 const props = defineProps<{ selected: HeatmapAnnotation }>();
@@ -56,7 +57,8 @@ const forensicTag = computed(() => {
       <div v-if="isAiView" class="space-y-2">
         <p v-if="forensicTag" class="border-l-2 pl-2.5 text-[12.5px] font-semibold" :class="forensicTag.tone">{{ forensicTag.label }}</p>
         <p class="text-[13.5px] leading-relaxed text-[#4B4757]">{{ selected.ai_reason || selected.reason || "Struktur kalimat seragam atau terindikasi pola penulisan AI." }}</p>
-        <a v-if="selected.source_url" :href="selected.source_url" target="_blank" rel="noopener noreferrer" class="inline-block text-[13px] font-medium text-[#0F766E] hover:underline">Periksa tautan DOI</a>
+        <a v-if="safeHttpUrl(selected.source_url)" :href="safeHttpUrl(selected.source_url)!" target="_blank" rel="noopener noreferrer" class="inline-block text-[13px] font-medium text-[#0F766E] hover:underline">Periksa tautan DOI</a>
+        <span v-else-if="selected.source_url" class="inline-block text-[13px] text-[#5E5A6B]">{{ selected.source_url }}</span>
       </div>
       <div v-else class="rounded-2xl border border-[#E8ECEB] bg-[#F8FAFC] p-3.5">
         <p class="text-[12.5px] font-medium text-[#5E5A6B]">Kutipan pada sumber pembanding</p>
@@ -68,8 +70,8 @@ const forensicTag = computed(() => {
         </p>
         <p v-else class="mt-1.5 text-[13px] italic text-[#5E5A6B]">Kutipan teks tidak tersedia dari sumber; kecocokan berbasis judul/snippet indeks.</p>
         <div class="mt-2.5 flex flex-wrap items-center gap-3">
-          <button type="button" class="cursor-pointer text-[13px] font-semibold text-[#0F766E] hover:underline" @click="emit('preview-source', { title: selected.source_title, corpus_doc_id: selected.source_chunk_id, source_url: selected.source_url })">Lihat isi teks pembanding</button>
-          <a v-if="selected.source_url" :href="selected.source_url" target="_blank" rel="noopener noreferrer" class="text-[13px] font-medium text-[#5E5A6B] hover:text-[#0F766E] hover:underline">Buka sumber</a>
+          <button type="button" class="cursor-pointer text-[13px] font-semibold text-[#0F766E] hover:underline" @click="emit('preview-source', { title: selected.source_title, corpus_doc_id: selected.corpus_doc_id || selected.source_chunk_id, source_url: selected.source_url })">Lihat isi teks pembanding</button>
+          <a v-if="safeHttpUrl(selected.source_url)" :href="safeHttpUrl(selected.source_url)!" target="_blank" rel="noopener noreferrer" class="text-[13px] font-medium text-[#5E5A6B] hover:text-[#0F766E] hover:underline">Buka sumber</a>
         </div>
       </div>
 

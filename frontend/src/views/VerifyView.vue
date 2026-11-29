@@ -1,102 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { useNotification } from "../composables";
-import { auditService } from "../services/auditService";
-import { VerifySearchBox, CertificateDetailsCard, VerifyHowItWorks, type CertificateDetails } from "../components/verify";
+import { onMounted, watch } from "vue";
+import { useVerifyLookup } from "../composables/useVerifyLookup";
+import { VerifySearchBox, CertificateDetailsCard, VerifyHowItWorks } from "../components/verify";
 
-const route = useRoute();
-const router = useRouter();
-const { showNotification } = useNotification();
-
-const isValid = ref(false);
-const isChecking = ref(false);
-const isInvoiceMode = ref(false);
-const invoiceOrderId = ref("");
-const certDetails = ref<CertificateDetails>({
-  uuid: "", title: "", examiner: "", auditDate: "",
-  compositeScore: 0, lexicalScore: 0, semanticScore: 0, styloScore: 0,
-});
-
-async function handleLookup(targetUuid: string) {
-  const clean = targetUuid?.trim();
-  isInvoiceMode.value = false;
-  if (!clean || clean === "sample" || clean === "invalid") {
-    certDetails.value.uuid = "";
-    isValid.value = false;
-    return;
-  }
-  isChecking.value = true;
-  try {
-    const res = await auditService.verifyCertificate(clean);
-    isValid.value = Boolean(res?.is_valid);
-    const rawDate = res?.audit_date ? new Date(res.audit_date) : null;
-    const formattedDate =
-      rawDate && !Number.isNaN(rawDate.getTime())
-        ? rawDate.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })
-        : "-";
-    certDetails.value = {
-      uuid: clean,
-      title: res?.document_title || "Naskah Terverifikasi",
-      examiner: res?.user_name || "Pengguna terdaftar",
-      auditDate: formattedDate,
-      compositeScore: res?.score_composite ?? 0,
-      lexicalScore: res?.tier_scores?.lexical ?? 0,
-      semanticScore: res?.tier_scores?.semantic ?? 0,
-      styloScore: res?.tier_scores?.stylometric ?? 0,
-      coverageNote: res?.coverage_note ?? null,
-    };
-    if (res?.is_valid) showNotification("Sertifikat berhasil divalidasi.", "success");
-    else showNotification(res?.message || "Kode sertifikat tidak ditemukan.", "error");
-    if (route.params.uuid !== clean) router.replace(`/verify/${encodeURIComponent(clean)}`);
-  } catch {
-    isValid.value = false;
-    certDetails.value.uuid = clean;
-    showNotification("Kode sertifikat tidak ditemukan atau tidak valid.", "error");
-  } finally {
-    isChecking.value = false;
-  }
-}
-
-function resetVerification() {
-  certDetails.value.uuid = "";
-  isValid.value = false;
-  isInvoiceMode.value = false;
-  invoiceOrderId.value = "";
-  router.replace("/verify");
-}
-
-async function shareValidationLink() {
-  const url = window.location.href;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Sertifikat VeriText AI", url });
-      return;
-    } catch (err) {
-      if ((err as DOMException).name === "AbortError") return;
-    }
-  }
-  await navigator.clipboard?.writeText(url);
-  showNotification("Tautan validasi sertifikat berhasil disalin.", "success");
-}
+const {
+  route, isValid, isChecking, isInvoiceMode, invoiceOrderId, invoiceLoading, invoiceInfo, serverReason, certDetails,
+  handleLookup, lookupInvoice, resetVerification, shareValidationLink,
+} = useVerifyLookup();
 
 onMounted(() => {
   const p = route.params.uuid as string;
-  if (p && p.trim() && p !== "sample" && p !== "invalid") void handleLookup(p);
+  if (p && p.trim()) void handleLookup(p);
 });
 
 watch(() => route.query, (q) => {
   isInvoiceMode.value = q.type === "invoice";
   invoiceOrderId.value = typeof q.order_id === "string" ? q.order_id.trim() : "";
+  if (isInvoiceMode.value && invoiceOrderId.value) void lookupInvoice(invoiceOrderId.value);
 }, { immediate: true });
 
 watch(() => route.params.uuid, (n) => {
-  if (!n) {
-    certDetails.value.uuid = "";
-    isValid.value = false;
-  } else if (typeof n === "string" && n !== certDetails.value.uuid && n !== "sample") {
-    void handleLookup(n);
-  }
+  if (!n) { certDetails.value.uuid = ""; isValid.value = false; }
+  else if (typeof n === "string" && n !== certDetails.value.uuid) void handleLookup(n);
 });
 </script>
 
@@ -129,16 +54,21 @@ watch(() => route.params.uuid, (n) => {
         <h2 class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Sertifikat tidak ditemukan</h2>
         <p class="mt-3 text-[15px] leading-[1.7] text-[#4B4757]">
           Kode <code class="rounded-[8px] bg-[#FEE2E2] px-2 py-0.5 font-mono text-[13px] text-[#991B1B]">{{ certDetails.uuid }}</code>
-          tidak terdaftar atau sudah kedaluwarsa. Pastikan kode terdiri dari 36 karakter dan disalin persis dari lembar sertifikat resmi VeriText AI.
+          {{ serverReason || "tidak terdaftar atau sudah kedaluwarsa." }}
         </p>
         <button type="button" @click="resetVerification" class="vt-btn-dark mt-7 inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[13.5px] font-semibold">Periksa kode lain</button>
       </div>
 
       <div v-else-if="isInvoiceMode" class="mx-auto max-w-[760px] rounded-[36px] bg-white p-8 shadow-float sm:p-10">
         <h2 class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Verifikasi Invoice Pembayaran</h2>
-        <p class="mt-3 text-[15px] leading-[1.7] text-[#4B4757]">
-          Invoice <code class="rounded-[8px] bg-[#E6ECEB] px-2 py-0.5 font-mono text-[13px] text-[#0F766E]">{{ invoiceOrderId || "-" }}</code>
-          dapat diperiksa dan diunduh langsung pada menu <strong>Riwayat Tagihan / Token</strong> di akun pembeli.
+        <p v-if="invoiceLoading" class="mt-3 text-[15px] leading-[1.7] text-[#5E5A6B]">Memeriksa catatan pembayaran invoice...</p>
+        <p v-else-if="invoiceInfo" class="mt-3 text-[15px] leading-[1.7] text-[#4B4757]">
+          Invoice <code class="rounded-[8px] bg-[#E6ECEB] px-2 py-0.5 font-mono text-[13px] text-[#0F766E]">{{ invoiceOrderId }}</code>
+          berstatus <strong>{{ invoiceInfo.status }}</strong> ({{ invoiceInfo.package_name }}, Rp {{ Number(invoiceInfo.gross_amount || 0).toLocaleString("id-ID") }}, akun {{ invoiceInfo.customer_email }}).
+        </p>
+        <p v-else class="mt-3 text-[15px] leading-[1.7] text-[#4B4757]">
+          Invoice <code class="rounded-[8px] bg-[#FEE2E2] px-2 py-0.5 font-mono text-[13px] text-[#991B1B]">{{ invoiceOrderId || "-" }}</code>
+          tidak ditemukan pada catatan pembayaran resmi.
         </p>
         <button type="button" @click="resetVerification" class="vt-btn-dark mt-7 inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[13.5px] font-semibold">Periksa sertifikat lain</button>
       </div>

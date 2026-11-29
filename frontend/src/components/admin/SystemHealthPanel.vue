@@ -5,22 +5,25 @@ import type { SystemHealthMetrics } from "../../types/admin";
 const props = defineProps<{ health: SystemHealthMetrics; loading?: boolean }>();
 
 const ok = (s?: string) => ["HEALTHY", "OPERATIONAL", "RUNNING"].includes((s || "").toUpperCase());
+const unknown = (s?: string) => !s || s.toUpperCase() === "UNKNOWN";
 const num = (n: number) => (n || 0).toLocaleString("id-ID");
 
 const rows = computed(() => {
+  const dbUnknown = unknown(props.health.database_status);
   const dbOk = ok(props.health.database_status);
+  const redisUnknown = unknown(props.health.redis_status);
   const redisOk = ok(props.health.redis_status);
   return [
     {
       label: "Basis data",
-      value: dbOk ? "Normal" : "Terganggu",
-      tone: dbOk ? "text-[#0F766E]" : "text-[#B91C1C]",
+      value: dbUnknown ? "Tidak diketahui" : dbOk ? "Normal" : "Terganggu",
+      tone: dbUnknown ? "text-[#5E5A6B]" : dbOk ? "text-[#0F766E]" : "text-[#B91C1C]",
       hint: `${(props.health.db_latency_ms || 0).toFixed(1).replace(".", ",")} ms`,
     },
     {
       label: "Antrean pemeriksaan",
-      value: redisOk ? "Normal" : "Terganggu",
-      tone: redisOk ? "text-[#0F766E]" : "text-[#B91C1C]",
+      value: redisUnknown ? "Tidak diketahui" : redisOk ? "Normal" : "Terganggu",
+      tone: redisUnknown ? "text-[#5E5A6B]" : redisOk ? "text-[#0F766E]" : "text-[#B91C1C]",
       hint: `${num(props.health.celery_active_tasks)} berjalan, ${num(props.health.queue_depth || 0)} mengantre`,
     },
     {

@@ -6,7 +6,7 @@ import RiwayatRow from "../components/riwayat/RiwayatRow.vue";
 import { isActiveStatus, isFailedStatus, useAuditTasks } from "../composables/useAuditTasks";
 
 const router = useRouter();
-const { tasks, loading, page, pages, total, changePage, cancel, removeDocument, exportCsv } = useAuditTasks();
+const { tasks, loading, error, page, pages, total, refresh, changePage, cancel, removeDocument, exportCsv } = useAuditTasks();
 const filter = ref<RiwayatFilter>("ALL");
 const query = ref("");
 const pendingCancel = ref<string | null>(null);
@@ -55,8 +55,13 @@ async function confirmDelete() {
 
     <section class="pt-1" aria-label="Daftar pemeriksaan">
       <RiwayatFilters v-model:filter="filter" v-model:query="query" />
+      <p v-if="pages > 1 && (query.trim() || filter !== 'ALL')" class="mt-2 text-[13px] text-[#5E5A6B]">Menyaring halaman ini ({{ shown.length }} dari {{ total }} total pemeriksaan)</p>
 
       <p v-if="loading" class="py-16 text-center text-[15px] text-[#5E5A6B]">Memuat riwayat...</p>
+      <div v-else-if="error" class="py-16 text-center">
+        <p class="text-[16px] font-semibold text-[#B91C1C]">{{ error }}</p>
+        <button type="button" class="vt-btn-light mt-4 inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[14px] font-semibold" @click="refresh">Coba lagi</button>
+      </div>
       <div v-else-if="shown.length === 0" class="py-16 text-center">
         <p class="text-[18px] font-semibold text-[#14111C]">{{ tasks.length === 0 ? "Belum ada pemeriksaan" : "Tidak ada yang cocok" }}</p>
         <p class="mx-auto mt-2 max-w-sm text-[15px] text-[#5E5A6B]">

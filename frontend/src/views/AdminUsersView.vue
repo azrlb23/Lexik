@@ -23,12 +23,14 @@ function handleSearch(value: string) {
 }
 
 function handleRole(role: string) {
+  if (debounceTimer) clearTimeout(debounceTimer);
   selectedRole.value = role;
   page.value = 1;
   loadUsers();
 }
 
 function handlePage(nextPage: number) {
+  if (debounceTimer) clearTimeout(debounceTimer);
   page.value = nextPage;
   loadUsers();
 }

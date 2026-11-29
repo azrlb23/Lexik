@@ -22,7 +22,7 @@ export function useAdminData() {
 
   const analytics = ref<AdminAnalytics>({ total_documents: 0, avg_similarity: 0, total_revenue: 0, active_users: 0 });
   const overviewExtras = ref<OverviewExtras>({ new_users_7d: 0, audits_today: 0, tokens_spent_30d: 0, role_distribution: { FREE: 0, PREMIUM: 0, ADMIN: 0 }, trends: [] });
-  const health = ref<SystemHealthMetrics>({ database_status: "HEALTHY", db_latency_ms: 0, total_vector_chunks: 0, redis_status: "HEALTHY", celery_active_tasks: 0, total_audits: 0, total_corpus_docs: 0 });
+  const health = ref<SystemHealthMetrics>({ database_status: "UNKNOWN", db_latency_ms: 0, total_vector_chunks: 0, redis_status: "UNKNOWN", celery_active_tasks: 0, total_audits: 0, total_corpus_docs: 0 });
   const systemExtras = ref<SystemExtras>({ failed_audits_24h: 0, queued_audits: 0, processing_audits: 0 });
 
   const users = ref<AdminUserItem[]>([]);
@@ -50,14 +50,17 @@ export function useAdminData() {
 
   async function fetchOverview() {
     await runFetch("Gagal memuat ringkasan monitoring admin.", async () => {
-      const [resAnalytics, resOverview, resHealth] = await Promise.all([
+      const [resAnalytics, resOverview, resHealth] = await Promise.allSettled([
         apiClient.get("/admin/analytics"),
         apiClient.get("/admin/overview"),
         apiClient.get("/admin/system-health"),
       ]);
-      if (resAnalytics.data?.data) analytics.value = resAnalytics.data.data;
-      if (resOverview.data?.data) overviewExtras.value = resOverview.data.data;
-      if (resHealth.data?.data) health.value = resHealth.data.data;
+      if (resAnalytics.status === "fulfilled" && resAnalytics.value.data?.data) analytics.value = resAnalytics.value.data.data;
+      if (resOverview.status === "fulfilled" && resOverview.value.data?.data) overviewExtras.value = resOverview.value.data.data;
+      if (resHealth.status === "fulfilled" && resHealth.value.data?.data) health.value = resHealth.value.data.data;
+      if (resAnalytics.status === "rejected" && resOverview.status === "rejected") {
+        throw resAnalytics.reason;
+      }
     });
   }
 
@@ -103,12 +106,13 @@ export function useAdminData() {
 
   async function fetchSystem() {
     await runFetch("Gagal memuat metrik kesehatan sistem.", async () => {
-      const [resHealth, resExtras] = await Promise.all([
+      const [resHealth, resExtras] = await Promise.allSettled([
         apiClient.get("/admin/system-health"),
         apiClient.get("/admin/system-extras"),
       ]);
-      if (resHealth.data?.data) health.value = resHealth.data.data;
-      if (resExtras.data?.data) systemExtras.value = resExtras.data.data;
+      if (resHealth.status === "fulfilled" && resHealth.value.data?.data) health.value = resHealth.value.data.data;
+      if (resExtras.status === "fulfilled" && resExtras.value.data?.data) systemExtras.value = resExtras.value.data.data;
+      if (resHealth.status === "rejected" && resExtras.status === "rejected") throw resHealth.reason;
     });
   }
 
