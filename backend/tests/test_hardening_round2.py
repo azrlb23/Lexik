@@ -168,6 +168,9 @@ def test_production_rejects_long_lived_access_tokens(monkeypatch):
     monkeypatch.setattr(s, "SECRET_KEY", "x" * 40 + "a-real-secret-value-9f3k2")
     monkeypatch.setattr(s, "JWT_SECRET_KEY", "y" * 40 + "another-real-secret-8d2j1")
     monkeypatch.setattr(s, "MIDTRANS_SERVER_KEY", "Mid-server-realkey123")
+    monkeypatch.setattr(s, "SMTP_HOST", "smtp.example.com")
+    monkeypatch.setattr(s, "SMTP_USER", "mailer@example.com")
+    monkeypatch.setattr(s, "EMAILS_FROM_EMAIL", "no-reply@example.com")
     monkeypatch.setattr(s, "ACCESS_TOKEN_EXPIRE_MINUTES", 1440)
     with pytest.raises(RuntimeError):
         startup_checks.validate_startup_configuration()

@@ -77,7 +77,11 @@ def test_paraphrase_schema_and_paywall():
 def test_chat_sentence_idor_returns_404_before_llm():
     user = User(id=uuid.uuid4(), role="FREE", email="u@example.com", is_active=True, email_verified_at=datetime.now(timezone.utc))
     wallet = TokenWallet(user_id=user.id, ai_trial_remaining=3, balance=0, ai_chat_allowance_remaining=0)
-    db = SimpleNamespace(execute=AsyncMock(side_effect=[SimpleNamespace(scalar_one_or_none=lambda: wallet), SimpleNamespace(scalar_one_or_none=lambda: None)]))
+    db = SimpleNamespace(
+        add=lambda *_: None,
+        flush=AsyncMock(),
+        execute=AsyncMock(side_effect=[SimpleNamespace(scalar_one_or_none=lambda: None), SimpleNamespace(scalar_one_or_none=lambda: wallet)]),
+    )
 
     async def _override_db():
         yield db

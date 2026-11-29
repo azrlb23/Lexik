@@ -59,7 +59,7 @@ class DualEngineLLMGateway:
                 model=settings.OPENROUTER_MODEL,
                 base_url="https://openrouter.ai/api/v1",
             )
-            if settings.ROUTER9_API_KEY and settings.OPENROUTER_API_KEY
+            if settings.OPENROUTER_API_KEY
             else None
         )
         self.ollama = ollama_client or OllamaLocalClient()

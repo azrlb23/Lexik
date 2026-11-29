@@ -3,7 +3,8 @@
 -- ============================================================
 -- File: db/init/02_schema_ddl.sql
 -- Standar: PostgreSQL 16 + pgvector v0.7.0+
--- Sesuai: Dokumen SDD Bab 3.3 (Data Persistence Layer)
+-- Catatan: Berkas ini hanya referensi pengembangan lokal (dev-only).
+-- Sumber skema otoritatif produksi adalah migrasi Alembic (backend/alembic/versions/).
 
 -- 1. TABEL: users (Akun Pengguna Sistem)
 CREATE TABLE IF NOT EXISTS users (

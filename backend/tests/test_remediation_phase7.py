@@ -322,12 +322,17 @@ class TestRemediationPhase7(unittest.IsolatedAsyncioTestCase):
         # 3. Uji startup sukses jika secret kuat di mode production
         strong_secret = "veritext-production-cryptographically-secure-random-token-2026-xyz!"
         strong_jwt = "veritext-production-jwt-cryptographically-secure-key-2026-abc!"
-        with patch.object(settings, "ENVIRONMENT", "production"):
-            with patch.object(settings, "SECRET_KEY", strong_secret):
-                with patch.object(settings, "JWT_SECRET_KEY", strong_jwt):
-                    # Harusnya berjalan lancar tanpa exception
-                    async with lifespan(app):
-                        pass
+        with (
+            patch.object(settings, "ENVIRONMENT", "production"),
+            patch.object(settings, "SECRET_KEY", strong_secret),
+            patch.object(settings, "JWT_SECRET_KEY", strong_jwt),
+            patch.object(settings, "MIDTRANS_SERVER_KEY", "Mid-server-RealProdKey12345"),
+            patch.object(settings, "SMTP_HOST", "smtp.example.com"),
+            patch.object(settings, "SMTP_USER", "mailer@example.com"),
+            patch.object(settings, "EMAILS_FROM_EMAIL", "no-reply@example.com"),
+        ):
+            async with lifespan(app):
+                pass
 
     # =========================================================================
     # TC-SEC-44: Refund Token Otomatis saat Terjadi Eksepsi Fatal pada Worker

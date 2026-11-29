@@ -3,25 +3,21 @@ from __future__ import annotations
 from typing import Optional
 
 from pydantic import model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import SettingsConfigDict
+
+from app.core.config_llm import LLMSettingsMixin
+from app.core.config_security import SecuritySettingsMixin
 
 
-class Settings(BaseSettings):
-    # App Information
+class Settings(SecuritySettingsMixin, LLMSettingsMixin):
+    # App Information (default aman untuk production; dev wajib set ENVIRONMENT=development)
     APP_NAME: str = "VeriText AI API"
     APP_VERSION: str = "1.0.0"
-    ENVIRONMENT: str = "development"
-    DEBUG: bool = True
+    ENVIRONMENT: str = "production"
+    DEBUG: bool = False
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     FRONTEND_URL: str = "http://localhost:5173"
-
-    # Security & Tokens
-    SECRET_KEY: str = "veritext-ai-super-secret-key-development-minimum-32-chars!"
-    JWT_SECRET_KEY: str = "veritext-jwt-signing-secret-key-development-secure-random!"
-    JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # pendek karena tidak dicabut saat logout; diperbarui lewat refresh senyap
-    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # Database (PostgreSQL + pgvector)
     POSTGRES_USER: str = "veritext"
@@ -52,70 +48,6 @@ class Settings(BaseSettings):
         if not self.CELERY_RESULT_BACKEND or self.CELERY_RESULT_BACKEND == "redis://localhost:6379/0":
             self.CELERY_RESULT_BACKEND = self.REDIS_URL
         return self
-
-    # AI & Embedding Engine Parameters
-    SENTENCE_TRANSFORMER_MODEL: str = "paraphrase-multilingual-MiniLM-L12-v2"
-    EMBEDDING_DIMENSION: int = 384
-    HNSW_EF_SEARCH: int = 64
-    RERANKER_ENABLED: bool = True
-    RERANKER_MODEL: str = "BAAI/bge-reranker-v2-m3"
-    RERANKER_THRESHOLD: float = 0.5
-    INDOBERT_ENABLED: bool = True
-    INDOBERT_MODEL: str = "LazarusNLP/all-indobert-base-v4"
-    INDOBERT_MIN_SIM: float = 0.45
-    WINNOWING_K_GRAM: int = 5
-    WINNOWING_WINDOW_SIZE: int = 4
-    LEXICAL_MIN_RATIO: float = 0.65  # porsi sidik jari kalimat yang harus cocok pada satu dokumen korpus
-    LEXICAL_MIN_HASHES: int = 4
-    SIMILARITY_LEXICAL_WEIGHT: float = 0.50
-    SIMILARITY_SEMANTIC_WEIGHT: float = 0.35
-    SIMILARITY_STYLO_WEIGHT: float = 0.15
-    SIMILARITY_THRESHOLD: float = 0.78
-    STYLO_BURSTINESS_THRESHOLD: float = 0.35
-
-    # Gemini AI & Web Plagiarism Scanner (Jalur 1)
-    GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-3.6-flash"
-    WEB_SCAN_ENABLED: bool = True
-    WEB_SCAN_MAX_SENTENCES: int = 120
-    WEB_SCAN_TIMEOUT_S: int = 25
-
-    # 9Router DeepSeek Gateway (Dual-Engine LLM)
-    ROUTER9_BASE_URL: str = "http://localhost:20128/v1"
-    ROUTER9_API_KEY: str = ""
-    ROUTER9_MODEL: str = "deepseek/deepseek-v4.1-flash"
-    LLM_FAILOVER_STRATEGY: str = "gemini_first"
-    LLM_BATCH_MAX_SENTENCES: int = 15
-    LLM_MAX_OUTPUT_TOKENS: int = 6000  # batas keluaran jawaban teks (chat, parafrase) agar tidak terpotong diam-diam
-
-    # OpenRouter (LLM gratis) dan Ollama lokal (cadangan)
-    OPENROUTER_API_KEY: str = ""
-    OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
-
-    OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
-    OLLAMA_MODEL: str = "qwen2.5:7b"
-    LOCAL_PARAPHRASE_MODEL: str = "Wikidepia/IndoT5-base-paraphrase"
-
-    # Payment Gateway (Midtrans)
-    MIDTRANS_SERVER_KEY: str = "SB-Mid-server-DemoServerKey1234567890"
-    MIDTRANS_SIGNATURE_KEY: str = ""
-    MIDTRANS_CLIENT_KEY: str = "SB-Mid-client-DemoClientKey1234567890"
-    MIDTRANS_IS_PRODUCTION: bool = False
-    MIDTRANS_MERCHANT_ID: str = "G123456789"
-
-    # Google OAuth 2.0 (Google Sign-In)
-    GOOGLE_CLIENT_ID: str = ""
-    GOOGLE_CLIENT_SECRET: str = ""
-    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback"
-
-    # SMTP Email Configuration (Password Reset & Notifikasi)
-    SMTP_HOST: str = ""
-    SMTP_PORT: int = 587
-    SMTP_USER: str = ""
-    SMTP_PASSWORD: str = ""
-    SMTP_TLS: bool = True
-    EMAILS_FROM_EMAIL: str = "no-reply@veritext.ai"
-    EMAILS_FROM_NAME: str = "VeriText AI"
 
     # File Storage
     UPLOAD_DIR: str = "./uploads"

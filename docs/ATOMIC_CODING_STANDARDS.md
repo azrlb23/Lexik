@@ -13,8 +13,8 @@ Dokumen ini merupakan pedoman baku implementasi kode sumber (*Coding Playbook*) 
 ## 2. Lima Aturan Emas (The 5 Golden Rules)
 
 ### Aturan 1: Batas Panjang Berkas Maksimal (Sub-150 Lines Rule)
-* **Aturan Mutlak**: Tidak boleh ada berkas kode (`.py`, `.vue`, `.ts`) yang melebihi **150 baris kode** (LOC).
-* **Pengecualian**: Berkas skema DDL SQL atau berkas *fixture* pengujian statis maksimal 200 baris.
+* **Aturan Mutlak**: Tidak boleh ada berkas kode produksi di `backend/app/*.py` maupun `frontend/src/*` yang melebihi **150 baris kode** (LOC).
+* **Pengecualian**: Berkas skema DDL SQL, berkas migrasi `backend/alembic/versions/*`, dan berkas pengujian di `backend/tests/*` dikecualikan dari batas 150 baris (meski tetap dianjurkan modular secara bertahap).
 * **Jika berkas mendekati 150 baris**: Berkas tersebut **wajib** didekomposisi menjadi sub-modul yang lebih kecil (misalnya memisahkan fungsi utilitas, validator skema, template HTML, atau pemecahan komponen UI).
 
 ### Aturan 2: Prinsip Tanggung Jawab Tunggal (Single Responsibility Principle)

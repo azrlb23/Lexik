@@ -16,8 +16,8 @@ class TestVeriTextArchitecture(unittest.TestCase):
     def test_database_init_and_migrations_structure(self):
         db_dir = os.path.join(ROOT_DIR, "db")
         for f in [
-            "init/01_extensions.sql", "init/02_schema_ddl.sql", "init/03_seed_dml.sql",
-            "migrations/0001_initial_schema.sql", "migrations/README.md", "README.md",
+            "init/01_extensions.sql", "init/02_schema_ddl.sql", "dev-seed/03_seed_dml.sql",
+            "archive/0001_initial_schema.sql", "archive/README.md", "README.md",
         ]:
             self.assertTrue(os.path.exists(os.path.join(db_dir, f)), f"Missing db: {f}")
 

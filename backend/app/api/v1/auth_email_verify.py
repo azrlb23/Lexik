@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user
@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.models.user import User
 from app.schemas.auth import UserProfileResponse, VerifyEmailRequest
 from app.schemas.common import APIResponse
-from app.services.email_verification import schedule_verification_email, verify_user_email
+from app.services.email_verification import send_verification_email_now, verify_user_email
 from app.services.upload_limits import enforce_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -31,5 +31,10 @@ async def resend_verification(current_user: User = Depends(get_current_user)):  
     if current_user.email_verified:
         return APIResponse(message="Email sudah terverifikasi", data={"sent": False})
     await enforce_rate_limit(str(current_user.id), "email_verify_resend", limit=3, detail="Terlalu sering meminta kode. Tunggu sebentar.")
-    schedule_verification_email(current_user)
+    sent = await send_verification_email_now(current_user)
+    if not sent:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "EMAIL_001", "message": "Layanan pengiriman email sedang tidak tersedia. Coba lagi nanti."},
+        )
     return APIResponse(message="Kode verifikasi dikirim ke email Anda", data={"sent": True})

@@ -41,6 +41,11 @@ def schedule_verification_email(user: User) -> None:
         send_verification_email(user.email, current_code(user), user.full_name)
 
 
+async def send_verification_email_now(user: User) -> bool:
+    """Mengirim email verifikasi dan mengembalikan status keberhasilan pengiriman."""
+    return await asyncio.to_thread(send_verification_email, user.email, current_code(user), user.full_name)
+
+
 async def verify_user_email(db: AsyncSession, user: User, code: str) -> None:
     if user.email_verified_at is not None:
         return

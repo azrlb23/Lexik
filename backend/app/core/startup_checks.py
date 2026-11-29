@@ -36,6 +36,9 @@ def validate_startup_configuration() -> None:
         if settings.ACCESS_TOKEN_EXPIRE_MINUTES > 60:
             raise RuntimeError("FATAL: ACCESS_TOKEN_EXPIRE_MINUTES must be at most 60 in production (token tidak dicabut saat logout).")
 
+        if not (settings.SMTP_HOST or "").strip() or not (settings.SMTP_USER or "").strip() or not (settings.EMAILS_FROM_EMAIL or "").strip():
+            raise RuntimeError("FATAL: SMTP_HOST, SMTP_USER, and EMAILS_FROM_EMAIL are required in production.")
+
     elif "demoserverkey" in (settings.MIDTRANS_SERVER_KEY or "").lower():
         logging.getLogger(__name__).warning(
             "Midtrans memakai kunci demo: webhook mudah dipalsukan bila server ini terpapar internet. "

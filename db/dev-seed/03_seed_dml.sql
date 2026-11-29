@@ -1,21 +1,21 @@
 -- ============================================================
--- VERITEXT AI: DATABASE SEED DATA (DML)
+-- VERITEXT AI: DATABASE DEV SEED DATA (DML)
 -- ============================================================
--- File: db/init/03_seed_dml.sql
--- Keterangan: Data awal (Seed) untuk Pengguna Default, Paket Token, dan Sampel Korpus
+-- File: db/dev-seed/03_seed_dml.sql
+-- Keterangan: Data sampel khusus pengembangan lokal (bukan produksi).
+-- Sandi akun dev tidak disimpan dalam komentar; gunakan create_admin.py untuk produksi.
 
--- 1. SEED PENGGUNA DEFAULT
--- Password Default: 'Azrlb123*' (bcrypt hash)
+-- 1. SEED PENGGUNA DEV-ONLY
 INSERT INTO users (id, full_name, email, password_hash, role, is_active)
 VALUES 
-    -- Super Administrator (ADMIN)
-    ('11111111-1111-1111-1111-111111111111', 'Azriel Albian', 'azrielalbian23@gmail.com', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'ADMIN', TRUE),
+    -- Administrator (ADMIN)
+    ('11111111-1111-1111-1111-111111111111', 'Admin Dev', 'admin@veritext.local', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'ADMIN', TRUE),
     
     -- Akun Berbayar (PREMIUM)
-    ('22222222-2222-2222-2222-222222222222', 'Azriel Albian', 'azrielalbian8@gmail.com', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'PREMIUM', TRUE),
+    ('22222222-2222-2222-2222-222222222222', 'Premium Dev', 'premium@veritext.local', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'PREMIUM', TRUE),
     
     -- Akun Pengguna Gratis (FREE)
-    ('33333333-3333-3333-3333-333333333333', 'Azriel Albian', 'albianazriel3@gmail.com', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'FREE', TRUE)
+    ('33333333-3333-3333-3333-333333333333', 'Free Dev', 'free@veritext.local', '$2b$12$8/4q7HKkppgIsw.gbmuklOE7jG.bL3Jtuft7aSmBS7m.deujuh38a', 'FREE', TRUE)
 ON CONFLICT (email) DO NOTHING;
 
 -- Akun seed dianggap sudah terverifikasi emailnya.

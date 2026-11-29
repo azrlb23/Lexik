@@ -29,7 +29,7 @@ IPPL/
 
 ## 2. Pemetaan 70 Skills Aktif per Fase Proyek
 
-### 📋 Fase 1 — Kebutuhan & SRS (6 Skills)
+### Fase 1 — Kebutuhan & SRS (6 Skills)
 Fokus: Analisis kebutuhan fungsional/non-fungsional, pemodelan sistem, threat modeling, dan kepatuhan privasi dokumen.
 1. `mermaid-expert` — Visualisasi diagram alur, use-case, sequence, dan ERD.
 2. `security-requirement-extraction` — Ekstraksi kebutuhan keamanan dari threat model.
@@ -38,7 +38,7 @@ Fokus: Analisis kebutuhan fungsional/non-fungsional, pemodelan sistem, threat mo
 5. `api-design-principles` — Prinsip desain antarmuka REST API yang konsisten dan modular.
 6. `gdpr-data-handling` — Proteksi data privasi dokumen pengguna pada bagian NFR.
 
-### 📐 Fase 2 — Arsitektur & SDD (6 Skills)
+### Fase 2 — Arsitektur & SDD (6 Skills)
 Fokus: Desain arsitektur perangkat lunak, perancangan database, ADR, dan kontrak API.
 7. `c4-architecture-c4-architecture` — Dokumentasi arsitektur C4 komprehensif.
 8. `architecture-patterns` — Pola Clean Architecture, Hexagonal, dan Layered Architecture.
@@ -47,7 +47,7 @@ Fokus: Desain arsitektur perangkat lunak, perancangan database, ADR, dan kontrak
 11. `openapi-spec-generation` — Generasi spesifikasi OpenAPI 3.1 untuk kontrak API.
 12. `api-documenter` — Dokumentasi API interaktif dan developer reference portal.
 
-### 🤖 Fase 3 — AI & Vector Engine (10 Skills)
+### Fase 3 — AI & Vector Engine (10 Skills)
 Fokus: Pipeline deteksi plagiarisme, ekstraksi fitur teks, vector search, embedding, dan algoritma Winnowing.
 13. `python-pro` — Standar penulisan Python 3.11+ modern dan efisien.
 14. `async-python-patterns` — Pola async/await non-blocking I/O untuk high-throughput engine.
@@ -60,7 +60,7 @@ Fokus: Pipeline deteksi plagiarisme, ekstraksi fitur teks, vector search, embedd
 21. `ml-engineer` — Pipeline serving dan inferensi model machine learning produksi.
 22. `python-performance-optimization` — Profiling CPU/memory dan optimasi algoritma deteksi kemiripan (Winnowing/Vector).
 
-### ⚙️ Fase 4 — Backend & Worker (8 Skills)
+### Fase 4 — Backend & Worker (8 Skills)
 Fokus: API core, autentikasi, database migration, background task, kuota Freemium, dan payment gateway.
 23. `fastapi-pro` — Framework FastAPI modern berkinerja tinggi.
 24. `auth-implementation-patterns` — Autentikasi JWT, OAuth2, session handling, dan RBAC.
@@ -71,7 +71,7 @@ Fokus: API core, autentikasi, database migration, background task, kuota Freemiu
 29. `secrets-management` — Pengelolaan credential, API keys, dan environment variable aman.
 30. `billing-automation` — Siklus manajemen kuota Freemium, limitasi pengecekan, dan invoicing.
 
-### 🖥️ Fase 5 — Frontend Dashboard (8 Skills)
+### Fase 5 — Frontend Dashboard (8 Skills)
 Fokus: Dashboard antarmuka pengguna, visualisasi kemiripan dokumen, KPI metrics, dan UI responsif.
 31. `javascript-typescript-typescript-scaffold` — Scaffolding struktur modular project TypeScript.
 32. `nextjs-app-router-patterns` — Next.js 14+ App Router, Server Components & Streaming.
@@ -82,7 +82,7 @@ Fokus: Dashboard antarmuka pengguna, visualisasi kemiripan dokumen, KPI metrics,
 37. `frontend-security-coder` — Keamanan sisi klien (mitigasi XSS, CSP headers).
 38. `kpi-dashboard-design` — Desain visualisasi metrik statistik dan dashboard analitik.
 
-### 🧪 Fase 6 — Testing & QA Akademik (10 Skills)
+### Fase 6 — Testing & QA Akademik (10 Skills)
 Fokus: Siklus Test-Driven Development (TDD), pengujian otomatis frontend/backend, SAST security scan.
 39. `tdd-orchestrator` — Orkestrasi siklus TDD (Red-Green-Refactor).
 40. `unit-testing-test-generate` — Pembuatan unit test otomatis berbasis branch coverage.
@@ -95,7 +95,7 @@ Fokus: Siklus Test-Driven Development (TDD), pengujian otomatis frontend/backend
 47. `code-review-excellence` — Pedoman review kode yang objektif dan terstandarisasi.
 48. `data-storytelling` — Visualisasi narasi metrik AI dan pelaporan hasil uji akurasi.
 
-### 🚀 Fase 7 — DevOps & Deployment (7 Skills)
+### Fase 7 — DevOps & Deployment (7 Skills)
 Fokus: CI/CD automation, pipeline lint/test, audit dependensi, dan deployment script.
 49. `github-actions-templates` — Template workflow GitHub Actions otomatis.
 50. `git-pr-workflows-git-workflow` — Manajemen branch, semantic commits, dan pull request.
@@ -105,13 +105,13 @@ Fokus: CI/CD automation, pipeline lint/test, audit dependensi, dan deployment sc
 54. `bash-pro` — Skrip shell otomasi portable dan testable.
 55. `dependency-management-deps-audit` — Audit berkala kerentanan keamanan library/dependensi.
 
-### 📝 Fase 8 — Dokumentasi Laporan (3 Skills)
+### Fase 8 — Dokumentasi Laporan (3 Skills)
 Fokus: Dokumentasi kode sumber, buku panduan pengguna, dan laporan proyek IPPL.
 56. `code-documentation-code-explain` — Penjelasan teknis kode sumber yang mudah dipahami.
 57. `documentation-generation-doc-generate` — Generasi dokumentasi teknis otomatis.
 58. `tutorial-engineer` — Panduan langkah demi langkah (User Guide & Onboarding).
 
-### 🛠️ Lintas Fase & Manajemen Proyek (12 Skills)
+### Lintas Fase & Manajemen Proyek (12 Skills)
 Fokus: Investigasi error runtime, pelacakan konteks, refactoring, dan manajemen track Conductor.
 59. `debugger` — Investigasi error dan perbaikan bug runtime.
 60. `error-detective` — Analisis log sistem dan penelusuran pola error.
@@ -131,7 +131,7 @@ Fokus: Investigasi error runtime, pelacakan konteks, refactoring, dan manajemen 
 ## 3. Arsip Skills (237 Skills)
 
 Sebanyak 237 skills yang tidak esensial berada di:
-📁 [`.agents/skills_archive/`](file:///Users/azrlb23/Documents/IPPL/.agents/skills_archive)
+[`.agents/skills_archive/`](file:///Users/azrlb23/Documents/IPPL/.agents/skills_archive)
 
 Jika ada kebutuhan mendadak untuk memulihkan skill dari arsip ke status aktif:
 ```bash
