@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 import uuid
 
 from datetime import datetime
@@ -40,6 +40,8 @@ class ChatMessageResponse(BaseModel):
     ai_trial_remaining: int
     balance: int
     ai_chat_allowance_remaining: int
+    citations: list[dict[str, Any]] = Field(default_factory=list)
+    references: list[dict[str, Any]] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -49,6 +51,8 @@ class ParaphraseVariation(BaseModel):
     style: str
     text: str
     predicted_score: float
+    source_overlap_pct: Optional[float] = None
+    similar_to_source: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -100,5 +104,7 @@ class ChatHistoryItem(BaseModel):
     content: str
     mode: Optional[str] = None
     created_at: datetime
+    citations: list[dict[str, Any]] = Field(default_factory=list)
+    references: list[dict[str, Any]] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)

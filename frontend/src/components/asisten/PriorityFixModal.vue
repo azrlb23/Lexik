@@ -119,9 +119,10 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
                   <span v-if="v.wordOverlapPct !== null" class="rounded-full bg-[#EBF8F6] px-3 py-1 text-[12px] font-semibold tabular-nums text-[#0F766E]">Kemiripan kata tersisa: {{ v.wordOverlapPct }}%</span>
                 </div>
                 <p class="mt-2 text-[14.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
+                <p v-if="v.similar_to_source" class="mt-2 text-[13px] font-medium text-[#B45309]">Masih mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%). Tidak bisa diterapkan.</p>
                 <div class="mt-3 flex flex-wrap justify-end gap-2">
                   <button type="button" class="vt-btn-light inline-flex h-11 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="copyText(`${item.sentence_id}-${v.option_id}`, v.text)">{{ copiedKey === `${item.sentence_id}-${v.option_id}` ? "Tersalin" : "Salin" }}</button>
-                  <button type="button" :disabled="Boolean(applyKey) || applied[item.sentence_id]" class="vt-btn-dark inline-flex h-11 cursor-pointer items-center rounded-full px-5 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="applyChoice(item.sentence_id, v.option_id, v.text)">{{ applyKey === `${item.sentence_id}-${v.option_id}` ? "Menerapkan..." : "Terapkan ke Naskah" }}</button>
+                  <button type="button" :disabled="Boolean(applyKey) || applied[item.sentence_id] || v.similar_to_source" class="vt-btn-dark inline-flex h-11 cursor-pointer items-center rounded-full px-5 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="applyChoice(item.sentence_id, v.option_id, v.text)">{{ applyKey === `${item.sentence_id}-${v.option_id}` ? "Menerapkan..." : "Terapkan ke Naskah" }}</button>
                 </div>
               </li>
             </ul>

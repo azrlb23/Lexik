@@ -65,6 +65,8 @@ class Settings(BaseSettings):
     INDOBERT_MIN_SIM: float = 0.45
     WINNOWING_K_GRAM: int = 5
     WINNOWING_WINDOW_SIZE: int = 4
+    LEXICAL_MIN_RATIO: float = 0.65  # porsi sidik jari kalimat yang harus cocok pada satu dokumen korpus
+    LEXICAL_MIN_HASHES: int = 4
     SIMILARITY_LEXICAL_WEIGHT: float = 0.50
     SIMILARITY_SEMANTIC_WEIGHT: float = 0.35
     SIMILARITY_STYLO_WEIGHT: float = 0.15
@@ -84,12 +86,12 @@ class Settings(BaseSettings):
     ROUTER9_MODEL: str = "deepseek/deepseek-v4.1-flash"
     LLM_FAILOVER_STRATEGY: str = "gemini_first"
     LLM_BATCH_MAX_SENTENCES: int = 15
+    LLM_MAX_OUTPUT_TOKENS: int = 6000  # batas keluaran jawaban teks (chat, parafrase) agar tidak terpotong diam-diam
 
-    # OpenRouter API (Free LLM Alternative: Nemotron, Qwen, Gemma)
+    # OpenRouter (LLM gratis) dan Ollama lokal (cadangan)
     OPENROUTER_API_KEY: str = ""
     OPENROUTER_MODEL: str = "nvidia/nemotron-3.5-lightning:free"
 
-    # Local Ollama & Offline Paraphrase Fallback
     OLLAMA_BASE_URL: str = "http://localhost:11434/v1"
     OLLAMA_MODEL: str = "qwen2.5:7b"
     LOCAL_PARAPHRASE_MODEL: str = "Wikidepia/IndoT5-base-paraphrase"

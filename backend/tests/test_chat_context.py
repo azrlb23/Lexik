@@ -32,7 +32,7 @@ def test_prompt_contains_context_history_and_question():
 
 def test_prompt_without_context_or_history_has_only_instruction_and_question():
     prompt = build_prompt("Apa kabar?", "", [])
-    assert "Kutipan naskah" not in prompt and "Percakapan sebelumnya" not in prompt
+    assert "Kutipan naskah dan konteks audit" not in prompt and "Percakapan sebelumnya" not in prompt
 
 
 def test_relevant_sentences_prefer_topic_match_in_document_order():
@@ -67,7 +67,7 @@ async def test_send_message_puts_document_context_into_llm_prompt():
     gateway.generate_text_with_failover.return_value = ("Saran revisi", "Gemini")
     payload = ChatMessageRequest(document_ids=[uuid.uuid4()], prompt="Perbaiki metode saya")
     with patch.object(chat_module, "_resolve_session", AsyncMock(return_value=(session, [object()], []))), \
-         patch.object(chat_module, "build_document_context_async", AsyncMock(return_value="Naskah \"a.txt\":\n- KUTIPAN-RELEVAN")), \
+         patch.object(chat_module, "build_turn_context", AsyncMock(return_value=("Naskah \"a.txt\":\n[S1] KUTIPAN-RELEVAN", []))), \
          patch.object(chat_module, "read_wallet", AsyncMock(return_value=wallet)), \
          patch("app.api.v1.chat_common.lock_wallet", AsyncMock(return_value=wallet)), \
          patch.object(chat_module, "DualEngineLLMGateway", return_value=gateway):
@@ -100,7 +100,7 @@ async def test_send_message_returns_503_and_rolls_back_when_no_ai_engine_answers
     gateway = MagicMock()
     gateway.generate_text_with_failover.return_value = (None, "")
     with patch.object(chat_module, "_resolve_session", AsyncMock(return_value=(session, [], []))), \
-         patch.object(chat_module, "build_document_context_async", AsyncMock(return_value="")), \
+         patch.object(chat_module, "build_turn_context", AsyncMock(return_value=("", []))), \
          patch.object(chat_module, "read_wallet", AsyncMock(return_value=wallet)), \
          patch("app.api.v1.chat_common.lock_wallet", AsyncMock(return_value=wallet)), \
          patch.object(chat_module, "DualEngineLLMGateway", return_value=gateway):

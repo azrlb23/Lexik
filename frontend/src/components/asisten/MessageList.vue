@@ -2,8 +2,17 @@
 import { nextTick, onUnmounted, ref, watch } from "vue";
 import type { ChatHistoryItem } from "../../services/chatService";
 import { formatChatBlocks } from "../../utils/formatChat";
+import ChatSpans from "./ChatSpans.vue";
+import ReferenceStatus from "./ReferenceStatus.vue";
 
 const props = defineProps<{ messages: ChatHistoryItem[]; sending: boolean }>();
+const emit = defineEmits<{ (e: "remove-reference", messageId: string, line: string): void }>();
+const busyLine = ref<string | null>(null);
+async function removeRef(messageId: string, line: string) {
+  busyLine.value = line;
+  emit("remove-reference", messageId, line);
+  setTimeout(() => { busyLine.value = null; }, 600);
+}
 const box = ref<HTMLElement | null>(null);
 const copiedId = ref<string | null>(null);
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -35,35 +44,15 @@ onUnmounted(() => { if (timer) clearTimeout(timer); });
         class="max-w-[88%] space-y-2 rounded-[24px] border border-[#D5ECE8] bg-[#EBF8F6] px-5 py-3.5 text-[15.5px] leading-[1.6] text-[#14111C] sm:max-w-[75%]"
       >
         <template v-for="(block, bi) in formatChatBlocks(m.content)" :key="bi">
-          <h3 v-if="block.type === 'heading'" class="pt-0.5 text-[15.5px] font-semibold text-[#0F766E]">
-            <template v-for="(s, si) in block.spans" :key="si">
-              <strong v-if="s.bold" class="font-semibold">{{ s.text }}</strong>
-              <em v-else-if="s.italic">{{ s.text }}</em>
-              <code v-else-if="s.code" class="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[13.5px] text-[#0F766E]">{{ s.text }}</code>
-              <template v-else>{{ s.text }}</template>
-            </template>
-          </h3>
+          <h3 v-if="block.type === 'heading'" class="pt-0.5 text-[15.5px] font-semibold text-[#0F766E]"><ChatSpans :spans="block.spans" :citations="m.citations" /></h3>
           <div v-else-if="block.type === 'list'" class="flex items-start gap-2 pl-1">
             <span class="shrink-0 font-semibold text-[#0F766E]">{{ block.marker }}</span>
-            <p class="min-w-0 flex-1">
-              <template v-for="(s, si) in block.spans" :key="si">
-                <strong v-if="s.bold" class="font-semibold">{{ s.text }}</strong>
-                <em v-else-if="s.italic">{{ s.text }}</em>
-                <code v-else-if="s.code" class="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[13.5px] text-[#0F766E]">{{ s.text }}</code>
-                <template v-else>{{ s.text }}</template>
-              </template>
-            </p>
+            <p class="min-w-0 flex-1"><ChatSpans :spans="block.spans" :citations="m.citations" /></p>
           </div>
-          <p v-else class="whitespace-pre-line">
-            <template v-for="(s, si) in block.spans" :key="si">
-              <strong v-if="s.bold" class="font-semibold">{{ s.text }}</strong>
-              <em v-else-if="s.italic">{{ s.text }}</em>
-              <code v-else-if="s.code" class="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[13.5px] text-[#0F766E]">{{ s.text }}</code>
-              <template v-else>{{ s.text }}</template>
-            </template>
-          </p>
+          <p v-else class="whitespace-pre-line"><ChatSpans :spans="block.spans" :citations="m.citations" /></p>
         </template>
       </div>
+      <ReferenceStatus v-if="m.role === 'ASSISTANT' && m.references?.length" :references="m.references" :busy-line="busyLine" @remove="(line) => removeRef(m.id, line)" />
       <button
         v-if="m.role === 'ASSISTANT'"
         type="button"

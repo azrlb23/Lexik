@@ -31,7 +31,13 @@ async def get_session_messages(
 ):
     await get_owned_session(db, current_user.id, session_id)
     rows = (await db.execute(select(ChatMessage).where(ChatMessage.session_id == session_id).order_by(ChatMessage.created_at))).scalars().all()
-    return APIResponse(message="Riwayat pesan", data=[ChatHistoryItem.model_validate(r) for r in rows])
+    items = []
+    for r in rows:
+        opts = r.suggested_options if isinstance(r.suggested_options, dict) else {}
+        item = ChatHistoryItem.model_validate(r)
+        item.citations, item.references = opts.get("citations", []), opts.get("references", [])
+        items.append(item)
+    return APIResponse(message="Riwayat pesan", data=items)
 
 
 @router.delete("/{session_id}", response_model=APIResponse[dict])

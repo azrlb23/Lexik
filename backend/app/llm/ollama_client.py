@@ -33,6 +33,7 @@ class OllamaLocalClient:
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": temperature,
+            "max_tokens": settings.LLM_MAX_OUTPUT_TOKENS,
         }
         try:
             with httpx.Client(timeout=float(self.timeout_s)) as client:

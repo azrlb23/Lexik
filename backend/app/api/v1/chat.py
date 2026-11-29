@@ -3,30 +3,26 @@ from __future__ import annotations
 import asyncio
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_writer
 from app.api.v1.chat_common import charge_ai_usage, get_owned_sentence, read_wallet
 from app.core.database import get_db
 from app.llm.gateway import DualEngineLLMGateway
-from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.chat import ChatMessage
 from app.models.user import User
-from app.models.wallet import TokenTransaction, TokenWallet
-from app.schemas.chat import (
-    ApplyParaphraseRequest, ApplyParaphraseResponse, ChatMessageRequest,
-    ChatMessageResponse, ParaphraseRequest, ParaphraseResponse, ParaphraseVariation,
-)
+from app.schemas.chat import ChatMessageRequest, ChatMessageResponse
 from app.schemas.common import APIResponse
 from app.services.ai_concurrency import ai_user_slot
 from app.services.assistant_service import AI_UNAVAILABLE, AssistantService
-from app.services.audit_log_helper import record_token_debit
-from app.services.chat_audit_context import load_chat_audit_bundle
-from app.services.chat_context import build_document_context_async, load_owned_documents
+from app.services.chat_cited_context import used_citations
+from app.services.chat_context import load_owned_documents
+from app.services.chat_highlights import is_highlight_request
 from app.services.chat_prompt import build_prompt, classify_task_and_engine
+from app.services.chat_references import verify_references
 from app.services.chat_sessions import create_session, get_owned_session, recent_history, session_document_ids
-from app.services.paraphrase_scope import resolve_paraphrase_scope_text
+from app.services.chat_turn import build_highlight_turn, build_turn_context
 
 router = APIRouter(prefix="/chat", tags=["AI Assistant & Paraphrase"])
 
@@ -43,6 +39,25 @@ async def _resolve_session(db: AsyncSession, user_id, payload: ChatMessageReques
     return session, docs, []
 
 
+async def _save_turn(db: AsyncSession, session, payload: ChatMessageRequest, answer: str, options: dict) -> ChatMessage:
+    db.add(ChatMessage(session_id=session.id, role="USER", content=payload.prompt, target_sentence_id=payload.sentence_id))
+    msg = ChatMessage(session_id=session.id, role="ASSISTANT", content=answer, mode="CONSULTATION", target_sentence_id=payload.sentence_id, suggested_options=options)
+    db.add(msg)
+    session.updated_at = func.now()
+    await db.commit()
+    await db.refresh(msg)
+    return msg
+
+
+def _response(msg: ChatMessage, session, engine: str, quota: tuple, options: dict) -> APIResponse:
+    trial, balance, allowance = quota
+    return APIResponse(data=ChatMessageResponse(
+        message_id=msg.id, session_id=session.id, role="ASSISTANT", content=msg.content, active_engine=engine,
+        ai_trial_remaining=trial, balance=balance, ai_chat_allowance_remaining=allowance,
+        citations=options.get("citations", []), references=options.get("references", []),
+    ))
+
+
 @router.post("/message", response_model=APIResponse[ChatMessageResponse])
 async def send_chat_message(
     payload: ChatMessageRequest,
@@ -50,12 +65,23 @@ async def send_chat_message(
     db: AsyncSession = Depends(get_db),  # noqa: B008
 ):
     AssistantService.check_academic_guardrail(payload.prompt)
-    AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
+    wants_highlights = is_highlight_request(payload.prompt)
+    if not wants_highlights:
+        AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
     if payload.sentence_id is not None:
         await get_owned_sentence(db, payload.sentence_id, current_user.id)
     session, docs, history = await _resolve_session(db, current_user.id, payload)
-    focus_and_audit_ctx, audited_map = await load_chat_audit_bundle(db, current_user.id, docs, payload.sentence_id)
-    context = await build_document_context_async(docs, payload.prompt, focus_context=focus_and_audit_ctx, audited_map=audited_map)
+
+    if wants_highlights and docs:
+        text, citations = await build_highlight_turn(db, current_user.id, docs)
+        wallet = await read_wallet(db, current_user.id)
+        quota = (wallet.ai_trial_remaining or 0, wallet.balance or 0, wallet.ai_chat_allowance_remaining or 0) if wallet else (0, 0, 0)
+        options = {"citations": citations}
+        return _response(await _save_turn(db, session, payload, text, options), session, "Data laporan (tanpa AI)", quota, options)
+    if wants_highlights:
+        AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
+
+    context, citations = await build_turn_context(db, current_user.id, docs, payload.prompt, payload.sentence_id)
     task_mode, engine_pref = payload.task_mode, payload.preferred_engine
     if engine_pref == "auto" and task_mode == "QA_DOCUMENT":
         task_mode, engine_pref = classify_task_and_engine(payload.prompt, bool(docs), doc_count=len(docs), history=history)
@@ -66,15 +92,7 @@ async def send_chat_message(
         await db.rollback()
         raise HTTPException(status_code=503, detail=AI_UNAVAILABLE)
 
-    trial_rem, bal, allow_rem = await charge_ai_usage(db, current_user, "CHAT", "CHAT_SESSION", session.id, "AI Chatbot token debit")
-    db.add(ChatMessage(session_id=session.id, role="USER", content=payload.prompt, target_sentence_id=payload.sentence_id))
-    assistant_msg = ChatMessage(session_id=session.id, role="ASSISTANT", content=ai_text, mode="CONSULTATION", target_sentence_id=payload.sentence_id)
-    db.add(assistant_msg)
-    session.updated_at = func.now()
-    await db.commit()
-    await db.refresh(assistant_msg)
-    return APIResponse(data=ChatMessageResponse(
-        message_id=assistant_msg.id, session_id=session.id, role="ASSISTANT",
-        content=assistant_msg.content, active_engine=engine,
-        ai_trial_remaining=trial_rem, balance=bal, ai_chat_allowance_remaining=allow_rem,
-    ))
+    references = await asyncio.to_thread(verify_references, ai_text) if task_mode == "CITATION_ASSIST" or "10." in ai_text else []
+    options = {"citations": used_citations(ai_text, citations), "references": references}
+    quota = await charge_ai_usage(db, current_user, "CHAT", "CHAT_SESSION", session.id, "AI Chatbot token debit")
+    return _response(await _save_turn(db, session, payload, ai_text, options), session, engine, quota, options)

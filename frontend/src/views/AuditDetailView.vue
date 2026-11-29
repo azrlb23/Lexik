@@ -6,6 +6,8 @@ import { useNotification } from "../composables/useNotification";
 import type { AuditReport, HeatmapAnnotation, MatchedSource } from "../types";
 import ScoreHeader from "../components/workspace/ScoreHeader.vue";
 import CoverageNotice from "../components/workspace/CoverageNotice.vue";
+import { useSentenceDeepLink } from "../composables/useSentenceDeepLink";
+import { forensicNoticeFor } from "../utils/forensicNotice";
 import DocumentHighlights from "../components/workspace/DocumentHighlights.vue";
 import SourcesPanel from "../components/workspace/SourcesPanel.vue";
 import SourcePreviewModal from "../components/workspace/SourcePreviewModal.vue";
@@ -28,13 +30,8 @@ const drawerOpen = ref(false);
 const previewOpen = ref(false);
 const previewTarget = ref<{ title?: string; corpus_doc_id?: string; source_url?: string; focusSentence?: string } | null>(null);
 const openSourcePreview = (p: { title?: string; corpus_doc_id?: string; source_url?: string; focusSentence?: string }) => { previewTarget.value = p; previewOpen.value = true; };
-const forensicNotice = computed(() => {
-  const texts = annotations.value.map((a) => `${a.ai_reason || ""} ${a.reason || ""}`.toLowerCase());
-  if (texts.some((t) => /homoglyph|zero-width|manipulasi/.test(t))) return "Terdeteksi indikasi manipulasi karakter (zero-width/homoglyph) pada naskah.";
-  if (texts.some((t) => /style-shift|artefak/.test(t))) return "Terdeteksi anomali struktural AI (style-shift atau artefak format) pada naskah.";
-  if (texts.some((t) => /sitasi fiktif|tidak terverifikasi|tidak cocok dengan metadata/.test(t))) return "Terdeteksi sitasi daftar pustaka yang tidak terverifikasi di Crossref/OpenAlex.";
-  return null;
-});
+const forensicNotice = computed(() => forensicNoticeFor(annotations.value));
+useSentenceDeepLink(route, annotations, selected, drawerOpen);
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 async function load(id: string) {

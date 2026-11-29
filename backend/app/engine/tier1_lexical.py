@@ -93,7 +93,7 @@ class WinnowingLexicalEngine:
             verified = [
                 (d_id, hset)
                 for d_id, hset in sorted(doc_hits.items(), key=lambda x: (-len(x[1]), x[0]))
-                if (len(hset) / len(s_hashes)) >= 0.45 and len(hset) >= 4
+                if (len(hset) / len(s_hashes)) >= settings.LEXICAL_MIN_RATIO and len(hset) >= settings.LEXICAL_MIN_HASHES
                 and (not source_info[d_id]["snippet"] or has_lexical_evidence(s.text, source_info[d_id]["snippet"]))
             ]
             if not verified:

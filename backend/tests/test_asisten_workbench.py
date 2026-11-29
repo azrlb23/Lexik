@@ -93,7 +93,7 @@ def test_classify_task_and_engine_routes_workbench_modes_and_preserves_existing(
 
 def test_build_prompt_includes_mode_specific_rules_and_audit_context():
     eyd_prompt = build_prompt("Cek ejaan", "Laporan Audit \"x.docx\": Komposit 20.0%", [], task_mode="EYD_PROOFREAD")
-    assert "EYD Edisi V" in eyd_prompt
+    assert "SARAN" in eyd_prompt and "EYD Edisi V" not in eyd_prompt
     assert 'Laporan Audit "x.docx"' in eyd_prompt
 
     cit_prompt = build_prompt("Rapikan dafpus", "Temuan sitasi UNVERIFIED", [], task_mode="CITATION_ASSIST")

@@ -105,7 +105,7 @@ class GeminiFlashClient:
             return None
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.2},
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": settings.LLM_MAX_OUTPUT_TOKENS},
         }
         for model in self._candidate_models():
             data = self._post_model(model, payload, max_retries=0)

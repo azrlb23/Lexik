@@ -96,9 +96,10 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
           <p class="text-[13px] text-[#5E5A6B]">Skor akhir <span class="font-semibold tabular-nums text-[#047857]">{{ v.predicted_score.toFixed(1).replace(".", ",") }}%</span></p>
         </div>
         <p class="mt-2 text-[15.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
+        <p v-if="v.similar_to_source" class="mt-2 text-[13.5px] font-medium text-[#B45309]">Masih mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%). Tidak bisa dipakai; coba buat ulang atau tulis sendiri.</p>
         <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
           <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-[13.5px] font-medium text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
-          <button type="button" :disabled="applying" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memeriksa sumber..." : "Pakai di naskah" }}</button>
+          <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memeriksa sumber..." : "Pakai di naskah" }}</button>
         </div>
       </li>
     </ul>

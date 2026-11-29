@@ -83,19 +83,25 @@ def _document_sentences(doc: Document) -> list[str]:
     return [s.text.strip()[:MAX_SENTENCE_CHARS] for s in TextPreprocessor.segment_sentences(extract_text_limited(path, doc.mime_type))[:MAX_SENTENCES_PER_DOCUMENT] if s.text.strip()]
 
 
-def select_relevant_sentences(question: str, sentences: list[str], top_k: int = TOP_SENTENCES_PER_MESSAGE) -> list[str]:
-    """Memilih kalimat paling relevan terhadap pertanyaan memakai pre-filter leksikal + MiniLM."""
+def select_relevant_indices(question: str, sentences: list[str], top_k: int = TOP_SENTENCES_PER_MESSAGE) -> list[int]:
+    """Indeks kalimat paling relevan terhadap pertanyaan (pre-filter leksikal lalu MiniLM), urut sesuai naskah."""
     if not sentences:
         return []
-    candidates = sentences
+    cand_idx = list(range(len(sentences)))
     if len(sentences) > _PREFILTER_LIMIT:
         q_words = set(_WORD_RE.findall((question or "").lower()))
-        ranked = sorted(range(len(sentences)), key=lambda i: len(q_words & set(_WORD_RE.findall(sentences[i].lower()))), reverse=True)
-        candidates = [sentences[i] for i in sorted(ranked[:_PREFILTER_LIMIT])]
+        ranked = sorted(cand_idx, key=lambda i: len(q_words & set(_WORD_RE.findall(sentences[i].lower()))), reverse=True)
+        cand_idx = sorted(ranked[:_PREFILTER_LIMIT])
     engine = SemanticEngine()
     q_emb = engine.embed_sentence(question)
-    best = sorted([(cosine_similarity(q_emb, e), i) for i, e in enumerate(engine.embed_sentences(candidates))], reverse=True)[:top_k]
-    return [candidates[i] for _, i in sorted(best, key=lambda x: x[1])]
+    embs = engine.embed_sentences([sentences[i] for i in cand_idx])
+    best = sorted([(cosine_similarity(q_emb, e), pos) for pos, e in enumerate(embs)], reverse=True)[:top_k]
+    return sorted(cand_idx[pos] for _, pos in best)
+
+
+def select_relevant_sentences(question: str, sentences: list[str], top_k: int = TOP_SENTENCES_PER_MESSAGE) -> list[str]:
+    """Memilih kalimat paling relevan terhadap pertanyaan memakai pre-filter leksikal + MiniLM."""
+    return [sentences[i] for i in select_relevant_indices(question, sentences, top_k)]
 
 
 def build_document_context(docs: list[Document], question: str, focus_context: str = "", audited_map: dict[Any, list[str]] | None = None) -> str:

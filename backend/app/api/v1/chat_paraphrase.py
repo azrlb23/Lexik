@@ -17,6 +17,7 @@ from app.schemas.chat import (
 from app.schemas.common import APIResponse
 from app.services.ai_concurrency import ai_user_slot
 from app.services.assistant_service import AssistantService
+from app.services.paraphrase_sources import load_scope_sources
 from app.services.paraphrase_recheck import recheck_replacement
 from app.services.paraphrase_scope import resolve_paraphrase_scope_text
 from app.services.paraphrase_validation import check_standalone_shape
@@ -33,9 +34,10 @@ async def paraphrase_sentence(
     sentence = await get_owned_sentence(db, payload.sentence_id, current_user.id)
     AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode=payload.mode)
     scope_text = await resolve_paraphrase_scope_text(db, sentence, payload.mode)
+    sources = await load_scope_sources(db, sentence, payload.mode)
     async with ai_user_slot(current_user.id, limit=1):
         variations, active_engine = await asyncio.to_thread(
-            AssistantService.generate_paraphrase_variations, scope_text, mode=payload.mode, preferred_engine=payload.preferred_engine
+            AssistantService.generate_paraphrase_variations, scope_text, mode=payload.mode, preferred_engine=payload.preferred_engine, source_texts=sources
         )
     await charge_ai_usage(db, current_user, payload.mode, "AUDIT_SENTENCE", sentence.id, f"Paraphrase {payload.mode} token debit")
     await db.commit()

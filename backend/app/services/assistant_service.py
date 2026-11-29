@@ -47,15 +47,15 @@ class AssistantService:
     @classmethod
     def generate_paraphrase_variations(
         cls, original_text: str, mode: str = "SENTENCE",
-        gateway: DualEngineLLMGateway | None = None, preferred_engine: str = "auto",
+        gateway: DualEngineLLMGateway | None = None, preferred_engine: str = "auto", source_texts: list[str] | None = None,
     ) -> tuple[list[dict[str, Any]], str]:
         if (preferred_engine or "").strip().lower() == "transformers":
             variations, active_engine = _try_local_paraphrase(original_text)
             if not variations:
                 raise HTTPException(status_code=503, detail=AI_UNAVAILABLE)
-            return score_paraphrase_variations(original_text, variations), active_engine
+            return score_paraphrase_variations(original_text, variations, source_texts), active_engine
         gw = gateway or DualEngineLLMGateway()
-        prompt = build_paraphrase_prompt(original_text, mode)
+        prompt = build_paraphrase_prompt(original_text, mode, source_texts)
         variations: list[dict[str, Any]] = []
         active_engine = "Synthesis Engine"
         try:
@@ -81,7 +81,7 @@ class AssistantService:
 
         if not variations:
             raise HTTPException(status_code=503, detail=AI_UNAVAILABLE)
-        return score_paraphrase_variations(original_text, variations), active_engine
+        return score_paraphrase_variations(original_text, variations, source_texts), active_engine
 
     @classmethod
     def apply_paraphrase_in_place(

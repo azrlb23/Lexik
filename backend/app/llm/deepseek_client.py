@@ -76,6 +76,7 @@ class DeepSeekRouterClient:
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.2,
+            "max_tokens": settings.LLM_MAX_OUTPUT_TOKENS,
         }
 
         try:

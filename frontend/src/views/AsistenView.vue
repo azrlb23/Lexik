@@ -102,7 +102,7 @@ async function downloadDoc(format: "docx" | "pdf") {
             />
           </div>
         </template>
-        <MessageList v-else :messages="a.messages.value" :sending="a.sending.value" />
+        <MessageList v-else :messages="a.messages.value" :sending="a.sending.value" @remove-reference="(id, line) => a.removeReference(id, line).catch(() => (a.error.value = 'Rujukan belum bisa dihapus. Coba lagi.'))" />
 
         <div
           v-if="a.focusSentenceId.value"

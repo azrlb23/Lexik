@@ -8,7 +8,8 @@ const BASE_ACTIONS: QuickActionItem[] = [
   { id: "audit", label: "Bedah hasil audit & prioritas revisi", taskMode: "AUDIT_COACH", prompt: "Bedah hasil audit naskah ini dan jelaskan prioritas kalimat yang paling mendesak untuk direvisi.", requiresDoc: true },
   { id: "citation", label: "Rapikan sitasi & daftar pustaka (APA/IEEE)", taskMode: "CITATION_ASSIST", prompt: "Periksa dan rapikan format sitasi serta daftar pustaka pada naskah ini sesuai gaya APA/IEEE.", requiresDoc: true },
   { id: "ai-style", label: "Perbaiki pola AI agar lebih alami", taskMode: "STYLE_REVIEW", prompt: "Identifikasi bagian yang terdeteksi pola AI pada naskah ini dan beri saran perbaikan agar lebih alami.", requiresDoc: true },
-  { id: "eyd", label: "Cek ejaan EYD Edisi V & kalimat efektif", taskMode: "EYD_PROOFREAD", prompt: "Periksa ejaan sesuai EYD Edisi V serta keefektifan kalimat pada naskah ini.", requiresDoc: true },
+  { id: "style-advice", label: "Saran gaya & kalimat efektif", taskMode: "EYD_PROOFREAD", prompt: "Beri saran gaya penulisan dan kalimat efektif pada naskah ini, lengkap dengan contoh sebelum dan sesudah.", requiresDoc: true },
+  { id: "highlights", label: "Tampilkan & jelaskan bagian yang disorot", taskMode: "QA_DOCUMENT", prompt: "Tampilkan semua bagian yang disorot pada naskah ini dan jelaskan arti tiap warnanya.", requiresDoc: true },
 ];
 
 const actions = computed<QuickActionItem[]>(() => {

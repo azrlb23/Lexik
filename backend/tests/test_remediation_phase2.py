@@ -477,11 +477,16 @@ class TestRemediationPhase2TDD(unittest.IsolatedAsyncioTestCase):
             for h in simulated_corpus_hashes
         }
 
-        result = engine.analyze_document(
-            original_text=sample_sentence,
-            sentences=sentences,
-            corpus_index=corpus_index,
-        )
+        from unittest.mock import patch
+
+        from app.core.config import settings
+
+        with patch.object(settings, "LEXICAL_MIN_RATIO", 0.45):  # uji ini memeriksa tidak ada lantai 70%, bukan ambangnya
+            result = engine.analyze_document(
+                original_text=sample_sentence,
+                sentences=sentences,
+                corpus_index=corpus_index,
+            )
 
         self.assertEqual(len(result.sentence_matches), 1)
         match = result.sentence_matches[0]

@@ -98,7 +98,7 @@ export function useAssistant() {
         taskMode: overrideTaskMode || taskMode.value,
       });
       focusSentenceId.value = null;
-      const replyMsg: ChatHistoryItem = { id: res.message_id, role: "ASSISTANT", content: res.content, created_at: new Date().toISOString() };
+      const replyMsg: ChatHistoryItem = { id: res.message_id, role: "ASSISTANT", content: res.content, created_at: new Date().toISOString(), citations: res.citations, references: res.references };
       const nextMessages = { ...messagesBySession.value, [res.session_id]: [...(messagesBySession.value[originKey] || []), replyMsg] };
       if (originKey === NEW_KEY) nextMessages[NEW_KEY] = [];
       messagesBySession.value = nextMessages;
@@ -112,6 +112,13 @@ export function useAssistant() {
     } finally {
       sendingBySession.value = { ...sendingBySession.value, [originKey]: false };
     }
+  }
+
+  async function removeReference(messageId: string, line: string) {
+    const updated = await chatService.removeReference(messageId, line);
+    const next: Record<string, ChatHistoryItem[]> = {};
+    for (const [k, list] of Object.entries(messagesBySession.value)) next[k] = list.map((m) => (m.id === messageId ? { ...m, content: updated.content, references: updated.references } : m));
+    messagesBySession.value = next;
   }
 
   async function removeSession(id: string) {
@@ -133,6 +140,6 @@ export function useAssistant() {
   return {
     sessions, documents, activeId, activeSession, linkedAudit, messages, selectedDocs,
     focusSentenceId, sending, error, draft, trialLeft, preferredEngine, taskMode, lastEngine,
-    openSession, send, removeSession,
+    openSession, send, removeSession, removeReference,
   };
 }
