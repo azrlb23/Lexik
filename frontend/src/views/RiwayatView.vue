@@ -93,7 +93,7 @@ async function confirmDelete() {
     <div v-if="pendingDelete" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#14111C]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="pendingDelete = null">
       <div class="w-full max-w-md rounded-[32px] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-judul">
         <h2 id="hapus-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Hapus naskah permanen?</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">Berkas naskah, laporan audit, dan riwayat percakapan terkait akan dihapus permanen dan tidak dapat dipulihkan.</p>
+        <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">Berkas naskah, laporan audit, dan riwayat percakapan terkait dihapus permanen. Sertifikat dan kode QR naskah ini juga tidak akan valid lagi. Tindakan ini tidak dapat dibatalkan.</p>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" class="vt-btn-light inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="pendingDelete = null">Kembali</button>
           <button type="button" class="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[#B91C1C] px-6 text-[15px] font-semibold text-white" @click="confirmDelete">Ya, hapus permanen</button>

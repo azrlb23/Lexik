@@ -71,6 +71,10 @@ export interface AuditReport {
   document_title?: string | null;
   document_text?: string | null;
   user_name?: string | null;
+  coverage?: "FULL" | "QUICK" | "PARTIAL";
+  coverage_note?: string | null;
+  edited_sentences?: number;
+  edited_unverified?: number;
 }
 
 export interface AuditTask {

@@ -44,6 +44,7 @@ async function handleLookup(targetUuid: string) {
       lexicalScore: res?.tier_scores?.lexical ?? 0,
       semanticScore: res?.tier_scores?.semantic ?? 0,
       styloScore: res?.tier_scores?.stylometric ?? 0,
+      coverageNote: res?.coverage_note ?? null,
     };
     if (res?.is_valid) showNotification("Sertifikat berhasil divalidasi.", "success");
     else showNotification(res?.message || "Kode sertifikat tidak ditemukan.", "error");

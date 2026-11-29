@@ -25,6 +25,7 @@ const routes: RouteRecordRaw[] = [
   { path: "/audits/:id", name: "audit-detail", component: () => import("../views/AuditDetailView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Hasil Pemeriksaan - VeriText AI" } },
   { path: "/login", name: "login", component: () => import("../views/LoginView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Masuk Akun - VeriText AI" } },
   { path: "/register", name: "register", component: () => import("../views/RegisterView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Daftar Akun Baru - VeriText AI" } },
+  { path: "/verifikasi-email", name: "verify-email", component: () => import("../views/VerifyEmailView.vue"), meta: { requiresAuth: true, isStandalone: true, backdrop: "auth", title: "Verifikasi Email - VeriText AI" } },
   { path: "/forgot-password", name: "forgot-password", component: () => import("../views/ForgotPasswordView.vue"), meta: { isStandalone: true, backdrop: "auth", title: "Lupa Kata Sandi - VeriText AI" } },
   { path: "/reset-password", name: "reset-password", component: () => import("../views/ResetPasswordView.vue"), meta: { isStandalone: true, backdrop: "auth", title: "Setel Ulang Sandi - VeriText AI" } },
   { path: "/auth/callback", name: "oauth-callback", component: () => import("../views/OAuthCallbackView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Autentikasi Akun - VeriText AI" } },
@@ -52,8 +53,9 @@ const router = createRouter({
 
 export { evaluateNavigationGuard };
 
-router.beforeEach((to, _from, next) => {
+router.beforeEach(async (to, _from, next) => {
   const authStore = useAuthStore();
+  if (!authStore.isAuthenticated) await authStore.restoreSession();
   const { showNotification } = useNotification();
   const decision = evaluateNavigationGuard(to, authStore, showNotification);
   if (!decision.allowed) return next(decision.redirect);

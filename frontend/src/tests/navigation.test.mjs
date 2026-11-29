@@ -145,3 +145,25 @@ const lowerAuth = { isAuthenticated: true, role: "admin" };
 assert.equal(evaluateNavigationGuard(mockRoutes.admin, lowerAuth, n.fn).allowed, true);
 
 console.log("[SUCCESS] Seluruh verifikasi navigasi 3-Role SaaS berhasil!");
+
+// Gerbang verifikasi email
+{
+  const unverified = { isAuthenticated: true, role: "FREE", user: { role: "FREE", email_verified: false } };
+  const verified = { isAuthenticated: true, role: "FREE", user: { role: "FREE", email_verified: true } };
+  const legacy = { isAuthenticated: true, role: "FREE", user: { role: "FREE" } };
+  const admin = { isAuthenticated: true, role: "ADMIN", user: { role: "ADMIN", email_verified: false } };
+  const verifyPage = { path: "/verifikasi-email", fullPath: "/verifikasi-email", meta: { requiresAuth: true } };
+  const m = mockNotif();
+  const r1 = evaluateNavigationGuard(mockRoutes.dashboard, unverified, m.fn);
+  assert.equal(r1.allowed, false);
+  assert.equal(r1.redirect.path, "/verifikasi-email");
+  assert.equal(evaluateNavigationGuard(verifyPage, unverified, m.fn).allowed, true);
+  assert.equal(evaluateNavigationGuard(mockRoutes.landing, unverified, m.fn).allowed, true);
+  assert.equal(evaluateNavigationGuard(mockRoutes.dashboard, verified, m.fn).allowed, true);
+  assert.equal(evaluateNavigationGuard(mockRoutes.dashboard, legacy, m.fn).allowed, true);
+  assert.equal(evaluateNavigationGuard(mockRoutes.admin, admin, m.fn).allowed, true);
+  const back = evaluateNavigationGuard(verifyPage, verified, m.fn);
+  assert.equal(back.allowed, false);
+  assert.equal(back.redirect.path, "/dashboard");
+  console.log("[SUCCESS] Gerbang verifikasi email berfungsi.");
+}

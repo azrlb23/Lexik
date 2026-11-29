@@ -69,6 +69,16 @@ export const authService = {
     return res.data;
   },
 
+  async verifyEmail(code: string) {
+    const res = await apiClient.post<{ data: User }>("/auth/verify-email", { code });
+    return res.data.data;
+  },
+
+  async resendVerification() {
+    const res = await apiClient.post<{ data: { sent: boolean } }>("/auth/resend-verification");
+    return res.data.data;
+  },
+
   async updateProfile(fullName: string) {
     const res = await apiClient.patch<{ data: User }>("/auth/profile", { full_name: fullName });
     return res.data.data;

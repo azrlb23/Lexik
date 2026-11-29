@@ -7,6 +7,7 @@ export interface CertificateDetails {
   uuid: string;
   title: string;
   examiner: string;
+  coverageNote?: string | null;
   auditDate: string;
   compositeScore: number;
   lexicalScore: number;
@@ -73,6 +74,7 @@ const rows = computed(() => [
             <dd class="mt-0.5 text-[17px] font-semibold leading-snug tracking-[-0.02em] text-[#14111C]">{{ r.v }}</dd>
           </div>
         </dl>
+        <p v-if="details.coverageNote" class="mt-6 text-[13.5px] leading-relaxed text-[#B45309]">{{ details.coverageNote }}</p>
 
         <div class="mt-8 space-y-4">
           <div v-for="b in bars" :key="b.label">

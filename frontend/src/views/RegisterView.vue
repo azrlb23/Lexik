@@ -20,12 +20,8 @@ async function handleRegister(formData: RegisterDTO) {
 
   try {
     await authStore.register(formData);
-    showNotification(
-      "Pendaftaran berhasil! Akun Anda aktif dengan 5 Token Uji Coba Gratis.",
-      "success",
-      "Akun Berhasil Dibuat"
-    );
-    router.push(getHomeRouteForRole(authStore.role));
+    showNotification("Akun dibuat. Kami mengirim kode verifikasi ke email Anda.", "success", "Akun Berhasil Dibuat");
+    router.push(authStore.user?.email_verified === false ? "/verifikasi-email" : getHomeRouteForRole(authStore.role));
   } catch (err: any) {
     if (err?.response?.data) {
       errorMessage.value =

@@ -14,7 +14,7 @@ const sections = [
   },
   {
     title: "4. Sifat Probabilistik Deteksi AI",
-    body: "Analisis kesamaan dan deteksi pola penulisan AI (termasuk sinyal struktural WP:AISIGNS dan penyaringan Two-Stage Funnel) bersifat probabilistik sebagai alat bantu evaluasi akademik. Hasil skor komposit dan penanda kalimat bukan merupakan vonis hukum mutlak dan wajib ditinjau ulang oleh penulis atau penilai.",
+    body: "Analisis kesamaan dan deteksi pola penulisan AI (termasuk sinyal struktural WP:AISIGNS dan penyaringan Two-Stage Funnel) bersifat probabilistik sebagai alat bantu evaluasi tulisan. Hasil skor komposit dan penanda kalimat bukan merupakan vonis hukum mutlak dan wajib ditinjau ulang oleh penulis atau penilai.",
   },
 ];
 </script>

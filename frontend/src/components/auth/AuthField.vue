@@ -9,6 +9,7 @@ const props = withDefaults(
     type?: string;
     placeholder?: string;
     autocomplete?: string;
+    inputmode?: "text" | "numeric" | "email";
     disabled?: boolean;
     invalid?: boolean;
     revealable?: boolean;
@@ -58,6 +59,7 @@ const lineActive = computed(() => focused.value || props.invalid || props.modelV
       :type="inputType"
       :required="required"
       :autocomplete="autocomplete"
+      :inputmode="inputmode"
       :placeholder="placeholder"
       :disabled="disabled"
       class="block w-full bg-transparent pb-3 pt-2 text-[16px] font-medium text-[#14111C] placeholder:text-[#6B6679] focus:outline-none disabled:opacity-60"

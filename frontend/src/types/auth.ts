@@ -10,6 +10,7 @@ export interface User {
   token_balance?: number;
   ai_trial_remaining?: number;
   ai_chat_allowance_remaining?: number;
+  email_verified?: boolean;
 }
 
 export interface AuthState {

@@ -5,6 +5,7 @@ import { auditService } from "../services/auditService";
 import { useNotification } from "../composables/useNotification";
 import type { AuditReport, HeatmapAnnotation, MatchedSource } from "../types";
 import ScoreHeader from "../components/workspace/ScoreHeader.vue";
+import CoverageNotice from "../components/workspace/CoverageNotice.vue";
 import DocumentHighlights from "../components/workspace/DocumentHighlights.vue";
 import SourcesPanel from "../components/workspace/SourcesPanel.vue";
 import SourcePreviewModal from "../components/workspace/SourcePreviewModal.vue";
@@ -116,6 +117,7 @@ watch(() => route.params.id, (id) => {
     </div>
     <div v-else class="space-y-6">
       <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :exporting="exporting" :exporting-doc="exportingDoc" :forensic-notice="forensicNotice" @download="download" @download-doc="downloadDoc" />
+      <CoverageNotice :note="report.coverage_note" :edited="report.edited_sentences" :unverified="report.edited_unverified" />
       <div class="flex flex-wrap items-center justify-end gap-3">
         <router-link :to="documentId ? `/asisten?doc=${documentId}` : '/asisten'" class="vt-btn-light inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-6 text-[14px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">
           <svg class="h-4 w-4 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>

@@ -8,7 +8,7 @@ const openIndex = ref<number | null>(0);
 const faqs = [
   {
     q: "Apakah naskah saya disimpan ke database publik?",
-    a: "Tidak. Naskah tidak pernah dimasukkan ke korpus publik dan dapat dihapus permanen kapan saja sesuai UU PDP.",
+    a: "Tidak. Naskah tidak pernah dimasukkan ke korpus publik dan dapat dihapus permanen kapan saja oleh Anda sendiri.",
   },
   {
     q: "Bagaimana cara menghitung biaya token?",

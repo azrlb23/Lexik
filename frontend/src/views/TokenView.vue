@@ -21,10 +21,10 @@ const p = useTokenPurchase();
     </div>
     <div class="space-y-8">
       <BalanceHero :balance="authStore.tokenBalance" :role="authStore.role" />
-      <TokenGuide />
       <PackageCards @choose="(t) => (p.target.value = t)" />
       <UnitPurchase @choose="(t) => (p.target.value = t)" />
       <InvoiceList :invoices="p.invoices.value" />
+      <TokenGuide />
     </div>
     <ConfirmPurchase :target="p.target.value" :processing="p.processing.value" @close="p.target.value = null" @confirm="p.confirm" />
   </div>

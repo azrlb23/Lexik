@@ -2,9 +2,10 @@ import { defineStore } from "pinia";
 import { ref, computed } from "vue";
 import type { User } from "../types";
 import { authService, type LoginDTO, type RegisterDTO, type CompleteGoogleSignupDTO } from "../services/authService";
+import { performSilentRefresh } from "../services/api";
 import { useAuditStore } from "./audit";
 import {
-  getStoredToken, getStoredUser, saveStoredSession, updateStoredUser, clearStoredSession,
+  getStoredToken, getStoredUser, saveStoredSession, updateStoredToken, updateStoredUser, clearStoredSession,
 } from "../utils/sessionStorage";
 
 export const useAuthStore = defineStore("auth", () => {
@@ -80,6 +81,16 @@ export const useAuthStore = defineStore("auth", () => {
 
   function setAccessToken(nextToken: string) { token.value = nextToken; }
 
+  async function restoreSession(): Promise<boolean> {
+    if (token.value) return true;
+    if (!user.value) return false;
+    const next = await performSilentRefresh();
+    if (!next) { clearLocalSession(); return false; }
+    token.value = next;
+    updateStoredToken(next);
+    return true;
+  }
+
   function clearLocalSession() {
     user.value = null;
     token.value = null;
@@ -110,11 +121,11 @@ export const useAuthStore = defineStore("auth", () => {
     clearLocalSession();
   }
 
-  async function completeGoogleSignup(data: CompleteGoogleSignupDTO) {
+  async function establishSession(fetcher: () => Promise<any>) {
     isLoading.value = true;
     try {
-      const res = await authService.completeGoogleSignup(data);
-      const sessionData = (res as any)?.data || res;
+      const res = await fetcher();
+      const sessionData = res?.data || res;
       if (sessionData?.access_token && sessionData?.user) {
         applySession(sessionData);
         markWelcome();
@@ -125,23 +136,12 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  async function exchangeGoogleCode(code: string) {
-    isLoading.value = true;
-    try {
-      const sessionData = await authService.exchangeGoogleCode(code);
-      if (sessionData?.access_token && sessionData?.user) {
-        applySession(sessionData);
-        markWelcome();
-      }
-      return sessionData;
-    } finally {
-      isLoading.value = false;
-    }
-  }
+  const completeGoogleSignup = (data: CompleteGoogleSignupDTO) => establishSession(() => authService.completeGoogleSignup(data));
+  const exchangeGoogleCode = (code: string) => establishSession(() => authService.exchangeGoogleCode(code));
 
   return {
     user, token, welcomeName, isLoading, isAuthenticated, role, tokenBalance, isAdmin,
-    setAccessToken, decrementTokenBalance, setTokenBalance, login, register, logout, clearLocalSession,
+    setAccessToken, restoreSession, decrementTokenBalance, setTokenBalance, login, register, logout, clearLocalSession,
     deleteAccount, fetchProfile, completeGoogleSignup, exchangeGoogleCode, markWelcome, consumeWelcome,
   };
 });

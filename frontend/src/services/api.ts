@@ -13,7 +13,7 @@ export function registerTokenRefreshedHandler(handler: (token: string) => void) 
   onTokenRefreshed = handler;
 }
 
-async function performSilentRefresh(): Promise<string | null> {
+export async function performSilentRefresh(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = axios
       .post(
@@ -66,6 +66,11 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+
+    const detail = String(error.response?.data?.detail || "");
+    if (error.response?.status === 403 && detail.startsWith("EMAIL_NOT_VERIFIED") && window.location.pathname !== "/verifikasi-email") {
+      window.location.href = "/verifikasi-email";
+    }
 
     if (
       error.response &&

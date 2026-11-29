@@ -1,3 +1,5 @@
+import { evaluateEmailGate } from "./emailGate.ts";
+
 export interface NavLinkItem {
   name: string;
   to: string;
@@ -19,7 +21,7 @@ export interface RouteTarget {
 export interface AuthStateContext {
   isAuthenticated: boolean;
   role: string;
-  user?: { role: string } | null;
+  user?: { role: string; email_verified?: boolean } | null;
 }
 
 export type NotificationDispatcher = (
@@ -128,6 +130,9 @@ export function evaluateNavigationGuard(
       return { allowed: false, redirect: { path: getHomeRouteForRole(userRole) } };
     }
   }
+
+  const gate = evaluateEmailGate(cleanPath, needsAuth, authStore, userRole);
+  if (gate) return { allowed: false, redirect: gate };
 
   return { allowed: true };
 }

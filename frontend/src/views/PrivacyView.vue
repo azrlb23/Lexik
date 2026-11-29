@@ -1,22 +1,27 @@
 <script setup lang="ts">
 const sections = [
   {
-    title: "1. Kepatuhan UU PDP No. 27/2022",
-    body: "VeriText AI memproses data pribadi dan naskah pengguna berdasarkan prinsip keterbukaan, tujuan yang sah, serta perlindungan hak subjek data sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.",
+    title: "1. Perlindungan data pribadi",
+    body: "VeriText AI hanya memproses data akun dan naskah yang Anda berikan, semata-mata untuk memeriksa dan memperbaiki tulisan Anda. Data tidak dipakai untuk tujuan lain.",
   },
   {
-    title: "2. Zero Auto-Ingestion (Naskah Tidak Masuk Korpus)",
-    body: "Setiap naskah yang Anda unggah untuk diaudit bersifat rahasia dan tidak pernah dimasukkan secara otomatis ke dalam bank korpus pembanding (corpus_documents). Naskah Anda tidak akan dijadikan rujukan untuk pemeriksaan pengguna lain.",
+    title: "2. Naskah tidak masuk database pembanding",
+    body: "Naskah yang Anda unggah bersifat rahasia dan tidak pernah dimasukkan ke database pembanding. Naskah Anda tidak akan dipakai untuk memeriksa tulisan pengguna lain.",
   },
   {
-    title: "3. Hard-Delete Cascade Secara Permanen",
-    body: "Saat Anda menghapus dokumen dari halaman Riwayat atau menghapus akun, sistem mengeksekusi penghapusan permanen (hard-delete cascade) terhadap berkas fisik di server beserta seluruh entri pada tabel documents, audit_tasks, audit_sentences, audit_reports, chat_sessions, dan chat_messages.",
+    title: "3. Penghapusan permanen",
+    body: "Saat Anda menghapus naskah dari halaman Riwayat atau menghapus akun, berkas, laporan, dan percakapan asisten yang terkait dihapus permanen dari server dan tidak dapat dipulihkan. Sertifikat dan kode QR naskah tersebut ikut tidak berlaku.",
   },
   {
-    title: "4. Enkripsi & Pembatasan Akses",
-    body: "Kredensial akun diamankan menggunakan hashing kriptografis, komunikasi dilindungi oleh enkripsi transport, dan peran ADMIN dibatasi secara ketat pada pemantauan sistem bersifat baca-saja (read-only) tanpa akses untuk mengubah data pengguna atau mengunduh naskah pribadi Anda.",
+    title: "4. Keamanan dan pembatasan akses",
+    body: "Kata sandi disimpan dalam bentuk yang tidak dapat dibaca kembali dan komunikasi dilindungi enkripsi. Akun admin hanya memantau kondisi sistem: admin tidak dapat membuka isi naskah, laporan, atau percakapan Anda, dan tidak dapat mengubah data pengguna.",
+  },
+  {
+    title: "5. Halaman verifikasi publik",
+    body: "Halaman verifikasi sertifikat hanya menampilkan judul berkas, nama yang disamarkan (nama depan dan satu inisial), tanggal pemeriksaan, dan skor. Isi naskah tidak pernah ditampilkan.",
   },
 ];
+
 </script>
 
 <template>
@@ -37,7 +42,7 @@ const sections = [
           Kebijakan Privasi VeriText AI
         </h1>
         <p class="mt-3 text-[15px] leading-[1.6] text-[#4B4757]">
-          Komitmen kami menjaga kerahasiaan naskah akademik, identitas pengguna, dan kepastian penghapusan data Anda.
+          Komitmen kami menjaga kerahasiaan naskah, identitas pengguna, dan kepastian penghapusan data Anda.
         </p>
         <p class="mt-2 text-[13px] font-medium text-[#5E5A6B]">Pembaruan terakhir: November 2026</p>
       </header>
