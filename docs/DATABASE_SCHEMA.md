@@ -158,9 +158,11 @@ CREATE TABLE audit_sentences (
     similarity_score NUMERIC(5,2) NOT NULL DEFAULT 0,
     matched_source_id UUID,
     is_modified BOOLEAN NOT NULL DEFAULT FALSE,
+    embedding vector(384),                      -- indeks pencarian Asisten AI (MiniLM, ternormalisasi); NULL = belum/perlu dihitung ulang
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX idx_audit_sentences_task ON audit_sentences(task_id);
+-- Pencarian makna per naskah memakai filter audit_task_id lalu urutan jarak kosinus (exact, tanpa HNSW: maksimal ribuan baris per naskah).
 
 CREATE TABLE audit_reports (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),

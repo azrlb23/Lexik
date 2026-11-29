@@ -45,6 +45,7 @@ def apply_paraphrase_update(
     delta = len(selected_text) - len(old_scope_text)
 
     sentence.current_text, sentence.match_type, sentence.is_modified = selected_text, "RESOLVED_GREEN", True
+    sentence.embedding = None  # indeks Asisten dihitung ulang untuk teks baru
     sentence.similarity_score = new_sim
     sentence.lexical_similarity = sentence.semantic_similarity = round(new_sim / 100.0, 4)
     if delta != 0 and hasattr(sentence, "end_char") and sentence.end_char is not None:
@@ -54,6 +55,7 @@ def apply_paraphrase_update(
     for other in scope_sentences:
         if other.id != sentence.id:
             other.current_text, other.is_modified, other.match_type, other.similarity_score = "", True, "RESOLVED_GREEN", 0.0
+            other.embedding = None
 
     if delta != 0:
         for s in all_sentences:

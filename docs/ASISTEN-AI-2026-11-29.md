@@ -34,3 +34,34 @@ RAG (Retrieval-Augmented Generation) berarti model tidak menjawab dari ingatanny
 **Catatan jujur:** RAG tidak otomatis menghilangkan halusinasi. Ia hanya mengganti "menebak dari ingatan" dengan "menjawab dari kutipan"; model tetap bisa salah menafsirkan kutipan. Karena itu kutipan yang bisa diklik dan verifikasi rujukan sama pentingnya dengan retrieval itu sendiri. Untuk data terstruktur seperti sorotan, RAG semantik justru tidak diperlukan: kueri langsung lebih akurat.
 
 **Usul bertahap:** (A, selesai) kutipan bernomor, sorotan terstruktur, konteks ringkasan. (B, tanpa skema) reranker bge pada kutipan dan penulisan ulang pertanyaan dengan riwayat. (C, perlu persetujuan skema) indeks embedding per naskah dan pencarian hibrida. (D) set evaluasi pertanyaan berlabel untuk mengukur akurasi jawaban sebelum dan sesudah tiap tahap.
+
+## 3. Penerapan RAG bertahap (lanjutan, disetujui pengguna termasuk perubahan skema)
+
+### Tahap 1: pencarian hibrida dan reranker
+- **Komponen:** `engine/hybrid_retriever.py` (BM25 dengan pemotongan imbuhan ringan bahasa Indonesia, kemiripan makna, penggabungan Reciprocal Rank Fusion, reranker cross-encoder bge opsional) dan `services/chat_retrieval.py` (pemakaian per naskah, cache indeks dalam memori).
+- **Pertanyaan lanjutan:** pertanyaan pendek atau yang merujuk pembicaraan ("kenapa itu?", "bagaimana dengan nomor 2") digabung dengan pertanyaan pengguna sebelumnya sebelum dicari (`contextualize_query`).
+- **Hasil ukur** (`backend/scripts/eval_retrieval.py`, 40 pertanyaan pada 4 naskah akun uji, rata-rata 202 kalimat per naskah; pertanyaan dibuat model lokal qwen2.5 dengan kata-kata berbeda dari kalimat emas):
+
+| Metode | hit@1 | hit@3 | hit@8 | MRR | Waktu per pertanyaan |
+|---|---|---|---|---|---|
+| Makna saja (cara sebelumnya) | 45% | 62% | 80% | 0,57 | 3 ms |
+| Kata kunci BM25 | 60% | 70% | 80% | 0,67 | 0 ms |
+| Hibrida (RRF) | 52% | 68% | 88% | 0,63 | 2 ms |
+| **Hibrida + reranker (dipakai)** | **70%** | **80%** | **90%** | **0,77** | 1,3 detik |
+
+  Reranker menambah sekitar 1,3 detik, kecil dibanding waktu jawab LLM, dan menaikkan kalimat yang tepat di urutan pertama dari 45% menjadi 70%. Tidak ada ambang buang skor (`MIN_RERANK = None`): delapan kalimat teratas selalu diberikan agar jawaban tidak kehilangan konteks; bila naskah tidak memuat jawabannya, instruksi meminta model mengatakan terus terang.
+- **Batasan ukur:** pertanyaan sintetis, satu akun, naskah teknis (SRS/SDD). Ulangi dengan `--engine gemini` atau naskah lain untuk konfirmasi.
+
+### Tahap 2: rujukan lanjutan menjadi fokus
+- "Jelaskan H3", "nomor 5", atau "[S2]" dicocokkan dengan kutipan pada jawaban asisten terakhir (`services/chat_followup.py`, `last_assistant_citations`). Kalimat pertama yang dirujuk menjadi kalimat fokus (dengan kalimat sekitarnya), dan semua kalimat yang dirujuk (maksimal 5) ikut masuk konteks.
+- Rujukan lanjutan didahulukan dari jalur daftar sorotan, sehingga "jelaskan sorotan nomor 3" dijawab sebagai penjelasan, bukan daftar ulang.
+
+### Tahap 3: indeks embedding tersimpan
+- **Skema (disetujui):** `audit_sentences.embedding vector(384)` (migrasi `0010_audit_sentence_embedding`, juga di `db/init/02_schema_ddl.sql` dan `docs/DATABASE_SCHEMA.md`). Kolom dimuat secara *deferred* sehingga kueri laporan biasa tidak membawa vektor.
+- **Pengisian:** worker mengindeks kalimat setelah audit selesai (`index_task_sentences_sync`); audit lama diisi otomatis pada chat pertama (`ensure_task_embeddings`). Kalimat yang diganti lewat "Pakai" dikosongkan vektornya dan dihitung ulang pada chat berikutnya.
+- **Pencarian:** bagian makna dijalankan di pgvector per naskah (filter `audit_task_id`, urut jarak kosinus, tanpa HNSW karena maksimal ribuan baris per naskah); bagian kata kunci di Python. Naskah yang belum diaudit memakai indeks dalam memori dengan cache.
+- **Privasi:** vektor berada di baris kalimat naskah pengguna, ikut terhapus permanen bersama naskah, dan tidak pernah masuk korpus pembanding.
+
+### Tahap 4: evaluasi dan tampilan
+- Skrip ukur yang bisa diulang: `backend/scripts/eval_retrieval.py` (data tetap di mesin lokal, tidak diekspor).
+- Di bawah setiap jawaban ada "Lihat N sumber dari naskah" (`CitationList.vue`) berisi kutipan yang dipakai beserta tombol "Buka" ke ruang kerja.

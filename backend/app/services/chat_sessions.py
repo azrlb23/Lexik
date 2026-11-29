@@ -41,6 +41,15 @@ async def recent_history(db: AsyncSession, session_id, limit: int = 6) -> list[t
     return [(r, c) for r, c in reversed(rows.all())]
 
 
+async def last_assistant_citations(db: AsyncSession, session_id) -> list[dict]:
+    """Kutipan pada jawaban asisten terakhir di sesi (untuk pertanyaan lanjutan seperti "jelaskan H3")."""
+    row = (await db.execute(
+        select(ChatMessage.suggested_options).where(ChatMessage.session_id == session_id, ChatMessage.role == "ASSISTANT")
+        .order_by(ChatMessage.created_at.desc()).limit(1)
+    )).scalar_one_or_none()
+    return list(row.get("citations", [])) if isinstance(row, dict) else []
+
+
 async def list_sessions(db: AsyncSession, user_id) -> list[dict]:
     sessions = (await db.execute(
         select(ChatSession).where(ChatSession.user_id == user_id, ChatSession.is_active.is_(True))

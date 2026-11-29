@@ -161,6 +161,7 @@ CREATE TABLE IF NOT EXISTS audit_sentences (
     end_char INTEGER NOT NULL,
     word_count SMALLINT NOT NULL,
     is_citation BOOLEAN NOT NULL DEFAULT FALSE,
+    embedding vector(384),
     CONSTRAINT uq_audit_task_sentence_index UNIQUE (audit_task_id, sentence_index)
 );
 

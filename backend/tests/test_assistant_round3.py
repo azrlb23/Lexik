@@ -80,3 +80,48 @@ def test_style_mode_is_advice_not_official_spelling_check():
 
 def test_output_limit_is_explicit_and_generous():
     assert settings.LLM_MAX_OUTPUT_TOKENS >= 4000
+
+
+def test_followup_resolves_highlight_numbers_and_keys():
+    from app.services.chat_followup import followup_context, resolve_followup
+
+    cites = [{"key": f"H{i}", "excerpt": f"kalimat {i}", "sentence_id": f"id{i}", "document_title": "A"} for i in range(1, 8)]
+    picked = resolve_followup("Jelaskan H3 dan nomor 5, juga [H9] yang tidak ada", cites)
+    assert [c["key"] for c in picked] == ["H3", "H5"]
+    assert "kalimat 3" in followup_context(picked)
+    assert resolve_followup("apa kabar", cites) == [] and resolve_followup("nomor 2", []) == []
+    s_cites = [{"key": "S2", "excerpt": "x"}, {"key": "S4", "excerpt": "y"}]
+    assert [c["key"] for c in resolve_followup("bagian ke-4 itu maksudnya apa", s_cites)] == ["S4"]
+
+
+async def test_followup_reference_becomes_focus_and_skips_highlight_listing():
+    import uuid as _uuid
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from app.api.v1 import chat as chat_module
+    from app.models.wallet import TokenWallet
+    from app.schemas.chat import ChatMessageRequest
+
+    user = SimpleNamespace(id=_uuid.uuid4(), role="PREMIUM")
+    session = SimpleNamespace(id=_uuid.uuid4(), updated_at=None)
+    wallet = TokenWallet(user_id=user.id, balance=5, ai_trial_remaining=3)
+    db = MagicMock()
+    db.add, db.commit, db.refresh = MagicMock(), AsyncMock(), AsyncMock(side_effect=lambda m: setattr(m, "id", _uuid.uuid4()))
+    gateway = MagicMock()
+    gateway.generate_text_with_failover.return_value = ("Penjelasan [S1]", "Gemini")
+    last = [{"key": "H3", "excerpt": "kalimat tiga", "sentence_id": "sid-3", "document_title": "A"}]
+    turn = AsyncMock(return_value=("ctx [S1] x", [{"key": "S1", "excerpt": "x"}]))
+    highlight = AsyncMock()
+    payload = ChatMessageRequest(session_id=session.id, prompt="Jelaskan sorotan nomor 3 dan cara memperbaikinya")
+    with patch.object(chat_module, "_resolve_session", AsyncMock(return_value=(session, [object()], [("USER", "tampilkan sorotan")]))), \
+         patch.object(chat_module, "last_assistant_citations", AsyncMock(return_value=last)), \
+         patch.object(chat_module, "build_turn_context", turn), patch.object(chat_module, "build_highlight_turn", highlight), \
+         patch.object(chat_module, "read_wallet", AsyncMock(return_value=wallet)), \
+         patch("app.api.v1.chat_common.lock_wallet", AsyncMock(return_value=wallet)), \
+         patch.object(chat_module, "DualEngineLLMGateway", return_value=gateway):
+        res = await chat_module.send_chat_message(payload, user, db)
+    highlight.assert_not_awaited()
+    args = turn.await_args.args
+    assert args[4] == "sid-3" and "kalimat tiga" in args[6]
+    assert [c["key"] for c in res.data.citations] == ["S1"]

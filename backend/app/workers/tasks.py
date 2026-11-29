@@ -21,6 +21,7 @@ from app.engine.reference_corpus import ReferenceCorpusBank
 from app.engine.tier4_aggregator import HybridAggregator
 from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.document import Document
+from app.services.sentence_embeddings import index_task_sentences_sync
 from app.workers.celery_app import celery_app
 from app.workers.task_helpers import (
     clean_zombie_tasks,
@@ -113,6 +114,11 @@ def execute_audit_pipeline(db: Any, audit_task_id: str, document_id: str) -> dic
 
         task.status, task.progress_pct, task.current_stage, task.completed_at = "SUCCESS", 100, "COMPLETED", datetime.now(UTC)
         db.commit()
+        try:  # indeks pencarian Asisten AI; kegagalan tidak membatalkan audit (diisi ulang saat chat pertama)
+            index_task_sentences_sync(db, task.id)
+        except Exception as idx_err:  # noqa: BLE001
+            db.rollback()
+            logger.warning("Indeks kalimat Asisten belum dibuat untuk %s: %s", audit_task_id, idx_err)
 
         logger.info("Audit task %s completed: Composite=%s%%", audit_task_id, result.score_composite)
         return {

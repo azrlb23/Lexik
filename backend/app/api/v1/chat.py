@@ -18,10 +18,13 @@ from app.services.ai_concurrency import ai_user_slot
 from app.services.assistant_service import AI_UNAVAILABLE, AssistantService
 from app.services.chat_cited_context import used_citations
 from app.services.chat_context import load_owned_documents
+from app.services.chat_followup import followup_context, resolve_followup
 from app.services.chat_highlights import is_highlight_request
 from app.services.chat_prompt import build_prompt, classify_task_and_engine
 from app.services.chat_references import verify_references
-from app.services.chat_sessions import create_session, get_owned_session, recent_history, session_document_ids
+from app.services.chat_sessions import (
+    create_session, get_owned_session, last_assistant_citations, recent_history, session_document_ids,
+)
 from app.services.chat_turn import build_highlight_turn, build_turn_context
 
 router = APIRouter(prefix="/chat", tags=["AI Assistant & Paraphrase"])
@@ -65,12 +68,13 @@ async def send_chat_message(
     db: AsyncSession = Depends(get_db),  # noqa: B008
 ):
     AssistantService.check_academic_guardrail(payload.prompt)
-    wants_highlights = is_highlight_request(payload.prompt)
-    if not wants_highlights:
-        AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
     if payload.sentence_id is not None:
         await get_owned_sentence(db, payload.sentence_id, current_user.id)
     session, docs, history = await _resolve_session(db, current_user.id, payload)
+    picked = resolve_followup(payload.prompt, await last_assistant_citations(db, session.id)) if payload.session_id else []
+    wants_highlights = is_highlight_request(payload.prompt) and not picked
+    if not wants_highlights:
+        AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
 
     if wants_highlights and docs:
         text, citations = await build_highlight_turn(db, current_user.id, docs)
@@ -81,7 +85,8 @@ async def send_chat_message(
     if wants_highlights:
         AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode="CHAT")
 
-    context, citations = await build_turn_context(db, current_user.id, docs, payload.prompt, payload.sentence_id)
+    focus_id = payload.sentence_id or next((c["sentence_id"] for c in picked if c.get("sentence_id")), None)
+    context, citations = await build_turn_context(db, current_user.id, docs, payload.prompt, focus_id, history, followup_context(picked))
     task_mode, engine_pref = payload.task_mode, payload.preferred_engine
     if engine_pref == "auto" and task_mode == "QA_DOCUMENT":
         task_mode, engine_pref = classify_task_and_engine(payload.prompt, bool(docs), doc_count=len(docs), history=history)

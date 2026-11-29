@@ -17,11 +17,11 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import deferred, relationship
 from sqlalchemy.types import JSON
 
 from app.core.database import Base
-from app.models.types import GUID
+from app.models.types import GUID, Vector
 
 JsonType = JSON().with_variant(JSONB, "postgresql")
 
@@ -82,6 +82,8 @@ class AuditSentence(Base):
     end_char = Column(Integer, nullable=False, default=0)
     word_count = Column(SmallInteger, nullable=False, default=0)
     is_citation = Column(Boolean, nullable=False, default=False)
+    # Indeks pencarian Asisten AI; deferred agar kueri laporan biasa tidak memuat vektor.
+    embedding = deferred(Column(Vector(384), nullable=True))
 
     __table_args__ = (
         UniqueConstraint("audit_task_id", "sentence_index", name="uq_audit_task_sentence_index"),

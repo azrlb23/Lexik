@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 from sqlalchemy import select
@@ -14,13 +13,16 @@ from app.services.chat_highlights import build_highlight_answer
 from app.services.report_view_helper import attach_sentence_ids
 
 
-async def build_turn_context(db: AsyncSession, user_id, docs: list, question: str, sentence_id) -> tuple[str, list[dict[str, Any]]]:
-    """Konteks satu giliran: kalimat fokus, ringkasan laporan audit, dan kutipan bernomor [S#]."""
+async def build_turn_context(
+    db: AsyncSession, user_id, docs: list, question: str, sentence_id,
+    history: list[tuple[str, str]] | None = None, followup: str = "",
+) -> tuple[str, list[dict[str, Any]]]:
+    """Konteks satu giliran: kalimat yang dirujuk, kalimat fokus, ringkasan laporan audit, dan kutipan bernomor [S#]."""
     focus = await load_focus_sentence_context(db, user_id, sentence_id) if sentence_id else ""
     report_ctx = await load_audit_reports_context(db, user_id, docs) if docs else ""
     audited = await load_audited_records(db, user_id, [d.id for d in docs])
-    cited, citations = await asyncio.to_thread(build_cited_context, docs, question, audited)
-    return "\n\n".join(p for p in (focus, report_ctx, cited) if p), citations
+    cited, citations = await build_cited_context(db, docs, question, audited, history)
+    return "\n\n".join(p for p in (followup, focus, report_ctx, cited) if p), citations
 
 
 async def build_highlight_turn(db: AsyncSession, user_id, docs: list) -> tuple[str, list[dict[str, Any]]]:

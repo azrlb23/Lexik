@@ -3,6 +3,7 @@ import { nextTick, onUnmounted, ref, watch } from "vue";
 import type { ChatHistoryItem } from "../../services/chatService";
 import { formatChatBlocks } from "../../utils/formatChat";
 import ChatSpans from "./ChatSpans.vue";
+import CitationList from "./CitationList.vue";
 import ReferenceStatus from "./ReferenceStatus.vue";
 
 const props = defineProps<{ messages: ChatHistoryItem[]; sending: boolean }>();
@@ -52,6 +53,7 @@ onUnmounted(() => { if (timer) clearTimeout(timer); });
           <p v-else class="whitespace-pre-line"><ChatSpans :spans="block.spans" :citations="m.citations" /></p>
         </template>
       </div>
+      <CitationList v-if="m.role === 'ASSISTANT' && m.citations?.length" :citations="m.citations" />
       <ReferenceStatus v-if="m.role === 'ASSISTANT' && m.references?.length" :references="m.references" :busy-line="busyLine" @remove="(line) => removeRef(m.id, line)" />
       <button
         v-if="m.role === 'ASSISTANT'"
