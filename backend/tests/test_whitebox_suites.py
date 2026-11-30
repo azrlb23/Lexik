@@ -233,7 +233,7 @@ class TestWhiteboxFeature1Auth(unittest.IsolatedAsyncioTestCase):
 
     async def test_tc_auth_006_register_duplicate_email_bad_case(self):
         """TC-AUTH-006 [Bad Case]: Registrasi dengan email yang sudah ada memicu HTTP 400 Bad Request."""
-        existing = User(email="duplicate@kampus.ac.id")
+        existing = User(email="duplicate@kampus.ac.id", email_verified_at=datetime.now(timezone.utc))
         mock_db = MockAsyncSession(execute_handler=lambda s: MockQueryResult([existing]))
         req = UserRegisterRequest(
             full_name="Duplikat",

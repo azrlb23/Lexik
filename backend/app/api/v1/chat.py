@@ -21,6 +21,7 @@ from app.services.chat_cited_context import used_citations
 from app.services.chat_context import load_owned_documents
 from app.services.chat_followup import followup_context, resolve_followup
 from app.services.chat_highlights import is_highlight_request
+from app.services.chat_postprocess import collapse_repetition
 from app.services.chat_prompt import build_prompt, classify_task_and_engine
 from app.services.chat_references import verify_references
 from app.services.chat_sessions import (
@@ -45,9 +46,10 @@ async def _resolve_session(db: AsyncSession, user_id, payload: ChatMessageReques
 
 async def _save_turn(db: AsyncSession, session, payload: ChatMessageRequest, answer: str, options: dict) -> ChatMessage:
     now = datetime.now(timezone.utc)
+    clean_answer = collapse_repetition(answer)
     db.add(ChatMessage(session_id=session.id, role="USER", content=payload.prompt, target_sentence_id=payload.sentence_id, seq=1, created_at=now))
     msg = ChatMessage(
-        session_id=session.id, role="ASSISTANT", content=answer, mode="CONSULTATION",
+        session_id=session.id, role="ASSISTANT", content=clean_answer, mode="CONSULTATION",
         target_sentence_id=payload.sentence_id, suggested_options=options, seq=2, created_at=now + timedelta(microseconds=1),
     )
     db.add(msg)

@@ -6,6 +6,7 @@ import AuthField from "./AuthField.vue";
 import GoogleAuthButton from "./GoogleAuthButton.vue";
 import AuthSubmitButton from "./AuthSubmitButton.vue";
 import RegisterPasswordFields from "./RegisterPasswordFields.vue";
+import { validateStrictEmail } from "../../utils/emailValidation";
 
 withDefaults(defineProps<{ loading?: boolean; errorMessage?: string }>(), {
   loading: false,
@@ -36,8 +37,9 @@ function handleSubmit() {
     validationError.value = "Silakan lengkapi semua kolom bertanda wajib.";
     return;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
-    validationError.value = "Format alamat email tidak valid (contoh: nama@email.com).";
+  const emailCheck = validateStrictEmail(email.value);
+  if (!emailCheck.valid) {
+    validationError.value = emailCheck.message || "Format alamat email tidak valid.";
     return;
   }
   if (password.value.length < 8) {

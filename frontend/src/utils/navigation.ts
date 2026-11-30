@@ -43,8 +43,8 @@ export function getHomeRouteForRole(role?: string | null): string {
  * Returns segmented navigation links based on user authentication status and role.
  * Strictly enforces 3-Role SaaS Model (FREE, PREMIUM, ADMIN).
  */
-export function getSegmentedNavLinks(isAuthenticated: boolean, role: string): NavLinkItem[] {
-  if (!isAuthenticated) {
+export function getSegmentedNavLinks(isAuthenticated: boolean, role: string, isVerified = true): NavLinkItem[] {
+  if (!isAuthenticated || !isVerified) {
     return [
       { name: "Beranda", to: "/" },
       { name: "Verifikasi QR", to: "/verify" },
@@ -72,7 +72,13 @@ export function getSegmentedNavLinks(isAuthenticated: boolean, role: string): Na
 }
 
 /** Tautan di menu avatar pengguna masuk (bukan ADMIN). */
-export function getAccountMenuLinks(role: string): NavLinkItem[] {
+export function getAccountMenuLinks(role: string, isVerified = true): NavLinkItem[] {
+  if (!isVerified) {
+    return [
+      { name: "Verifikasi Email", to: "/verifikasi-email" },
+      { name: "Verifikasi QR", to: "/verify" },
+    ];
+  }
   if (String(role || "").toUpperCase() === "ADMIN") return [{ name: "Verifikasi QR", to: "/verify" }];
   return [
     { name: "Akun", to: "/akun" },

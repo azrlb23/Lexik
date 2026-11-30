@@ -4,6 +4,7 @@ import AuthField from "../auth/AuthField.vue";
 import { authService } from "../../services/authService";
 import { useAuthStore } from "../../stores/auth";
 import { useNotification } from "../../composables/useNotification";
+import { apiErrorMessage } from "../../utils/errorMessage";
 
 const authStore = useAuthStore();
 const { showNotification } = useNotification();
@@ -29,7 +30,7 @@ async function save() {
     await authStore.fetchProfile();
     showNotification("Nama Anda sudah diperbarui.", "success");
   } catch (err: any) {
-    showNotification(err?.response?.data?.detail || "Nama belum bisa disimpan.", "error");
+    showNotification(apiErrorMessage(err, "Nama belum bisa disimpan."), "error");
   } finally {
     saving.value = false;
   }

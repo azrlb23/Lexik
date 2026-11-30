@@ -62,6 +62,9 @@ onUnmounted(() => { if (timer) clearInterval(timer); });
 
 <template>
   <AuthCard title="Verifikasi email" :subtitle="['Kami mengirim kode 6 digit ke', authStore.user?.email || 'email Anda']">
+    <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-[13.5px] leading-relaxed text-[#78350F]">
+      Email belum terverifikasi. Masukkan kode 6 digit di bawah, atau klik <strong>"Ganti email / Daftar ulang"</strong> jika alamat email salah.
+    </div>
     <form class="space-y-6" @submit.prevent="submit">
       <p v-if="errorMessage" role="alert" class="text-[14px] leading-[1.6] text-[#B91C1C]">{{ errorMessage }}</p>
       <AuthField id="verify-code" v-model="code" label="Kode verifikasi" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" :disabled="busy" />
@@ -72,7 +75,7 @@ onUnmounted(() => { if (timer) clearInterval(timer); });
         <button type="button" :disabled="cooldown > 0" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#0F766E] hover:underline disabled:cursor-not-allowed disabled:text-[#5E5A6B] disabled:no-underline" @click="resend">
           {{ cooldown > 0 ? `Kirim ulang kode (${cooldown} dtk)` : "Kirim ulang kode" }}
         </button>
-        <button type="button" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#5E5A6B] hover:underline" @click="switchAccount">Pakai akun lain</button>
+        <button type="button" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#5E5A6B] hover:underline" @click="switchAccount">Ganti email / Daftar ulang</button>
       </div>
     </form>
   </AuthCard>

@@ -16,10 +16,11 @@ const { showNotification } = useNotification();
 const isMenuOpen = ref(false);
 const isScrolled = ref(false);
 
-const isGuest = computed(() => !authStore.isAuthenticated);
+const isGuest = computed(() => !authStore.isAuthenticated || authStore.user?.email_verified === false);
 const isAdmin = computed(() => authStore.isAuthenticated && (authStore.role === "ADMIN" || Boolean(authStore.isAdmin)));
-const navLinks = computed(() => getSegmentedNavLinks(authStore.isAuthenticated, authStore.role));
-const menuLinks = computed(() => getAccountMenuLinks(authStore.role));
+const isVerified = computed(() => authStore.user?.email_verified !== false);
+const navLinks = computed(() => getSegmentedNavLinks(authStore.isAuthenticated, authStore.role, isVerified.value));
+const menuLinks = computed(() => getAccountMenuLinks(authStore.role, isVerified.value));
 const displayName = computed(() => authStore.user?.full_name || "Pengguna");
 const userEmail = computed(() => authStore.user?.email || "");
 const balance = computed(() => Number(authStore.tokenBalance) || 0);

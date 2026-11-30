@@ -12,7 +12,7 @@ from app.api.v1.auth_helpers import clear_refresh_cookie, validate_strong_passwo
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limiter import extract_client_ip
-from app.core.security import get_password_hash, hash_token
+from app.core.security import get_password_hash, hash_token, verify_password
 from app.models.password_reset import PasswordReset
 from app.models.session import Session
 from app.models.user import User
@@ -119,6 +119,8 @@ async def reset_password(
         user = (await db.execute(select(User).where(User.id == reset_entry.user_id))).scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Associated user account not found")
+    if user.password_hash and verify_password(req.new_password, user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Kata sandi baru tidak boleh sama dengan kata sandi lama.")
 
     user.password_hash = get_password_hash(req.new_password)
     user.failed_login_count = 0

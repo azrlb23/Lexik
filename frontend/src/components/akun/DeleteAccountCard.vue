@@ -5,6 +5,7 @@ import AuthField from "../auth/AuthField.vue";
 import { authService } from "../../services/authService";
 import { useAuthStore } from "../../stores/auth";
 import { useNotification } from "../../composables/useNotification";
+import { apiErrorMessage } from "../../utils/errorMessage";
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -23,7 +24,7 @@ async function removeAccount() {
     showNotification("Akun dan seluruh naskah Anda sudah dihapus.", "info");
     router.push("/");
   } catch (err: any) {
-    showNotification(err?.response?.data?.detail || "Akun belum bisa dihapus.", "error");
+    showNotification(apiErrorMessage(err, "Akun belum bisa dihapus."), "error");
     busy.value = false;
   }
 }

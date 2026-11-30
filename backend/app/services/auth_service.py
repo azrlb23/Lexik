@@ -34,20 +34,25 @@ class AuthService:
         db: AsyncSession, req: UserRegisterRequest, user_agent: str | None = None, ip_address: str | None = None
     ) -> tuple[User, str, str]:
         stmt = select(User).where(User.email == req.email.lower().strip())
-        if (await db.execute(stmt)).scalar_one_or_none():
+        existing = (await db.execute(stmt)).scalar_one_or_none()
+        if existing and existing.email_verified:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email is already registered in the system")
 
         hashed = get_password_hash(req.password)
-        new_user = User(
-            full_name=req.full_name, email=req.email.lower().strip(),
-            password_hash=hashed, role="FREE", is_active=True,
-        )
-        db.add(new_user)
-        await db.flush()
-
-        wallet = TokenWallet(user_id=new_user.id, balance=5)
-        db.add(wallet)
-        await db.flush()
+        if existing:
+            existing.full_name = req.full_name
+            existing.password_hash = hashed
+            existing.token_version = (existing.token_version or 0) + 1
+            new_user = existing
+        else:
+            new_user = User(
+                full_name=req.full_name, email=req.email.lower().strip(),
+                password_hash=hashed, role="FREE", is_active=True,
+            )
+            db.add(new_user)
+            await db.flush()
+            db.add(TokenWallet(user_id=new_user.id, balance=5))
+            await db.flush()
 
         access_token = create_access_token(subject=str(new_user.id), role=new_user.role, token_version=new_user.token_version)
         refresh_token = create_refresh_token(subject=str(new_user.id))

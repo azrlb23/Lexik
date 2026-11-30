@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { UploadDropzone } from "../components/dashboard";
 import { useAuthStore } from "../stores/auth";
 import { useNotification, useSectionReveal } from "../composables";
+import { apiErrorMessage } from "../utils/errorMessage";
 import { documentService } from "../services/documentService";
 
 const router = useRouter();
@@ -26,7 +27,7 @@ async function handleStartAudit(payload: { file: File; depth: "FULL" | "TIER1_ON
     await authStore.fetchProfile();
     router.push("/riwayat");
   } catch (err: any) {
-    showNotification(err?.response?.data?.detail || "Gagal mengunggah.", "error");
+    showNotification(apiErrorMessage(err, "Gagal mengunggah."), "error");
   } finally {
     isUploading.value = false;
   }

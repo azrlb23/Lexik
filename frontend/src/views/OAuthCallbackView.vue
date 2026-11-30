@@ -4,6 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { AuthCard } from "../components/auth";
 import { useAuthStore } from "../stores/auth";
 import { getHomeRouteForRole } from "../utils/navigation";
+import { apiErrorMessage } from "../utils/errorMessage";
 
 const route = useRoute();
 const router = useRouter();
@@ -47,7 +48,7 @@ onMounted(async () => {
   } catch (err: any) {
     authStore.clearLocalSession();
     isProcessing.value = false;
-    errorMessage.value = err?.response?.data?.detail || err?.message || "Gagal memproses sesi login Google.";
+    errorMessage.value = apiErrorMessage(err, "Gagal memproses sesi login Google.");
   }
 });
 </script>

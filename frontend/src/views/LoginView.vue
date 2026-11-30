@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { readableDetail } from "../utils/errorMessage";
+import { apiErrorMessage } from "../utils/errorMessage";
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { AuthCard, LoginForm } from "../components/auth";
@@ -62,10 +62,7 @@ async function handleLogin(creds: { email: string; password: string; remember: b
       lockoutSeconds.value = err.response.data?.retry_after || 60;
       errorMessage.value = "Akun terkunci sementara demi keamanan.";
     } else if (err?.response?.data) {
-      errorMessage.value =
-        readableDetail(err.response.data?.detail, "") ||
-        err.response.data?.message ||
-        "Email atau kata sandi yang Anda masukkan tidak cocok.";
+      errorMessage.value = apiErrorMessage(err, "Email atau kata sandi yang Anda masukkan tidak cocok.");
     } else {
       errorMessage.value =
         err?.message || "Gagal terhubung ke server backend. Pastikan server aktif.";

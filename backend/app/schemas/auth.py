@@ -1,13 +1,19 @@
 from datetime import datetime
 from typing import Optional
 import uuid
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from app.schemas.email_validator import validate_strict_email
 
 
 class UserRegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=255)
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def check_valid_email(cls, v: str) -> str:
+        return validate_strict_email(str(v))
 
 
 class VerifyEmailRequest(BaseModel):

@@ -20,23 +20,24 @@ export function friendlyChatError(err: any): string {
 const NEW_KEY = "__new__";
 const keyOf = (id: string | null) => id || NEW_KEY;
 
+const sessions = ref<ChatSessionItem[]>([]);
+const documents = ref<DocumentItem[]>([]);
+const auditTasks = ref<AuditTaskWithReport[]>([]);
+const reportIdsByTask = ref<Record<string, string>>({});
+const activeId = ref<string | null>(null);
+const messagesBySession = ref<Record<string, ChatHistoryItem[]>>({});
+const sendingBySession = ref<Record<string, boolean>>({});
+const errorBySession = ref<Record<string, string>>({});
+const drafts = ref<Record<string, string>>({});
+const selectedDocs = ref<string[]>([]);
+const focusSentenceId = ref<string | null>(null);
+const trialLeft = ref<number | null>(null);
+const preferredEngine = ref<"auto" | "ollama" | "gemini">("auto");
+const taskMode = ref<"QA_DOCUMENT" | "PARAPHRASE_TASK" | "STYLE_REVIEW">("QA_DOCUMENT");
+const lastEngine = ref("");
+
 export function useAssistant() {
   const authStore = useAuthStore();
-  const sessions = ref<ChatSessionItem[]>([]);
-  const documents = ref<DocumentItem[]>([]);
-  const auditTasks = ref<AuditTaskWithReport[]>([]);
-  const reportIdsByTask = ref<Record<string, string>>({});
-  const activeId = ref<string | null>(null);
-  const messagesBySession = ref<Record<string, ChatHistoryItem[]>>({});
-  const sendingBySession = ref<Record<string, boolean>>({});
-  const errorBySession = ref<Record<string, string>>({});
-  const drafts = ref<Record<string, string>>({});
-  const selectedDocs = ref<string[]>([]);
-  const focusSentenceId = ref<string | null>(null);
-  const trialLeft = ref<number | null>(null);
-  const preferredEngine = ref<"auto" | "ollama" | "gemini">("auto");
-  const taskMode = ref<"QA_DOCUMENT" | "PARAPHRASE_TASK" | "STYLE_REVIEW">("QA_DOCUMENT");
-  const lastEngine = ref("");
 
   const messages = computed(() => messagesBySession.value[keyOf(activeId.value)] || []);
   const sending = computed(() => Boolean(sendingBySession.value[keyOf(activeId.value)]));

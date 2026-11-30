@@ -5,6 +5,7 @@ import AuthField from "../auth/AuthField.vue";
 import { authService } from "../../services/authService";
 import { useAuthStore } from "../../stores/auth";
 import { useNotification } from "../../composables/useNotification";
+import { apiErrorMessage } from "../../utils/errorMessage";
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -27,7 +28,7 @@ async function submit() {
     await authStore.logout();
     router.push("/login");
   } catch (err: any) {
-    showNotification(err?.response?.data?.detail || "Kata sandi belum bisa diganti.", "error");
+    showNotification(apiErrorMessage(err, "Kata sandi belum bisa diganti."), "error");
   } finally {
     saving.value = false;
   }
@@ -41,7 +42,7 @@ async function handleLogoutAll() {
     showNotification("Semua sesi perangkat telah dikeluarkan.", "success");
     router.push("/login");
   } catch (err: any) {
-    showNotification(err?.response?.data?.detail || "Gagal mengeluarkan semua perangkat.", "error");
+    showNotification(apiErrorMessage(err, "Gagal mengeluarkan semua perangkat."), "error");
   } finally {
     loggingOutAll.value = false;
   }

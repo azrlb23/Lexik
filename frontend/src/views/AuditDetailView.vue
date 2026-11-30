@@ -8,6 +8,7 @@ import ScoreHeader from "../components/workspace/ScoreHeader.vue";
 import CoverageNotice from "../components/workspace/CoverageNotice.vue";
 import { useSentenceDeepLink } from "../composables/useSentenceDeepLink";
 import { forensicNoticeFor } from "../utils/forensicNotice";
+import { apiErrorMessage } from "../utils/errorMessage";
 import DocumentHighlights from "../components/workspace/DocumentHighlights.vue";
 import SourcesPanel from "../components/workspace/SourcesPanel.vue";
 import SourcePreviewModal from "../components/workspace/SourcePreviewModal.vue";
@@ -17,8 +18,7 @@ import DrawerDetails from "../components/workspace/DrawerDetails.vue";
 const route = useRoute();
 const { showNotification } = useNotification();
 const loading = ref(true);
-const exporting = ref(false);
-const exportingDoc = ref(false);
+const exporting = ref(false), exportingDoc = ref(false);
 const errorMessage = ref("");
 const report = ref<AuditReport | null>(null);
 const documentId = ref("");
@@ -56,7 +56,7 @@ async function load(id: string) {
     sources.value = data.matched_sources || [];
     selected.value = prevId ? annotations.value.find((x) => x.sentence_id === prevId) || null : null;
   } catch (err: any) {
-    if (seq === loadSeq) errorMessage.value = err?.response?.data?.detail || "Laporan belum bisa dimuat.";
+    if (seq === loadSeq) errorMessage.value = apiErrorMessage(err, "Laporan belum bisa dimuat.");
   } finally {
     if (seq === loadSeq) loading.value = false;
   }

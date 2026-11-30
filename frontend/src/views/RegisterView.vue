@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { readableDetail } from "../utils/errorMessage";
+import { apiErrorMessage } from "../utils/errorMessage";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { AuthCard, RegisterForm, type RegisterDTO } from "../components/auth";
@@ -21,13 +21,14 @@ async function handleRegister(formData: RegisterDTO) {
   try {
     await authStore.register(formData);
     showNotification("Akun dibuat. Kami mengirim kode verifikasi ke email Anda.", "success", "Akun Berhasil Dibuat");
-    router.push(authStore.user?.email_verified === false ? "/verifikasi-email" : getHomeRouteForRole(authStore.role));
+    if (authStore.user?.email_verified === false) {
+      router.replace("/verifikasi-email");
+    } else {
+      router.push(getHomeRouteForRole(authStore.role));
+    }
   } catch (err: any) {
     if (err?.response?.data) {
-      errorMessage.value =
-        readableDetail(err.response.data?.detail, "") ||
-        err.response.data?.message ||
-        "Pendaftaran gagal. Silakan periksa kembali data Anda.";
+      errorMessage.value = apiErrorMessage(err, "Pendaftaran gagal. Silakan periksa kembali data Anda.");
     } else {
       errorMessage.value =
         err?.message || "Gagal terhubung ke server backend. Pastikan server aktif.";

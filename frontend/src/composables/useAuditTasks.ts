@@ -4,6 +4,7 @@ import { documentService } from "../services/documentService";
 import { useAuthStore } from "../stores/auth";
 import { useNotification } from "./useNotification";
 import { usePolling } from "./usePolling";
+import { apiErrorMessage } from "../utils/errorMessage";
 
 export interface AuditTaskRow {
   id: string;
@@ -53,7 +54,7 @@ export function useAuditTasks(limit = 20) {
       total.value = data?.total ?? tasks.value.length;
       pages.value = data?.pages ?? Math.max(1, Math.ceil(total.value / limit));
     } catch (err: any) {
-      error.value = err?.response?.data?.detail || "Gagal memuat daftar pemeriksaan.";
+      error.value = apiErrorMessage(err, "Gagal memuat daftar pemeriksaan.");
     } finally {
       loading.value = false;
     }

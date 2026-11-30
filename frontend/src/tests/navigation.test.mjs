@@ -45,6 +45,11 @@ for (const role of ["FREE", "PREMIUM"]) {
   assert.deepEqual(names, ["Ringkasan", "Periksa naskah", "Riwayat", "Asisten AI", "Token"]);
   assert.deepEqual(getAccountMenuLinks(role).map((l) => l.name), ["Akun", "Verifikasi QR"]);
   assert.ok(!names.includes("Bank Korpus") && !names.includes("Admin"));
+
+  // Sesi belum terverifikasi email tidak boleh melihat link internal
+  const unverifiedLinks = getSegmentedNavLinks(true, role, false);
+  assert.deepEqual(unverifiedLinks.map((l) => l.name), ["Beranda", "Verifikasi QR"]);
+  assert.deepEqual(getAccountMenuLinks(role, false).map((l) => l.name), ["Verifikasi Email", "Verifikasi QR"]);
 }
 
 // ADMIN (100% Read-Only Monitoring)

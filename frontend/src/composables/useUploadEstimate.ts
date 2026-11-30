@@ -1,5 +1,6 @@
 import { ref } from "vue";
 import { documentService, type DocumentEstimate } from "../services/documentService";
+import { apiErrorMessage } from "../utils/errorMessage";
 
 export function useUploadEstimate() {
   const estimate = ref<DocumentEstimate | null>(null);
@@ -17,7 +18,7 @@ export function useUploadEstimate() {
       if (current === requestId) estimate.value = result;
     } catch (err: any) {
       if (current === requestId) {
-        estimateError.value = err?.response?.data?.detail || "Jumlah kata belum bisa dihitung. Coba pilih berkas lagi.";
+        estimateError.value = apiErrorMessage(err, "Jumlah kata belum bisa dihitung. Coba pilih berkas lagi.");
       }
     } finally {
       if (current === requestId) isEstimating.value = false;

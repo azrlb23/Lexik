@@ -4,6 +4,7 @@ import { useAuthStore } from "../stores/auth";
 import { openSnap } from "../utils/midtransSnap";
 import { useNotification } from "./useNotification";
 import { usePolling } from "./usePolling";
+import { apiErrorMessage } from "../utils/errorMessage";
 
 export interface TokenPackage {
   id: string;
@@ -109,7 +110,7 @@ export function useTokenPurchase() {
       }
       await load();
     } catch (err: any) {
-      showNotification(err?.response?.data?.detail || "Pesanan belum bisa dibuat.", "error");
+      showNotification(apiErrorMessage(err, "Pesanan belum bisa dibuat."), "error");
     } finally {
       processing.value = false;
     }
