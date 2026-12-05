@@ -8,6 +8,7 @@ PREMIUM_DETAIL = "PREMIUM_REQUIRED: Fitur parafrase hanya tersedia untuk akun Pr
 TRIAL_DETAIL = "CHAT_002: Batas kuota Trial AI Chatbot/Parafrase (3x) untuk Free User telah habis."
 TOKEN_DETAIL = "AUDIT_001: Saldo token tidak mencukupi."
 
+FREE_TRIAL_MODES = frozenset({"CHAT", "SENTENCE", "PARAGRAPH"})
 UNITS_PER_TOKEN = 10
 FULL_PAGE_UNITS = 5
 
@@ -24,7 +25,7 @@ def _role(user) -> str:
 def check_available(user, wallet: TokenWallet | None, mode: str = "CHAT") -> None:
     mode_upper = (mode or "CHAT").strip().upper()
     role = _role(user)
-    if mode_upper != "CHAT" and role == "FREE":
+    if mode_upper not in FREE_TRIAL_MODES and role == "FREE":
         raise HTTPException(status_code=403, detail=PREMIUM_DETAIL)
     if ((wallet.ai_trial_remaining or 0) if wallet else 0) > 0:
         return
@@ -40,7 +41,7 @@ def consume(user, wallet: TokenWallet, mode: str = "CHAT") -> tuple[int, int, in
     """Memotong kuota: trial dulu, lalu jatah interaksi, lalu 1 token menambah 10 interaksi."""
     mode_upper = (mode or "CHAT").strip().upper()
     role = _role(user)
-    if mode_upper != "CHAT" and role == "FREE":
+    if mode_upper not in FREE_TRIAL_MODES and role == "FREE":
         raise HTTPException(status_code=403, detail=PREMIUM_DETAIL)
     trial, balance, allowance = wallet.ai_trial_remaining or 0, wallet.balance or 0, wallet.ai_chat_allowance_remaining or 0
     if trial > 0:

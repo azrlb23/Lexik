@@ -3,7 +3,7 @@ import { computed, onUnmounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { HeatmapAnnotation } from "../../types";
 import { chatService, type ParaphraseVariation } from "../../services/chatService";
-import { friendlyChatError } from "../../composables/useAssistant";
+import { friendlyChatError } from "../../utils/errorMessage";
 import { useAuthStore } from "../../stores/auth";
 
 const router = useRouter();
@@ -84,7 +84,7 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
       <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full text-[14px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
     </div>
 
-    <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta asisten menulis ulang.</p>
+    <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta bantuan parafrase.</p>
     <template v-else>
       <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x trial)` : activeCta }}</button>
     </template>

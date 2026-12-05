@@ -122,7 +122,7 @@ class GeminiFlashClient:
             try:
                 candidates = data.get("candidates", [])
                 parts = candidates[0].get("content", {}).get("parts", []) if candidates else []
-                text = parts[0].get("text", "").strip() if parts else ""
+                text = (parts[0].get("text") or "").strip() if parts else ""
                 if text:
                     return text
             except (ValueError, TypeError, KeyError, IndexError):

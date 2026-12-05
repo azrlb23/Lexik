@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.paraphrase_validation import MAX_OVERLAP_SOURCE
+from app.services.paraphrase_validation import MAX_OVERLAP_ORIGINAL, MAX_OVERLAP_SOURCE
 from app.services.local_similarity_check import measure_paraphrase_similarity
 from app.core.prompt_safety import wrap_untrusted
 
@@ -21,6 +21,8 @@ def build_paraphrase_prompt(original_text: str, mode: str, avoid_texts: list[str
         "WAJIB pertahankan bahasa yang sama persis dengan teks asli "
         "(jika teks berbahasa Indonesia, seluruh variasi WAJIB berbahasa Indonesia formal baku; "
         "jangan diterjemahkan ke bahasa lain).\n"
+        "WAJIB ubah struktur sintaksis dan pilihan kata secara menyeluruh "
+        "(maksimal 45% kemiripan kata dengan teks asli; jangan sekadar mengganti sinonim).\n"
         "ATURAN GAYA ANTI-DETEKSI AI (WP:AISIGNS):\n"
         "- Dilarang memakai tanda pisah em-dash (—) atau tanda hubung ganda (--).\n"
         "- Dilarang memakai pola 'Label singkat: penjelasan panjang'.\n"
@@ -50,5 +52,6 @@ def score_paraphrase_variations(
         worst = max((max(o["lexical_overlap_pct"], o["word_overlap_pct"]) for o in overlaps), default=0.0)
         v["source_overlap_pct"] = round(float(worst), 1) if source_texts else None
         v["similar_to_source"] = bool(source_texts) and worst >= MAX_OVERLAP_SOURCE
+        v["too_similar_to_original"] = float(v["predicted_score"]) >= MAX_OVERLAP_ORIGINAL
         scored.append(v)
-    return sorted(scored, key=lambda x: bool(x.get("similar_to_source")))
+    return sorted(scored, key=lambda x: (bool(x.get("similar_to_source")), bool(x.get("too_similar_to_original"))))

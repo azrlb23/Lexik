@@ -39,7 +39,7 @@ def setup_logging() -> Path:
         return LOG_DIR
 
     _attach(("app", "uvicorn.error", "uvicorn.access"), "app.log")
-    _attach(("app.llm", "app.engine", "app.services.chat_service", "app.services.chat_context", "app.services.paraphrase_helper"), "ai.log")
+    _attach(("app.llm", "app.engine", "app.services.paraphrase_helper"), "ai.log")
     _attach(("app.api.v1.auth", "app.api.v1.auth_helpers", "app.api.v1.auth_password_reset", "app.services.auth_service", "app.services.upload_limits"), "auth.log")
     _attach(("app.workers", "celery"), "worker.log")
 

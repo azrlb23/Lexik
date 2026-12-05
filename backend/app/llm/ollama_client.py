@@ -51,9 +51,9 @@ class OllamaLocalClient:
             choices = data.get("choices", [])
             if not choices:
                 return None
-            content = choices[0].get("message", {}).get("content", "").strip()
+            content = (choices[0].get("message", {}).get("content") or "").strip()
             return content or None
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError) as exc:
             logger.warning("Ollama client error (%s: %s)", type(exc).__name__, exc)
             return None
 

@@ -52,8 +52,6 @@ async def apply_paraphrase(
     current_user: User = Depends(get_current_writer),  # noqa: B008
     db: AsyncSession = Depends(get_db),  # noqa: B008
 ):
-    if str(getattr(current_user, "role", "FREE") or "FREE").upper() == "FREE":
-        raise HTTPException(status_code=403, detail="PREMIUM_REQUIRED: Fitur parafrase hanya tersedia untuk akun Premium.")
     await get_owned_sentence(db, payload.sentence_id, current_user.id)
     check_standalone_shape(payload.selected_text)
     if len(payload.selected_text) > 3000:

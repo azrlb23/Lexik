@@ -43,20 +43,3 @@ def test_retrieve_uses_dense_ranking_and_reranker_threshold():
     reranker = SimpleNamespace(score_pairs=lambda pairs: [0.9 if "Admin" in t else 0.01 for _, t in pairs])
     hits = retrieve(index, "statistik admin", None, top_k=3, dense_ranking=[0, 2, 1], reranker=reranker, min_rerank=0.5)
     assert [h.index for h in hits] == [2]
-
-
-def test_rank_in_memory_caches_the_index(monkeypatch):
-    from app.services import chat_retrieval as cr
-
-    calls = []
-
-    def fake_embed(texts):
-        calls.append(len(texts))
-        return [[1.0, 0.0] if "Admin" in t else [0.0, 1.0] for t in texts]
-
-    cr._cache.clear()
-    monkeypatch.setattr(cr, "embed_texts", fake_embed)
-    monkeypatch.setattr(cr, "USE_RERANKER", False)
-    first = cr.rank_in_memory("doc-1", TEXTS, "admin statistik", [1.0, 0.0], 1)
-    second = cr.rank_in_memory("doc-1", TEXTS, "admin statistik", [1.0, 0.0], 1)
-    assert first == second == [2] and calls == [len(TEXTS)]

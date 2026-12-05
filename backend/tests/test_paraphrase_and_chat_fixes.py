@@ -13,7 +13,6 @@ from fastapi import HTTPException
 from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.document import Document
 from app.services.assistant_service import AssistantService
-from app.services.chat_context import load_audited_sentences_map, load_focus_sentence_context, select_relevant_sentences
 from app.services.document_export_service import build_revised_document_response
 from app.services.paraphrase_prompt import build_paraphrase_prompt
 from app.services.report_text_builder import build_structured_report_view
@@ -99,29 +98,3 @@ def test_anti_aisigns_prompt_and_real_predicted_score():
     )
     vars_, _ = AssistantService.generate_paraphrase_variations(orig, gateway=mock_gw)
     assert vars_[0]["predicted_score"] == 100.0 and vars_[1]["predicted_score"] < 30.0
-
-
-async def test_focus_context_audited_map_and_prefilter():
-    s0 = _sent(0, "Kalimat pembuka.", start=0)
-    s1 = _sent(1, "Kalimat fokus bermasalah.", match="RED", sim=86.0, start=17)
-    s2 = _sent(2, "Kalimat penutup.", start=43)
-    s0.audit_task_id = s1.audit_task_id = s2.audit_task_id = uuid.uuid4()
-    res_focus = MagicMock(scalar_one_or_none=MagicMock(return_value=s1))
-    res_nbrs = MagicMock(scalars=MagicMock(return_value=MagicMock(all=MagicMock(return_value=[s0, s1, s2]))))
-    db = MagicMock(execute=AsyncMock(side_effect=[res_focus, res_nbrs]))
-    ctx = await load_focus_sentence_context(db, uuid.uuid4(), s1.id)
-    assert "Kalimat fokus bermasalah." in ctx and "Kalimat pembuka." in ctx and "86.0%" in ctx
-
-    doc_id = uuid.uuid4()
-    task = SimpleNamespace(id=s1.audit_task_id, document_id=doc_id)
-    db2 = MagicMock(execute=AsyncMock(side_effect=[
-        MagicMock(scalars=MagicMock(return_value=MagicMock(all=MagicMock(return_value=[task])))),
-        MagicMock(scalars=MagicMock(return_value=MagicMock(all=MagicMock(return_value=[s0, s1, s2])))),
-    ]))
-    amap = await load_audited_sentences_map(db2, uuid.uuid4(), [doc_id])
-    assert amap[doc_id] == ["Kalimat pembuka.", "Kalimat fokus bermasalah.", "Kalimat penutup."]
-
-    many = [f"Kalimat umum nomor {i}." for i in range(150)]
-    many[75] = "Algoritma Winnowing mendeteksi plagiarisme leksikal."
-    picked = select_relevant_sentences("Bagaimana algoritma Winnowing bekerja?", many, top_k=2)
-    assert many[75] in picked

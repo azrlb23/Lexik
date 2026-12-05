@@ -16,7 +16,9 @@ async def read_wallet(db: AsyncSession, user_id) -> TokenWallet | None:
 
 
 async def lock_wallet(db: AsyncSession, user_id) -> TokenWallet:
-    res = await db.execute(select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update())
+    res = await db.execute(
+        select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update().execution_options(populate_existing=True)
+    )
     wallet = res.scalar_one_or_none()
     if not wallet:
         wallet = TokenWallet(user_id=user_id, balance=0, ai_trial_remaining=0)

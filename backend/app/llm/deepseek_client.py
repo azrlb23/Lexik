@@ -56,14 +56,14 @@ class DeepSeekRouterClient:
 
             if response.status_code == 200:
                 data = response.json()
-                content = data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+                content = (data.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
                 if not content:
                     return None
                 return clean_llm_json(content)
 
             logger.warning(f"Router client returned status {response.status_code}: {response.text[:200]}")
             return None
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError) as exc:
             logger.warning(f"Router client detection error ({type(exc).__name__}: {exc})")
             return None
 
@@ -87,9 +87,9 @@ class DeepSeekRouterClient:
                 choices = data.get("choices", [])
                 if not choices:
                     return None
-                content = choices[0].get("message", {}).get("content", "").strip()
+                content = (choices[0].get("message", {}).get("content") or "").strip()
                 return content or None
             return None
-        except (httpx.HTTPError, ValueError, TypeError, KeyError, RuntimeError) as exc:
+        except (httpx.HTTPError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError) as exc:
             logger.warning(f"Router client generate_text error: {exc}")
             return None
