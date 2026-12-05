@@ -116,6 +116,9 @@ async def get_invoice_pdf(
             detail="Access denied: You do not have permission to view this invoice",
         )
 
+    if str(getattr(inv, "status", "")).upper() != "PAID":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="INVOICE_NOT_PAID: PDF invoice resmi hanya dapat diunduh setelah pembayaran lunas.")
+
     buyer = (await db.execute(select(User).where(User.id == inv.user_id))).scalar_one_or_none()
     is_buyer = isinstance(buyer, User)
     buyer_name = (buyer.full_name or "Pengguna VeriText") if is_buyer else getattr(current_user, "full_name", "Pengguna VeriText")

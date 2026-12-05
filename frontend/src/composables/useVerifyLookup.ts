@@ -5,6 +5,8 @@ import { apiClient } from "../services/api";
 import { auditService } from "../services/auditService";
 import type { CertificateDetails } from "../components/verify";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function useVerifyLookup() {
   const route = useRoute();
   const router = useRouter();
@@ -27,6 +29,13 @@ export function useVerifyLookup() {
     isInvoiceMode.value = false;
     serverReason.value = "";
     if (!clean) { certDetails.value.uuid = ""; isValid.value = false; return; }
+    if (!UUID_RE.test(clean)) {
+      isValid.value = false;
+      certDetails.value.uuid = clean;
+      serverReason.value = "Format kode sertifikat tidak valid (harus berupa UUID).";
+      showNotification("Format kode sertifikat tidak valid.", "error");
+      return;
+    }
     isChecking.value = true;
     try {
       const res = await auditService.verifyCertificate(clean);

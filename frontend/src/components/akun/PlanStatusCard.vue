@@ -13,7 +13,7 @@ const features = [
   { name: "Laporan audit interaktif di web", free: "Lihat saja (view-only)", premium: "Penuh + tulis ulang", freeOk: true },
   { name: "Unduh sertifikat PDF resmi ber-QR", free: "Tidak tersedia", premium: "Tersedia tanpa batas", freeOk: false },
   { name: "Ekspor naskah revisi (.DOCX & .PDF)", free: "Tidak tersedia", premium: "Tersedia", freeOk: false },
-  { name: "Asisten AI & parafrase 3-mode", free: "Kuota trial 3 sesi", premium: "Penuh (10 pesan / token)", freeOk: true },
+  { name: "Parafrase AI 3-mode", free: "Kuota trial 3 sesi", premium: "Penuh (10 interaksi / token)", freeOk: true },
   { name: "Masa berlaku status & token", free: "Token tidak kedaluwarsa", premium: "Premium permanen", freeOk: true },
 ];
 </script>
@@ -30,7 +30,7 @@ const features = [
         </div>
         <p class="mt-1 text-[14px] text-[#5E5A6B]">
           {{ isPremium
-            ? "Seluruh fitur naskah panjang, ekspor PDF ber-QR, dan Asisten AI telah terbuka permanen."
+            ? "Seluruh fitur naskah panjang, ekspor PDF ber-QR, dan Parafrase AI penuh telah terbuka permanen."
             : "Pembelian token pertama otomatis mengaktifkan seluruh fitur Premium tanpa biaya langganan bulanan." }}
         </p>
       </div>
@@ -51,7 +51,7 @@ const features = [
         <p class="mt-1 text-[22px] font-semibold tabular-nums text-[#14111C]">{{ trialLeft }} <span class="text-[14px] font-medium text-[#5E5A6B]">/ 3 sesi</span></p>
       </div>
       <div>
-        <p class="text-[12.5px] text-[#5E5A6B]">Kuota pesan Asisten AI</p>
+        <p class="text-[12.5px] text-[#5E5A6B]">Kuota interaksi Parafrase AI</p>
         <p class="mt-1 text-[22px] font-semibold tabular-nums text-[#14111C]">{{ chatLeft }} <span class="text-[14px] font-medium text-[#5E5A6B]">pesan tersisa</span></p>
       </div>
     </div>

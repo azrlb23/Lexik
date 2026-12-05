@@ -36,7 +36,7 @@ export const UNIT_MIN = 5;
 export const PACKAGES: TokenPackage[] = [
   { id: "pkg_starter", name: "Starter", tokens: 15, price: 25000, note: "Untuk satu sampai dua naskah pendek." },
   { id: "pkg_skripsi_pro", name: "Skripsi Pro", tokens: 50, price: 65000, note: "Cukup untuk revisi berulang naskah panjang.", featured: true },
-  { id: "pkg_riset_intensif", name: "Riset Intensif", tokens: 150, price: 150000, note: "Untuk banyak naskah dan percakapan asisten." },
+  { id: "pkg_riset_intensif", name: "Riset Intensif", tokens: 150, price: 150000, note: "Untuk banyak naskah dan parafrase." },
 ];
 
 export const rupiah = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
