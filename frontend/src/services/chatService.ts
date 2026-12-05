@@ -14,7 +14,7 @@ export const chatService = {
       sentence_id: sentenceId,
       mode,
       preferred_engine: preferredEngine,
-    });
+    }, { timeout: 90000 });
     return res.data.data;
   },
 
@@ -27,7 +27,7 @@ export const chatService = {
       sentence_id: sentenceId,
       selected_text: selectedText,
       mode,
-    });
+    }, { timeout: 90000 });
     return res.data.data;
   },
 };
