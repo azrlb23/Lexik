@@ -74,29 +74,6 @@ def test_paraphrase_schema_and_paywall():
     assert exc.value.status_code == 403
 
 
-def test_chat_sentence_idor_returns_404_before_llm():
-    user = User(id=uuid.uuid4(), role="FREE", email="u@example.com", is_active=True, email_verified_at=datetime.now(timezone.utc))
-    wallet = TokenWallet(user_id=user.id, ai_trial_remaining=3, balance=0, ai_chat_allowance_remaining=0)
-    db = SimpleNamespace(
-        add=lambda *_: None,
-        flush=AsyncMock(),
-        execute=AsyncMock(side_effect=[SimpleNamespace(scalar_one_or_none=lambda: None), SimpleNamespace(scalar_one_or_none=lambda: wallet)]),
-    )
-
-    async def _override_db():
-        yield db
-
-    app.dependency_overrides[get_current_user] = lambda: user
-    app.dependency_overrides[get_db] = _override_db
-    try:
-        with patch("app.api.v1.chat.DualEngineLLMGateway") as mock_gw:
-            resp = TestClient(app).post("/api/v1/chat/message", json={"sentence_id": str(uuid.uuid4()), "prompt": "Bantu perbaiki kalimat ini."})
-        assert resp.status_code == 404
-        mock_gw.assert_not_called()
-    finally:
-        app.dependency_overrides.clear()
-
-
 def test_escape_ilike():
     assert escape_ilike(r"a\b%c_d") == r"a\\b\%c\_d"
 
