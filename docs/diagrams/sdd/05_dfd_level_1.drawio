@@ -1,0 +1,42 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 1 - Proses Utama Sistem">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="615" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="p1" value="1.0
+Auth &amp; Manajemen
+Akun" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="105" y="75" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="p2" value="2.0
+Unggah &amp;
+Pra-pemrosesan" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="365" y="75" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="p3" value="3.0
+Audit Hybrid
+4-Tier (Celery)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="625" y="75" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="p4" value="4.0
+Laporan, PDF
+&amp; Parafrase" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="885" y="75" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="p5" value="5.0
+Billing &amp; Webhook
+Midtrans" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="235" y="365" width="145" height="145" as="geometry"/></mxCell>
+        <mxCell id="p6" value="6.0
+Monitoring Admin
+Read-Only" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="735" y="365" width="145" height="145" as="geometry"/></mxCell>
+        <mxCell id="d1" value="D1: Users &amp; Sessions" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="80" y="255" width="190" height="44" as="geometry"/></mxCell>
+        <mxCell id="d2" value="D2: Documents &amp; Tasks" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="340" y="255" width="190" height="44" as="geometry"/></mxCell>
+        <mxCell id="d3" value="D3: Corpus pgvector" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="600" y="255" width="190" height="44" as="geometry"/></mxCell>
+        <mxCell id="d4" value="D4: Reports &amp; Sentences" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="860" y="255" width="190" height="44" as="geometry"/></mxCell>
+        <mxCell id="d5" value="D5: Wallets &amp; Invoices" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="455" y="535" width="210" height="44" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="User" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p1" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Dokumen" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p2" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="Enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p2" target="p3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Query ANN" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p3" target="d3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="Skor &amp; Tag" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p3" target="d4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="Baca Laporan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="d4" target="p4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_6" value="Top-Up Atomik" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p5" target="d5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_7" value="Baca Metrik" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="d5" target="p6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_8" value="Baca User" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="d1" target="p6"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

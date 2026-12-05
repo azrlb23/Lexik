@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="SD-ADM-04: Monitor Worker dan Health Check">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1205" pageHeight="612" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="act_0" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="72" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_1" value="AdminSystemView" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="297" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_2" value="AdminAPI" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="522" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_3" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="747" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_4" value="Redis/Celery" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="972" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="m_0" value="Buka /admin/sistem" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_0" target="act_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_1" value="GET /admin/system-health (Read-Only)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_2" value="Ukur latensi DB &amp; hitung korpus" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_2" target="act_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_3" value="Cek ping Redis &amp; antrean Celery" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_2" target="act_4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_4" value="200 OK metrik kesehatan sistem" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_2" target="act_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_5" value="Tampilkan status Normal / Terganggu" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_0"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

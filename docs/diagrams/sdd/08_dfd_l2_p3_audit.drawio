@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 2 - P3: Mesin Audit Hybrid 4-Tier">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="q" value="Antrean Celery" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="50" y="195" width="155" height="65" as="geometry"/></mxCell>
+        <mxCell id="t1" value="3.1
+Tier 1: Winnowing
+&amp; Rabin-Karp" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="55" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="t2" value="3.2
+Tier 2: MiniLM +
+IndoBERT + Web" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="55" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="t3" value="3.3
+Tier 3: Stilometri
+&amp; LLM Judge" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="240" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="t4" value="3.4
+Tier 4: Agregasi
+Skor &amp; Heatmap" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="240" width="140" height="140" as="geometry"/></mxCell>
+        <mxCell id="d3" value="D3: Corpus pgvector
+&amp; AuditReports" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="845" y="195" width="220" height="54" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="Kalimat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="q" target="t1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Sisa Funnel" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="t1" target="t2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="ANN Search" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="t2" target="d3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Konteks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="t2" target="t3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="Skor AI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="t3" target="t4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="Simpan Laporan" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="t4" target="d3"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

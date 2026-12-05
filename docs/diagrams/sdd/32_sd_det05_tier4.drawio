@@ -1,0 +1,17 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="SD-DET-05: Agregasi Tier 4">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="act_0" value="CeleryWorker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="185" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_1" value="Aggregator" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="410" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_2" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="635" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="m_0" value="Kumpulkan skor T1, T2, T3" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_0" target="act_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_1" value="Hitung 0.50*T1 + 0.35*T2 + 0.15*T3" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_2" value="Update AuditTask status = SUCCESS (100%)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_3" value="Simpan AuditReport &amp; verification_uuid" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,20 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="SD-DET-03: Detail Tier 2 Semantic pgvector">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1205" pageHeight="556" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="act_0" value="CeleryWorker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="72" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_1" value="MiniLM" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="297" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_2" value="pgvector" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="522" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_3" value="IndoBERT" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="747" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="act_4" value="WebSearch" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="972" y="76" width="160" height="42" as="geometry"/></mxCell>
+        <mxCell id="m_0" value="Encode kalimat menjadi vektor 384-d" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_0" target="act_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_1" value="Query HNSW Cosine Similarity Top-K" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_1" target="act_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_2" value="Re-rank kandidat dengan IndoBERT 768-d" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_2" target="act_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_3" value="Fallback pencarian web ddgs &amp; Crossref" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_0" target="act_4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="m_4" value="Tandai ORANGE jika skor &gt;= 0.75" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="act_3" target="act_0"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,118 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="Class Diagram Domain Model VeriText AI">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="705" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="user" value="User
+
+
+- id: UUID
+- email: String
+- role: FREE | PREMIUM | ADMIN
+- email_verified_at: DateTime
+- token_version: Int
+
+
++ register()
++ login()
++ purge()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="50" y="95" width="290" height="165" as="geometry"/></mxCell>
+        <mxCell id="wallet" value="TokenWallet
+
+
+- id: UUID
+- user_id: UUID
+- balance: Int
+- ai_trial_remaining: Int
+- ai_chat_allowance_remaining: Int
+
+
++ debit()
++ credit()
++ consume_ai()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="415" y="95" width="290" height="165" as="geometry"/></mxCell>
+        <mxCell id="inv" value="Invoice
+
+
+- id: UUID
+- order_id: String
+- user_id: UUID
+- token_amount: Int
+- gross_amount: Int
+- status: PENDING | PAID
+
+
++ mark_paid()
++ verify_signature()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="780" y="95" width="290" height="165" as="geometry"/></mxCell>
+        <mxCell id="doc" value="Document
+
+
+- id: UUID
+- user_id: UUID
+- original_filename: String
+- word_count: Int
+- sha256_hash: String
+
+
++ extract_text()
++ hard_delete()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="50" y="310" width="290" height="150" as="geometry"/></mxCell>
+        <mxCell id="task" value="AuditTask
+
+
+- id: UUID
+- document_id: UUID
+- user_id: UUID
+- audit_depth: FAST | FULL
+- status: String
+- progress_pct: Int
+
+
++ enqueue()
++ cancel()
++ reap_zombie()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="415" y="305" width="290" height="175" as="geometry"/></mxCell>
+        <mxCell id="rep" value="AuditReport
+
+
+- id: UUID
+- audit_task_id: UUID
+- verification_uuid: UUID
+- score_lexical: Float
+- score_semantic: Float
+- score_stylo: Float
+- score_composite: Float
+
+
++ generate_pdf()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="780" y="305" width="290" height="170" as="geometry"/></mxCell>
+        <mxCell id="sent" value="AuditSentence
+
+
+- id: UUID
+- audit_task_id: UUID
+- sentence_index: Int
+- match_type: ColorTag
+- similarity_score: Float
+- is_modified: Bool
+
+
++ apply_paraphrase()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="415" y="525" width="290" height="150" as="geometry"/></mxCell>
+        <mxCell id="corp" value="CorpusDocument &amp; Chunk
+
+
+- id: UUID
+- title: String
+- source_type: String
+- winnowing_hashes: JSONB
+- embedding: vector(384)
+
+
++ search_nearest()" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="780" y="525" width="290" height="150" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="1..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="user" target="wallet"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="1..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="user" target="inv"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="1..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="user" target="doc"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="1..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="doc" target="task"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="1..1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="task" target="rep"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="1..*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="task" target="sent"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_6" value="match" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="rep" target="corp"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

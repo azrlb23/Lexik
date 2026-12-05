@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 0 - Context Diagram VeriText AI">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="usr" value="Pengguna Terdaftar
+(FREE &amp; PREMIUM)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="60" y="120" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="pub" value="Pengunjung Publik
+(Verifikasi QR &amp; Invoice)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="60" y="380" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="sys" value="0.0
+Sistem VeriText AI" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="470" y="200" width="180" height="180" as="geometry"/></mxCell>
+        <mxCell id="adm" value="Administrator Sistem
+(100% Read-Only)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="830" y="120" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="pay" value="Midtrans Payment
+Gateway &amp; LLM / Web" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="830" y="380" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="Naskah, Auth, Parafrase" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="usr" target="sys"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Laporan, PDF, Sertifikat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="sys" target="usr"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="UUID / Order ID" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="pub" target="sys"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Status Validasi Asli" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="sys" target="pub"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="GET Monitoring" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="adm" target="sys"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="Metrik &amp; Audit Log" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="sys" target="adm"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_6" value="Snap / AI / Search" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="sys" target="pay"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_7" value="Webhook / Hasil AI" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="pay" target="sys"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

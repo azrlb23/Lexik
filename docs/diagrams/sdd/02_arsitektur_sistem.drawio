@@ -1,0 +1,35 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="Arsitektur Sistem VeriText AI (Clean Architecture)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="660" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="fe" value="Lapisan Presentasi
+Vue 3.5 + Vite 6 + Pinia
+Tailwind CSS (SPA)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="410" y="75" width="300" height="85" as="geometry"/></mxCell>
+        <mxCell id="api" value="Lapisan Aplikasi &amp; API
+FastAPI 0.115+ (REST / OpenAPI 3.1)
+Pydantic v2 + JWT Auth + RBAC" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="410" y="210" width="300" height="85" as="geometry"/></mxCell>
+        <mxCell id="broker" value="Message Broker &amp; Cache
+Redis 7.2
+Rate Limiter &amp; Task Queue" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="60" y="370" width="250" height="85" as="geometry"/></mxCell>
+        <mxCell id="worker" value="Worker Asinkron
+Celery 5.4 (Hybrid 4-Tier)
+Winnowing + MiniLM + IndoBERT" style="rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="410" y="370" width="300" height="85" as="geometry"/></mxCell>
+        <mxCell id="ext" value="Layanan Eksternal
+Gemini 3.8 Flash / DeepSeek
+ddgs Web + Crossref + Midtrans" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="810" y="370" width="250" height="85" as="geometry"/></mxCell>
+        <mxCell id="db" value="Lapisan Persistensi
+PostgreSQL 16 + pgvector HNSW
+25.961 Dokumen Korpus + Ledger" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="410" y="525" width="300" height="85" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="HTTPS / JSON" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="fe" target="api"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Enqueue &amp; Rate Limit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="api" target="broker"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="Consume Task" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="broker" target="worker"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="AsyncSession" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="api" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="Vector &amp; Report" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="worker" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="LLM &amp; Web Search" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="worker" target="ext"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_6" value="Snap / OAuth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="api" target="ext"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

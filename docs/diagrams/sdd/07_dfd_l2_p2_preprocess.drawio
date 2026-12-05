@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 2 - P2: Pra-pemrosesan Dokumen">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="u" value="Pengguna" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="50" y="195" width="140" height="65" as="geometry"/></mxCell>
+        <mxCell id="p21" value="2.1
+Validasi Magic
+Bytes &amp; Ukuran" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="55" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p22" value="2.2
+Ekstraksi Teks
+PDF / DOCX / TXT" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="55" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p23" value="2.3
+Hitung Kata &amp;
+Potong Token" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="240" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p24" value="2.4
+Segmentasi
+Kalimat &amp; Antrean" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="240" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="d2" value="D2: Documents,
+Wallets, AuditTasks" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="845" y="195" width="220" height="54" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="Berkas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="u" target="p21"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Valid" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p21" target="p22"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="Teks Bersih" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p22" target="p23"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Siap" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p23" target="p24"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="Debit Atomik" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p23" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="QUEUED" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p24" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

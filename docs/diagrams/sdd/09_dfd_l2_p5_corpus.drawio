@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 2 - P5: Korpus Internal &amp; Web Fallback (ddgs)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="cli" value="CLI Ingestion
+(Offline)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="60" y="100" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="wkr" value="Worker Audit
+(Mode FULL)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="60" y="290" width="170" height="70" as="geometry"/></mxCell>
+        <mxCell id="p51" value="5.1
+Ekstrak &amp; Chunk
+Korpus 384-d" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="360" y="65" width="145" height="145" as="geometry"/></mxCell>
+        <mxCell id="p52" value="5.2
+Pencarian Web
+(ddgs) &amp; Crossref" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="360" y="255" width="145" height="145" as="geometry"/></mxCell>
+        <mxCell id="d3" value="D3: CorpusDocuments
+(25.961 Dokumen)" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="680" y="110" width="240" height="54" as="geometry"/></mxCell>
+        <mxCell id="rep" value="D4: MatchedSources
+&amp; Citation Status" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="680" y="300" width="240" height="54" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="Dataset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="cli" target="p51"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="HNSW Index" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p51" target="d3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="Kueri Kalimat" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="wkr" target="p52"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Bukti Sumber" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p52" target="rep"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,32 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="DFD Level 2 - P1: Manajemen Akun &amp; Autentikasi">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="u" value="Pengguna" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="50" y="225" width="140" height="65" as="geometry"/></mxCell>
+        <mxCell id="p11" value="1.1
+Registrasi &amp;
+Validasi Email" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="55" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p12" value="1.2
+Verifikasi OTP
+6-Digit" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="55" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p13" value="1.3
+Login, JWT &amp;
+Google OAuth" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="295" y="205" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="p14" value="1.4
+Reset Sandi &amp;
+Hapus Akun PDP" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="565" y="205" width="135" height="135" as="geometry"/></mxCell>
+        <mxCell id="d1" value="D1: Users, Sessions,
+PasswordResets" style="shape=partialRectangle;whiteSpace=wrap;html=1;top=1;bottom=1;left=0;right=0;fillColor=#FFFFFF;strokeColor=#111111;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="845" y="175" width="220" height="54" as="geometry"/></mxCell>
+        <mxCell id="be_0" value="Data Daftar" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="u" target="p11"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_1" value="Kirim OTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p11" target="p12"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_2" value="Verified" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p12" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_3" value="Kredensial" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="u" target="p13"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_4" value="Sesi JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p13" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_5" value="Purge/Reset" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="u" target="p14"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="be_6" value="Cascade" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="p14" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

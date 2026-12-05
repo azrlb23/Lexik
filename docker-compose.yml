@@ -11,7 +11,8 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - ./db/init/01_extensions.sql:/docker-entrypoint-initdb.d/01_extensions.sql:ro
+      - ./db/init/02_schema_ddl.sql:/docker-entrypoint-initdb.d/02_schema_ddl.sql:ro
       - ./db/dev-seed/03_seed_dml.sql:/docker-entrypoint-initdb.d/03_seed_dml.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-veritext} -d ${POSTGRES_DB:-veritext_ai}"]

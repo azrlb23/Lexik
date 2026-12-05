@@ -1,0 +1,24 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="AD-12: Pantau Dasbor Analitik &amp; Log Sistem (Admin Read-Only)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="541" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="lane_0" value="Administrator" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="30" y="65" width="340" height="451" as="geometry"/></mxCell>
+        <mxCell id="lane_1" value="Portal /admin" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="370" y="65" width="340" height="451" as="geometry"/></mxCell>
+        <mxCell id="lane_2" value="Backend API (GET Only)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="710" y="65" width="340" height="451" as="geometry"/></mxCell>
+        <mxCell id="start" value="" style="ellipse;fillColor=#111111;strokeColor=#111111;" vertex="1" parent="1"><mxGeometry x="188" y="121" width="24" height="24" as="geometry"/></mxCell>
+        <mxCell id="n_0" value="Buka /admin, /admin/pengguna, /admin/transaksi, atau /admin/aktivitas" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="62" y="167" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="start" target="n_0"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_1" value="Validasi peran ADMIN dan pastikan hanya metode HTTP GET" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="402" y="251" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_0" target="n_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_2" value="Ambil agregasi statistik, daftar invoice, dan audit_logs" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="742" y="335" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_1" target="n_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_3" value="Render tabel read-only dengan filter &amp; pencarian tanpa aksi edit" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="402" y="419" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_2" target="n_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;shape=doubleEllipse;fillColor=#111111;strokeColor=#111111;" vertex="1" parent="1"><mxGeometry x="526" y="493" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="e_end" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_3" target="end"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

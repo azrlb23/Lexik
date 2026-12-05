@@ -1,0 +1,28 @@
+<mxfile host="app.diagrams.net" agent="VeriText-SDD-Generator">
+  <diagram id="d1" name="AD-10: Parafrase In-Place Kalimat Terindikasi">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="709" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="lane_0" value="Pengguna" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="30" y="65" width="340" height="619" as="geometry"/></mxCell>
+        <mxCell id="lane_1" value="Sistem VeriText AI" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="370" y="65" width="340" height="619" as="geometry"/></mxCell>
+        <mxCell id="lane_2" value="Dual-Engine LLM" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F4F4F5;strokeColor=#222222;fontColor=#111111;startSize=40;" vertex="1" parent="1"><mxGeometry x="710" y="65" width="340" height="619" as="geometry"/></mxCell>
+        <mxCell id="start" value="" style="ellipse;fillColor=#111111;strokeColor=#111111;" vertex="1" parent="1"><mxGeometry x="188" y="121" width="24" height="24" as="geometry"/></mxCell>
+        <mxCell id="n_0" value="Pilih kalimat Merah/Oranye/Kuning di /audits/:id" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="62" y="167" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_0" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="start" target="n_0"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_1" value="Cek kuota (3x trial FREE atau 1 token = 10 interaksi PREMIUM)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="402" y="251" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_0" target="n_1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_2" value="Hasilkan 3 variasi parafrase (Gemini 3.8 Flash / DeepSeek)" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="742" y="335" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_1" target="n_2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_3" value="Pilih variasi lalu klik Terapkan ke naskah" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="62" y="419" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_2" target="n_3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_4" value="Validasi anti-plagiat ulang, ubah tag menjadi RESOLVED_GREEN" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="402" y="503" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_3" target="n_4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="n_5" value="Hitung ulang skor komposit &amp; simpan revisi" style="rounded=1;whiteSpace=wrap;html=1;arcSize=20;fillColor=#FFFFFF;strokeColor=#222222;fontColor=#111111;" vertex="1" parent="1"><mxGeometry x="402" y="587" width="276" height="52" as="geometry"/></mxCell>
+        <mxCell id="e_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_4" target="n_5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="end" value="" style="ellipse;html=1;shape=doubleEllipse;fillColor=#111111;strokeColor=#111111;" vertex="1" parent="1"><mxGeometry x="526" y="661" width="28" height="28" as="geometry"/></mxCell>
+        <mxCell id="e_end" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#111111;fontColor=#111111;" edge="1" parent="1" source="n_5" target="end"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
