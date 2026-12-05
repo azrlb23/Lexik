@@ -118,6 +118,8 @@ async def change_password(
     if not verify_password(req.old_password, current_user.password_hash):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
     validate_strong_password(req.new_password)
+    if verify_password(req.new_password, current_user.password_hash):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Kata sandi baru tidak boleh sama dengan kata sandi lama.")
     current_user.password_hash = get_password_hash(req.new_password)
     await end_all_sessions(db, current_user.id)
     await db.commit()

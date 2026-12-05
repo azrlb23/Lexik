@@ -51,7 +51,7 @@ async def verify_user_email(db: AsyncSession, user: User, code: str) -> None:
         return
     key = f"verify:{user.email}"
     await check_otp_attempts(key)
-    if not code_matches(user, code):
+    if not code or not code.strip().isdigit() or len(code.strip()) != 6 or not code_matches(user, code):
         await record_otp_failure(key)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=_WRONG)
     user.email_verified_at = datetime.now(timezone.utc)

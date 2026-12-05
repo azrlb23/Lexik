@@ -17,7 +17,7 @@ class UserRegisterRequest(BaseModel):
 
 
 class VerifyEmailRequest(BaseModel):
-    code: str = Field(..., pattern=r"^\d{6}$")
+    code: str = Field(..., min_length=1, max_length=32)
 
 
 class UserLoginRequest(BaseModel):

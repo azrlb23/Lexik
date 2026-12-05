@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { ref, onMounted, onUnmounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { AuthCard } from "../components/auth";
 import { useAuthStore } from "../stores/auth";
@@ -12,6 +12,18 @@ const authStore = useAuthStore();
 
 const isProcessing = ref(true);
 const errorMessage = ref("");
+let redirectTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleLoginRedirect() {
+  if (!redirectTimer) redirectTimer = setTimeout(() => void router.replace("/login"), 2500);
+}
+
+onUnmounted(() => {
+  if (redirectTimer) {
+    clearTimeout(redirectTimer);
+    redirectTimer = null;
+  }
+});
 
 onMounted(async () => {
   const code = route.query.code as string;
@@ -24,12 +36,14 @@ onMounted(async () => {
     } catch {
       errorMessage.value = String(oauthError);
     }
+    scheduleLoginRedirect();
     return;
   }
 
   if (!code) {
     isProcessing.value = false;
     errorMessage.value = "Kode otentikasi Google tidak ditemukan.";
+    scheduleLoginRedirect();
     return;
   }
 
@@ -40,6 +54,7 @@ onMounted(async () => {
       authStore.clearLocalSession();
       isProcessing.value = false;
       errorMessage.value = "Gagal memuat profil pengguna. Silakan coba masuk kembali.";
+      scheduleLoginRedirect();
       return;
     }
 
@@ -49,6 +64,7 @@ onMounted(async () => {
     authStore.clearLocalSession();
     isProcessing.value = false;
     errorMessage.value = apiErrorMessage(err, "Gagal memproses sesi login Google.");
+    scheduleLoginRedirect();
   }
 });
 </script>

@@ -9,9 +9,9 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
-MAX_LOGIN_FAILURES = 10
+MAX_LOGIN_FAILURES = 5
 LOCKOUT_WINDOW_S = 900
-_LOCK_DETAIL = "Terlalu banyak percobaan masuk yang gagal untuk akun ini. Coba lagi dalam 15 menit atau atur ulang kata sandi."
+_LOCK_DETAIL = "Akun dikunci sementara selama 15 menit karena 5 kali percobaan masuk gagal. Silakan coba lagi nanti atau atur ulang kata sandi."
 _LOCAL: dict[str, tuple[int, float]] = {}
 
 

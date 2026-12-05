@@ -60,6 +60,7 @@ async function save() {
     </dl>
     <form class="mt-7 space-y-7" @submit.prevent="save">
       <AuthField id="akun-nama" v-model="name" label="Nama lengkap" autocomplete="name" />
+      <p v-if="name.trim().length < 2" class="-mt-4 text-[13px] font-medium text-[#B91C1C]" role="alert">Nama lengkap minimal 2 karakter.</p>
       <button
         type="submit"
         :disabled="!dirty || saving"
