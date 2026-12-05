@@ -21,7 +21,7 @@ const routes: RouteRecordRaw[] = [
   { path: "/periksa", name: "periksa", component: () => import("../views/PeriksaView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Periksa Naskah - VeriText AI" } },
   { path: "/riwayat", name: "riwayat", component: () => import("../views/RiwayatView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Riwayat - VeriText AI" } },
   { path: "/akun", name: "akun", component: () => import("../views/AkunView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Akun - VeriText AI" } },
-  { path: "/asisten", name: "asisten", component: () => import("../views/AsistenView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Asisten AI - VeriText AI" } },
+  { path: "/asisten", redirect: "/dashboard" },
   { path: "/audits/:id", name: "audit-detail", component: () => import("../views/AuditDetailView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Hasil Pemeriksaan - VeriText AI" } },
   { path: "/login", name: "login", component: () => import("../views/LoginView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Masuk Akun - VeriText AI" } },
   { path: "/register", name: "register", component: () => import("../views/RegisterView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Daftar Akun Baru - VeriText AI" } },

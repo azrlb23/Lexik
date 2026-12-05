@@ -10,7 +10,6 @@ from app.models.audit import AuditReport, AuditSentence
 from app.models.user import User
 from app.models.wallet import TokenWallet
 from app.services.assistant_service import AssistantService
-from app.services.chat_prompt import build_prompt, classify_task_and_engine
 
 
 def test_academic_guardrail():
@@ -113,13 +112,6 @@ def test_apply_paraphrase_in_place():
     assert report.score_composite == 37.5
 
 
-def test_build_prompt_paraphrase_task():
-    prompt = build_prompt("Parafrasekan kalimat ini.", "Kutipan uji", [], task_mode="PARAPHRASE_TASK")
-    assert "spesialis parafrase Bahasa Indonesia formal" in prompt
-    assert "Kutipan uji" in prompt
-    assert "Parafrasekan kalimat ini." in prompt
-
-
 def test_gateway_preferred_engine_ollama_before_gemini():
     call_order: list[str] = []
     gemini = MagicMock(model="gemini-mock")
@@ -134,9 +126,3 @@ def test_gateway_preferred_engine_ollama_before_gemini():
     assert text == "Jawaban Gemini"
     assert engine == "Gemini (gemini-mock)"
     assert call_order == ["ollama", "gemini"]
-
-
-def test_classify_task_and_engine_routing():
-    assert classify_task_and_engine("Tolong parafrase kalimat ini agar lebih baku.", True) == ("PARAPHRASE_TASK", "auto")
-    assert classify_task_and_engine("Cek pola AI dan burstiness pada paragraf kedua.", True) == ("STYLE_REVIEW", "auto")
-    assert classify_task_and_engine("Apa kesimpulan utama dari naskah ini?", True) == ("QA_DOCUMENT", "auto")

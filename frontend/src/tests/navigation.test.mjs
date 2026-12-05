@@ -42,7 +42,7 @@ assert.ok(!guestLinks.some((l) => ["Ringkasan", "Dashboard", "Periksa naskah", "
 for (const role of ["FREE", "PREMIUM"]) {
   const links = getSegmentedNavLinks(true, role);
   const names = links.map((l) => l.name);
-  assert.deepEqual(names, ["Ringkasan", "Periksa naskah", "Riwayat", "Asisten AI", "Token"]);
+  assert.deepEqual(names, ["Ringkasan", "Periksa naskah", "Riwayat", "Token"]);
   assert.deepEqual(getAccountMenuLinks(role).map((l) => l.name), ["Akun", "Verifikasi QR"]);
   assert.ok(!names.includes("Bank Korpus") && !names.includes("Admin"));
 

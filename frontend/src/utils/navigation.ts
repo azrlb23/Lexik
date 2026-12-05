@@ -66,7 +66,6 @@ export function getSegmentedNavLinks(isAuthenticated: boolean, role: string, isV
     { name: "Ringkasan", to: "/dashboard" },
     { name: "Periksa naskah", to: "/periksa" },
     { name: "Riwayat", to: "/riwayat" },
-    { name: "Asisten AI", to: "/asisten" },
     { name: "Token", to: "/billing" },
   ];
 }
