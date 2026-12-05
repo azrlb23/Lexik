@@ -10,7 +10,7 @@ from app.api.deps import get_current_user, get_current_writer
 from app.core.database import get_db
 from app.core.security import sanitize_csv_formula
 from app.core.url_guard import escape_ilike
-from app.models.audit import AuditTask
+from app.models.audit import AuditReport, AuditTask
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.audit import AuditStartRequest, AuditTaskStatusResponse
@@ -110,26 +110,30 @@ async def export_audit_history_csv(
     db: AsyncSession = Depends(get_db),
 ):
     stmt = (
-        select(AuditTask)
+        select(AuditTask, Document.original_filename, AuditReport.score_composite)
+        .outerjoin(Document, AuditTask.document_id == Document.id)
+        .outerjoin(AuditReport, AuditReport.audit_task_id == AuditTask.id)
         .where(AuditTask.user_id == current_user.id)
         .order_by(AuditTask.created_at.desc())
         .limit(5000)
     )
-    items = (await db.execute(stmt)).scalars().all()
-
+    rows = (await db.execute(stmt)).all()
     output = io.StringIO()
     writer = csv.writer(output)
-    writer.writerow(["Task ID", "Document ID", "Depth", "Status", "Progress %", "Started At", "Completed At"])
-
-    for item in items:
+    writer.writerow(["Task ID", "Nama Berkas", "Kedalaman", "Status", "Skor Komposit (%)", "Progres (%)", "Waktu Mulai", "Waktu Selesai"])
+    for row in rows:
+        if isinstance(row, AuditTask):
+            task, doc_name, score = row, getattr(row, "document_title", None), getattr(row, "score_composite", None)
+        else:
+            task, doc_name, score = row[0], row[1], row[2]
+        started_at = task.started_at.isoformat() if task.started_at else ""
+        completed_at = task.completed_at.isoformat() if task.completed_at else ""
         writer.writerow([
-            sanitize_csv_formula(str(item.id)), sanitize_csv_formula(str(item.document_id)),
-            sanitize_csv_formula(item.audit_depth), sanitize_csv_formula(item.status),
-            sanitize_csv_formula(item.progress_pct),
-            sanitize_csv_formula(item.started_at.isoformat() if item.started_at else ""),
-            sanitize_csv_formula(item.completed_at.isoformat() if item.completed_at else ""),
+            sanitize_csv_formula(str(task.id)), sanitize_csv_formula(doc_name or str(task.document_id)),
+            sanitize_csv_formula(task.audit_depth), sanitize_csv_formula(task.status),
+            sanitize_csv_formula(f"{score:.1f}" if score is not None else ""),
+            sanitize_csv_formula(task.progress_pct), sanitize_csv_formula(started_at), sanitize_csv_formula(completed_at),
         ])
-
     return Response(
         content=output.getvalue(), media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="veritext_audit_history.csv"'},

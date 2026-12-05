@@ -5,7 +5,7 @@ import contextlib
 import os
 
 from fastapi import HTTPException, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -31,13 +31,14 @@ async def stage_upload(file: UploadFile, user_role: str | None) -> tuple[str, in
     stored_fn, file_size, sha256 = await write_upload_stream(file, EMPTY_FILE_MESSAGE)
     try:
         path = os.path.join(settings.UPLOAD_DIR, stored_fn)
+        ext = extension_of(file.filename)
         await asyncio.to_thread(
             verify_content,
-            path, extension_of(file.filename), file.content_type,
+            path, ext, file.content_type,
             settings.MAX_DOCX_UNCOMPRESSED_MB * 1024 * 1024, settings.MAX_DOCX_COMPRESSION_RATIO,
         )
         words = await asyncio.to_thread(count_strict_words_in_file, path, file.content_type)
-        ensure_minimum_words(words)
+        ensure_minimum_words(words, is_pdf=(ext == "pdf"))
         ensure_within_plan(user_role, words)
     except Exception:
         remove_stored_file(stored_fn)
@@ -47,7 +48,11 @@ async def stage_upload(file: UploadFile, user_role: str | None) -> tuple[str, in
 
 async def debit_wallet(db: AsyncSession, user_id, cost: int) -> TokenWallet:
     """Mengunci dompet (SELECT ... FOR UPDATE), memeriksa saldo, lalu memotong token secara atomik."""
-    wallet = (await db.execute(select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update())).scalar_one_or_none()
+    wallet = (
+        await db.execute(
+            select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update().execution_options(populate_existing=True)
+        )
+    ).scalar_one_or_none()
     if not wallet:
         wallet = TokenWallet(user_id=user_id, balance=0)
         db.add(wallet)
@@ -67,7 +72,7 @@ async def refund_failed_dispatch(
     """Mengunci dompet dan mengembalikan token secara idempoten jika dispatch Celery gagal."""
     if token_cost <= 0:
         return
-    wallet = (await db.execute(select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update())).scalar_one_or_none()
+    wallet = (await db.execute(select(TokenWallet).where(TokenWallet.user_id == user_id).with_for_update().execution_options(populate_existing=True))).scalar_one_or_none()
     if not wallet:
         return
     already = (

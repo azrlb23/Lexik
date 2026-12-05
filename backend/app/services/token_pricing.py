@@ -39,11 +39,17 @@ def ensure_within_plan(role: str | None, word_count: int | None) -> None:
         )
 
 
-def ensure_minimum_words(word_count: int | None) -> None:
+def ensure_minimum_words(word_count: int | None, is_pdf: bool = False) -> None:
     """DOC_003: naskah di bawah batas minimum kata tidak layak dianalisis."""
-    minimum = settings.MIN_DOCUMENT_WORDS
-    if int(word_count or 0) < minimum:
+    words = int(word_count or 0)
+    if is_pdf and words == 0:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail=f"Naskah terlalu pendek: {int(word_count or 0)} kata. Minimal {minimum} kata agar dapat dianalisis.",
+            detail="PDF tidak memiliki lapisan teks (kemungkinan hasil pindai gambar). Gunakan PDF berbasis teks atau DOCX.",
+        )
+    minimum = settings.MIN_DOCUMENT_WORDS
+    if words < minimum:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=f"Naskah terlalu pendek: {words} kata. Minimal {minimum} kata agar dapat dianalisis.",
         )
