@@ -10,7 +10,7 @@ const sections = [
   },
   {
     title: "3. Penghapusan permanen",
-    body: "Saat Anda menghapus naskah dari halaman Riwayat atau menghapus akun, berkas, laporan, dan percakapan asisten yang terkait dihapus permanen dari server dan tidak dapat dipulihkan. Sertifikat dan kode QR naskah tersebut ikut tidak berlaku.",
+    body: "Saat Anda menghapus naskah dari halaman Riwayat atau menghapus akun, berkas, laporan, dan riwayat parafrase yang terkait dihapus permanen dari server dan tidak dapat dipulihkan. Sertifikat dan kode QR naskah tersebut ikut tidak berlaku.",
   },
   {
     title: "4. Keamanan dan pembatasan akses",
@@ -22,7 +22,7 @@ const sections = [
   },
   {
     title: "6. Pemroses pihak ketiga dan dasar hukum (UU PDP)",
-    body: "Untuk menjalankan pemeriksaan plagiarisme web, evaluasi gaya bahasa, dan asisten parafrase sesuai persetujuan Anda saat mengunggah atau memakai fitur AI (UU PDP No. 27/2022), potongan kalimat atau kueri penelusuran dapat dikirim secara terenkripsi ke pemroses pihak ketiga berikut: Google Gemini, DeepSeek, OpenRouter (jalur berbayar tanpa pelatihan publik), dan DuckDuckGo Search, serta Midtrans untuk pemrosesan pembayaran token.",
+    body: "Untuk menjalankan pemeriksaan plagiarisme web, evaluasi gaya bahasa, dan parafrase sesuai persetujuan Anda saat mengunggah atau memakai fitur AI (UU PDP No. 27/2022), potongan kalimat atau kueri penelusuran dapat dikirim secara terenkripsi ke pemroses pihak ketiga berikut: Google Gemini, DeepSeek, OpenRouter (jalur berbayar tanpa pelatihan publik), dan DuckDuckGo Search, serta Midtrans untuk pemrosesan pembayaran token.",
   },
 ];
 

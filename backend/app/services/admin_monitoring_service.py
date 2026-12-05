@@ -126,8 +126,10 @@ async def list_audit_logs_data(
     if action_type:
         query = query.where(AuditLog.action_type == action_type)
     normalized_result = result.strip().upper() if isinstance(result, str) else ""
-    if normalized_result == "FAILED":
+    if normalized_result in ("FAILED", "FAILURE"):
         query = query.where(AuditLog.action_result != "SUCCESS")
+    elif normalized_result == "BLOCKED":
+        query = query.where(AuditLog.action_result == "BLOCKED")
     elif normalized_result == "SUCCESS":
         query = query.where(AuditLog.action_result == "SUCCESS")
 

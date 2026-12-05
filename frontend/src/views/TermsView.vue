@@ -2,7 +2,7 @@
 const sections = [
   {
     title: "1. Model 3-Role SaaS (FREE, PREMIUM, ADMIN)",
-    body: "Akun FREE memperoleh 5 Token gratis dan 3x kuota trial Asisten AI dengan batas unggah hingga 2.500 kata per dokumen serta laporan view-only di peramban. Akun PREMIUM aktif otomatis setelah transaksi berhasil, mendukung naskah hingga 15 MB, unduhan sertifikat PDF ber-QR Code, dan Asisten AI penuh. Peran ADMIN murni bertugas memantau operasional secara read-only.",
+    body: "Akun FREE memperoleh 5 Token gratis dan 3x kuota trial Parafrase AI dengan batas unggah hingga 2.500 kata per dokumen serta laporan view-only di peramban. Akun PREMIUM aktif otomatis setelah transaksi berhasil, mendukung naskah hingga 15 MB, unduhan sertifikat PDF ber-QR Code, dan Parafrase AI penuh. Peran ADMIN murni bertugas memantau operasional secara read-only.",
   },
   {
     title: "2. Skema Token & Token Cap",

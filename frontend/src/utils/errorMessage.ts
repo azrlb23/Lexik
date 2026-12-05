@@ -24,12 +24,19 @@ const CODE_MESSAGES: Record<string, string> = {
   CHAT_001: "Permintaan ini tidak bisa diproses karena di luar batas etika penulisan.",
   CHAT_002: "Kuota coba gratis habis. Beli token atau upgrade ke Premium untuk melanjutkan.",
   AUDIT_001: "Saldo token Anda tidak mencukupi untuk melakukan tindakan ini.",
-  AI_001: "Layanan asisten AI sedang sibuk atau tidak tersedia. Silakan coba lagi.",
+  AI_001: "Layanan parafrase AI sedang sibuk atau tidak tersedia. Silakan coba lagi.",
   DOC_004: "Naskah dokumen tidak ditemukan dalam sistem.",
   COVERAGE_001: "Sertifikat resmi hanya dapat diterbitkan setelah pemindaian web selesai.",
   BILLING_002: "Gagal memproses transaksi dengan penyedia pembayaran. Silakan coba lagi.",
   EMAIL_001: "Gagal memverifikasi kode OTP email.",
 };
+
+export function friendlyChatError(err: any): string {
+  const detail: string = err?.response?.data?.detail || "";
+  if (detail.includes("CHAT_001")) return CODE_MESSAGES.CHAT_001;
+  if (detail.includes("CHAT_002") || detail.includes("AUDIT_001")) return CODE_MESSAGES.CHAT_002;
+  return detail.replace(/^[A-Z0-9_]+:\s*/, "") || "Parafrase belum bisa diproses. Coba lagi sebentar lagi.";
+}
 
 export function cleanErrorMessage(raw: string): string {
   if (!raw || typeof raw !== "string") return "";

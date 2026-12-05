@@ -5,7 +5,6 @@ defineProps<{
   done: number;
   average: number | null;
   role?: string;
-  asistenTo?: string;
 }>();
 </script>
 
@@ -51,13 +50,6 @@ defineProps<{
         </div>
       </div>
 
-      <div class="mt-7 flex items-center justify-between gap-3 border-t border-[#14111C]/[0.06] pt-5">
-        <span class="text-[13px] text-[#5E5A6B]">Butuh bantuan perbaikan kalimat?</span>
-        <router-link
-          :to="asistenTo || '/asisten'"
-          class="vt-btn-light inline-flex h-10 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-        >Buka Asisten AI &rarr;</router-link>
-      </div>
     </section>
   </div>
 </template>

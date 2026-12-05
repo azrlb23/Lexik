@@ -1,7 +1,7 @@
 import { watch, type Ref } from "vue";
 import type { RouteLocationNormalizedLoaded } from "vue-router";
 
-/** Membuka kalimat tertentu di ruang kerja bila alamat memuat ?sentence=<id> (dari kutipan Asisten AI). */
+/** Membuka kalimat tertentu di ruang kerja bila alamat memuat ?sentence=<id> (tautan langsung ke kalimat). */
 export function useSentenceDeepLink<T extends { sentence_id?: string | null }>(
   route: RouteLocationNormalizedLoaded,
   annotations: Ref<T[]>,

@@ -5,12 +5,15 @@ import AuthField from "../auth/AuthField.vue";
 import { authService } from "../../services/authService";
 import { useAuthStore } from "../../stores/auth";
 import { useNotification } from "../../composables/useNotification";
+import { useModalA11y } from "../../composables/useModalA11y";
 import { apiErrorMessage } from "../../utils/errorMessage";
 
 const router = useRouter();
 const authStore = useAuthStore();
 const { showNotification } = useNotification();
 const open = ref(false);
+const modalRef = ref<HTMLElement | null>(null);
+useModalA11y(open, modalRef, () => { open.value = false; });
 const typed = ref("");
 const password = ref("");
 const busy = ref(false);
@@ -36,7 +39,7 @@ async function removeAccount() {
       <div class="max-w-xl">
         <h2 id="hapus-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Hapus akun</h2>
         <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">
-          Akun, seluruh naskah, laporan, dan percakapan asisten dihapus permanen. Sisa token tidak dapat dikembalikan.
+          Akun, seluruh naskah, laporan, dan riwayat parafrase dihapus permanen. Sisa token tidak dapat dikembalikan.
         </p>
       </div>
       <button
@@ -47,7 +50,7 @@ async function removeAccount() {
     </div>
 
     <div v-if="open" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#14111C]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">
-      <div class="w-full max-w-md rounded-[32px] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
+      <div ref="modalRef" tabindex="-1" class="w-full max-w-md rounded-[32px] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
         <h3 id="hapus-konfirmasi" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Yakin menghapus akun?</h3>
         <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
         <div class="mt-6 space-y-4">

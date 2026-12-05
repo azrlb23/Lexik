@@ -14,6 +14,7 @@ import SourcesPanel from "../components/workspace/SourcesPanel.vue";
 import SourcePreviewModal from "../components/workspace/SourcePreviewModal.vue";
 import ParaphrasePanel from "../components/workspace/ParaphrasePanel.vue";
 import DrawerDetails from "../components/workspace/DrawerDetails.vue";
+import { useModalA11y } from "../composables/useModalA11y";
 
 const route = useRoute();
 const { showNotification } = useNotification();
@@ -21,12 +22,14 @@ const loading = ref(true);
 const exporting = ref(false), exportingDoc = ref(false);
 const errorMessage = ref("");
 const report = ref<AuditReport | null>(null);
-const documentId = ref("");
 const documentText = ref("");
 const annotations = ref<HeatmapAnnotation[]>([]);
 const sources = ref<MatchedSource[]>([]);
 const selected = ref<HeatmapAnnotation | null>(null);
 const drawerOpen = ref(false);
+const drawerPanelRef = ref<HTMLElement | null>(null);
+const isDrawerVisible = computed(() => drawerOpen.value && !!selected.value);
+useModalA11y(isDrawerVisible, drawerPanelRef, () => { drawerOpen.value = false; });
 const previewOpen = ref(false);
 const previewTarget = ref<{ title?: string; corpus_doc_id?: string; source_url?: string; focusSentence?: string } | null>(null);
 const openSourcePreview = (p: { title?: string; corpus_doc_id?: string; source_url?: string; focusSentence?: string }) => { previewTarget.value = p; previewOpen.value = true; };
@@ -34,15 +37,19 @@ const forensicNotice = computed(() => forensicNoticeFor(annotations.value));
 useSentenceDeepLink(route, annotations, selected, drawerOpen);
 let timer: ReturnType<typeof setTimeout> | null = null;
 let loadSeq = 0;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function load(id: string) {
-  if (!id) return;
+  if (!id || !UUID_RE.test(id.trim())) {
+    errorMessage.value = "ID laporan tidak valid atau format tautan salah.";
+    loading.value = false;
+    return;
+  }
   const seq = ++loadSeq;
   errorMessage.value = "";
   try {
     const s = await auditService.getStatus(id).catch(() => null);
     if (seq !== loadSeq) return;
-    if (s?.document_id) documentId.value = s.document_id;
     if (s?.status === "QUEUED" || s?.status === "PROCESSING") {
       timer = setTimeout(() => load(id), s.status === "QUEUED" ? 3000 : 1500);
       return;
@@ -118,12 +125,6 @@ watch(() => route.params.id, (id) => {
     <div v-else class="space-y-6">
       <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :exporting="exporting" :exporting-doc="exportingDoc" :forensic-notice="forensicNotice" @download="download" @download-doc="downloadDoc" />
       <CoverageNotice :note="report.coverage_note" :edited="report.edited_sentences" :unverified="report.edited_unverified" />
-      <div class="flex flex-wrap items-center justify-end gap-3">
-        <router-link :to="documentId ? `/asisten?doc=${documentId}` : '/asisten'" class="vt-btn-light inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-6 text-[14px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">
-          <svg class="h-4 w-4 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
-          Tanya Asisten AI tentang naskah ini
-        </router-link>
-      </div>
       <DocumentHighlights :report-id="report.id" :text="documentText" :annotations="annotations" :selected="selected" @select="(a) => { selected = a; drawerOpen = true; }" />
       <SourcesPanel :sources="sources" :annotations="annotations" @select-annotation="(a) => { selected = a; drawerOpen = true; }" @preview-source="openSourcePreview" />
       <SourcePreviewModal :open="previewOpen" :report-id="report.id" :target="previewTarget" :sources="sources" @select-source="openSourcePreview" @close="previewOpen = false" />
@@ -131,7 +132,7 @@ watch(() => route.params.id, (id) => {
 
     <Teleport to="body">
       <div v-if="drawerOpen && selected" class="fixed inset-0 z-[100] flex bg-[#14111C]/25 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label="Detail dan Tulis ulang" @click.self="drawerOpen = false" @keydown.esc="drawerOpen = false">
-        <div class="ml-auto flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-6 shadow-float sm:p-8">
+        <div ref="drawerPanelRef" tabindex="-1" class="ml-auto flex h-full w-full max-w-md flex-col overflow-y-auto bg-white p-6 shadow-float sm:p-8">
           <div class="flex items-center justify-between gap-4 border-b border-[#E8ECEB] pb-4">
             <h2 class="text-[20px] font-semibold tracking-[-0.02em] text-[#14111C]">Detail &amp; Tulis ulang</h2>
             <button type="button" aria-label="Tutup" title="Tutup" class="vt-btn-light inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="drawerOpen = false">
@@ -140,9 +141,6 @@ watch(() => route.params.id, (id) => {
           </div>
           <DrawerDetails :selected="selected" @preview-source="openSourcePreview" />
           <div class="mt-5 flex-1"><ParaphrasePanel :selected="selected" @applied="onApplied" /></div>
-          <div class="mt-6 border-t border-[#E8ECEB] pt-5">
-            <router-link :to="documentId ? (selected?.sentence_id ? `/asisten?doc=${documentId}&sentence=${selected.sentence_id}` : `/asisten?doc=${documentId}`) : '/asisten'" class="vt-btn-light inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full px-5 text-[14px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">Diskusikan lebih lanjut di Asisten AI</router-link>
-          </div>
         </div>
       </div>
     </Teleport>
