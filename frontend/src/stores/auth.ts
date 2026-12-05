@@ -20,6 +20,7 @@ export const useAuthStore = defineStore("auth", () => {
   const tokenBalance = computed(() => user.value?.token_balance ?? 5);
 
   function markWelcome(name?: string) {
+    if (!user.value?.email_verified) return;
     const val = name || user.value?.full_name || "Pengguna";
     welcomeName.value = val;
     sessionStorage.setItem("veritext_welcome", val);
@@ -71,7 +72,7 @@ export const useAuthStore = defineStore("auth", () => {
       const loginData = (res as any)?.data;
       if (loginData?.access_token && loginData?.user) {
         applySession(loginData);
-        markWelcome();
+        if (loginData.user.email_verified) markWelcome();
       }
       return res;
     } finally {

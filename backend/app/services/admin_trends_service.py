@@ -21,7 +21,14 @@ async def get_overview_extras(db: AsyncSession, days: int = 14) -> OverviewExtra
     start_trend_dt = datetime.combine(start_trend_date, time.min, tzinfo=timezone.utc)
 
     new_users_7d = int(
-        (await db.execute(select(func.count(User.id)).where(User.created_at >= cutoff_7d))).scalar()
+        (
+            await db.execute(
+                select(func.count(User.id)).where(
+                    User.created_at >= cutoff_7d,
+                    User.email_verified_at.isnot(None),
+                )
+            )
+        ).scalar()
         or 0
     )
     audits_today = int(
@@ -46,7 +53,11 @@ async def get_overview_extras(db: AsyncSession, days: int = 14) -> OverviewExtra
 
     role_distribution: dict[str, int] = {"FREE": 0, "PREMIUM": 0, "ADMIN": 0}
     role_rows = (
-        await db.execute(select(User.role, func.count(User.id)).group_by(User.role))
+        await db.execute(
+            select(User.role, func.count(User.id))
+            .where(User.email_verified_at.isnot(None))
+            .group_by(User.role)
+        )
     ).all()
     for role_val, cnt in role_rows:
         if role_val:

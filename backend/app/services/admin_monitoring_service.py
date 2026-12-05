@@ -31,7 +31,7 @@ async def get_analytics(db: AsyncSession) -> dict[str, Any]:
     )
     total_rev = (await db.execute(stmt_rev)).scalar() or 0
 
-    stmt_users = select(func.count(User.id)).where(User.is_active == True)
+    stmt_users = select(func.count(User.id)).where(User.is_active == True, User.email_verified_at.isnot(None))
     active_users = (await db.execute(stmt_users)).scalar() or 0
 
     return {

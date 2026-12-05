@@ -40,7 +40,7 @@ async def list_users(
         .subquery()
     )
 
-    filters = []
+    filters = [User.email_verified_at.isnot(None)]
     if q and q.strip():
         pattern = f"%{escape_ilike(q.strip())}%"
         filters.append(or_(User.email.ilike(pattern, escape="\\"), User.full_name.ilike(pattern, escape="\\")))

@@ -31,7 +31,7 @@ async function submit() {
   try {
     await authService.verifyEmail(code.value.trim());
     await authStore.fetchProfile();
-    showNotification("Email terverifikasi. Akun Anda siap dipakai.", "success");
+    authStore.markWelcome();
     router.push(getHomeRouteForRole(authStore.role));
   } catch (err: any) {
     errorMessage.value = readableDetail(err?.response?.data?.detail, "Kode belum bisa diverifikasi.");

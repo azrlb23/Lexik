@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -9,8 +10,15 @@ from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
+from app.models.audit import AuditReport, AuditTask
 from app.models.audit_log import AuditLog
-from app.services.admin_monitoring_service import list_audit_logs_data
+from app.models.document import Document
+from app.models.invoice import Invoice
+from app.models.user import User
+from app.models.wallet import TokenTransaction, TokenWallet
+from app.services.admin_monitoring_service import get_analytics, list_audit_logs_data
+from app.services.admin_trends_service import get_overview_extras
+from app.services.admin_users_service import list_users
 from app.services.token_pricing import ensure_minimum_words
 from app.services.upload_charging import stage_upload
 
@@ -78,3 +86,65 @@ async def test_adm005_list_audit_logs_filters_failure_and_blocked():
         success_res = await list_audit_logs_data(db, result="success")
         assert success_res.total == 1
         assert [item.action_result for item in success_res.items] == ["SUCCESS"]
+
+
+@pytest.mark.asyncio
+async def test_adm_excludes_unverified_users_from_listing_and_analytics():
+    engine = create_engine("sqlite:///:memory:")
+    tables = (
+        User.__table__,
+        TokenWallet.__table__,
+        TokenTransaction.__table__,
+        Document.__table__,
+        AuditTask.__table__,
+        AuditReport.__table__,
+        Invoice.__table__,
+    )
+    for tbl in tables:
+        tbl.create(engine)
+
+    now = datetime.now(timezone.utc)
+    with Session(engine) as s:
+        s.add_all([
+            User(
+                id=uuid.uuid4(),
+                full_name="Verified User",
+                email="verified@example.com",
+                password_hash="x",
+                role="FREE",
+                is_active=True,
+                email_verified_at=now,
+            ),
+            User(
+                id=uuid.uuid4(),
+                full_name="Verified Premium",
+                email="premium@example.com",
+                password_hash="x",
+                role="PREMIUM",
+                is_active=False,
+                email_verified_at=now,
+            ),
+            User(
+                id=uuid.uuid4(),
+                full_name="Unverified Ghost",
+                email="ghost@example.com",
+                password_hash="x",
+                role="FREE",
+                is_active=True,
+                email_verified_at=None,
+            ),
+        ])
+        s.commit()
+        db = _SyncAsAsyncDB(s)
+
+        listed = await list_users(db)
+        assert listed.total == 2
+        assert {item.email for item in listed.items} == {"verified@example.com", "premium@example.com"}
+
+        analytics = await get_analytics(db)
+        assert analytics["active_users"] == 1
+
+        extras = await get_overview_extras(db)
+        assert extras.new_users_7d == 2
+        assert extras.role_distribution["FREE"] == 1
+        assert extras.role_distribution["PREMIUM"] == 1
