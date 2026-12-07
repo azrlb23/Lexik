@@ -50,17 +50,17 @@ async function handleLogoutAll() {
 </script>
 
 <template>
-  <div class="mt-5 border-t border-dotted border-black/[0.12] pt-5">
-    <label class="block text-[12.5px] font-medium text-[#354B60]">Kata sandi</label>
-    <div v-if="!editing" class="mt-1.5 flex flex-wrap items-center gap-3">
+  <div class="mt-4 border-t border-dotted border-black/[0.12] pt-4">
+    <label class="block text-[12px] font-medium text-[#354B60]">Kata sandi</label>
+    <div v-if="!editing" class="mt-1 flex flex-wrap items-center gap-3">
       <input
         type="password"
         value="••••••••••••"
         disabled
         aria-label="Kata sandi tersembunyi"
-        class="h-9 flex-1 rounded-lg border border-black/[0.06] bg-[#F8F9FA] px-3 text-[13.5px] tracking-widest text-[#354B60]"
+        class="h-8 flex-1 rounded-lg border border-black/[0.06] bg-[#F8F9FA] px-2.5 text-[13px] tracking-widest text-[#354B60]"
       />
-      <button type="button" class="cursor-pointer text-[13px] font-medium text-[#354B60] hover:text-[#101820]" @click="editing = true">
+      <button type="button" class="cursor-pointer text-[12.5px] font-medium text-[#354B60] hover:text-[#101820]" @click="editing = true">
         Ubah kata sandi
       </button>
     </div>
