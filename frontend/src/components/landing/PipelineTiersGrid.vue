@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { ref } from "vue";
 import { useSectionReveal } from "../../composables";
 import PipelineTierCard, { type TierItem } from "./PipelineTierCard.vue";
 
 const { sectionRef, isVisible } = useSectionReveal({ threshold: 0.12 });
-const activeTier = ref<number>(1);
-const isHovered = ref(false);
-let cycleTimer: ReturnType<typeof setInterval> | null = null;
+const activeTier = ref<number | null>(null);
 
 const tiers: TierItem[] = [
   {
@@ -47,17 +45,6 @@ const tiers: TierItem[] = [
   },
 ];
 
-onMounted(() => {
-  cycleTimer = setInterval(() => {
-    if (!isHovered.value) {
-      activeTier.value = (activeTier.value + 1) % tiers.length;
-    }
-  }, 4500);
-});
-
-onBeforeUnmount(() => {
-  if (cycleTimer) clearInterval(cycleTimer);
-});
 </script>
 
 <template>
@@ -66,8 +53,6 @@ onBeforeUnmount(() => {
     class="vt-section mx-auto max-w-[1180px] select-none px-4 py-16 font-sans sm:px-6 sm:py-24"
     :class="{ 'is-visible': isVisible }"
     aria-label="Cara kerja tiga lapis pemeriksaan"
-    @mouseenter="isHovered = true"
-    @mouseleave="isHovered = false"
   >
     <div class="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
       <div class="vt-reveal">
@@ -87,6 +72,7 @@ onBeforeUnmount(() => {
     <div
       class="vt-reveal vt-d-2 flex flex-col items-stretch gap-4 md:h-[460px] md:flex-row md:items-center lg:gap-5"
       style="contain: layout style;"
+      @mouseleave="activeTier = null"
     >
       <PipelineTierCard
         v-for="tier in tiers"
@@ -94,6 +80,7 @@ onBeforeUnmount(() => {
         :tier="tier"
         :is-active="activeTier === tier.id"
         @select="activeTier = tier.id"
+        @deselect="activeTier = null"
       />
     </div>
   </section>

@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { useSectionReveal } from "../../composables";
 
 const { sectionRef, isVisible } = useSectionReveal({ threshold: 0.12 });
-const openIndex = ref<number | null>(0);
+const openIdx = ref<number | null>(null);
 
 const faqs = [
   {
@@ -29,7 +29,7 @@ const faqs = [
 ];
 
 function toggle(idx: number) {
-  openIndex.value = openIndex.value === idx ? null : idx;
+  openIdx.value = openIdx.value === idx ? null : idx;
 }
 </script>
 
@@ -51,26 +51,30 @@ function toggle(idx: number) {
         </p>
       </div>
 
-      <div class="vt-reveal vt-d-1 space-y-3 lg:col-span-7">
+      <div
+        class="vt-reveal vt-d-1 space-y-3 lg:col-span-7"
+        @mouseleave="openIdx = null"
+      >
         <div
           v-for="(item, idx) in faqs"
           :key="item.q"
           class="rounded-xl border bg-white transition-[border-color,box-shadow] duration-300 ease-out"
-          :class="openIndex === idx
+          :class="openIdx === idx
             ? 'border-[#7394AC]/45 shadow-[0_8px_24px_-8px_rgba(16,24,32,0.10)]'
             : 'border-black/[0.06] shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] hover:border-[#7394AC]/50'"
-          @mouseenter="openIndex = idx"
+          @mouseenter="openIdx = idx"
+          @mouseleave="openIdx = null"
         >
           <button
             type="button"
             class="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left"
-            :aria-expanded="openIndex === idx"
+            :aria-expanded="openIdx === idx"
             @click="toggle(idx)"
           >
             <span class="text-[15px] font-medium text-[#101820]">{{ item.q }}</span>
             <svg
               class="h-4 w-4 shrink-0 text-[#354B60] transition-transform duration-300 ease-out"
-              :class="openIndex === idx ? 'rotate-45' : ''"
+              :class="openIdx === idx ? 'rotate-45' : ''"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -82,7 +86,7 @@ function toggle(idx: number) {
           </button>
           <div
             class="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
-            :class="openIndex === idx ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+            :class="openIdx === idx ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
           >
             <div class="overflow-hidden">
               <div class="px-5 pb-4 text-[14px] leading-[1.6] text-[#354B60]">

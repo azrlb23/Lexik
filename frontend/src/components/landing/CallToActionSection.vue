@@ -12,7 +12,7 @@ const { sectionRef, isVisible } = useSectionReveal({ threshold: 0.15 });
     aria-label="Ajakan bertindak"
   >
     <div class="mx-auto max-w-[1320px]">
-      <div class="rounded-xl border border-black/[0.06] bg-white px-6 py-12 text-center shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:px-12">
+      <div class="px-6 py-12 text-center sm:px-12">
         <h2 class="vt-reveal-zoom mx-auto max-w-2xl text-[32px] font-semibold leading-[1.12] tracking-[-0.04em] text-[#101820] sm:text-[44px]">
           Sering khawatir sebelum kumpul naskah?
         </h2>

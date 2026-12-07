@@ -13,7 +13,7 @@ export interface TierItem {
 }
 
 const props = defineProps<{ tier: TierItem; isActive: boolean }>();
-defineEmits<{ (e: "select"): void }>();
+defineEmits<{ (e: "select"): void; (e: "deselect"): void }>();
 
 const stepNumber = computed(() => `${String(props.tier.id + 1).padStart(2, "0")}.`);
 </script>
@@ -22,6 +22,7 @@ const stepNumber = computed(() => `${String(props.tier.id + 1).padStart(2, "0")}
   <button
     type="button"
     @mouseenter="$emit('select')"
+    @mouseleave="$emit('deselect')"
     @click="$emit('select')"
     :aria-pressed="isActive"
     class="group w-full cursor-pointer text-left transition-[flex-grow,transform,border-color] duration-300 ease-out"

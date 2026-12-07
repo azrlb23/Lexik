@@ -36,5 +36,33 @@
       <path d="M -10,390 C 195,358 330,262 412,142 C 454,78 480,30 520,-10" />
       <path d="M -10,462 C 240,422 395,312 492,178 C 544,102 574,42 620,-10" />
     </svg>
+    <svg class="absolute top-20 left-6 w-28 h-28" viewBox="0 0 112 112" fill="none" stroke="#101820" stroke-opacity="0.08" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 32 C30 27 44 27 54 34 L54 78 C44 72 30 72 18 77 Z" />
+      <path d="M54 34 C64 27 78 27 90 32 L90 77 C78 72 64 72 54 78" />
+      <path d="M26 44 C33 41 40 42 46 45 M26 54 C33 51 40 52 46 55 M26 64 C33 61 38 62 43 64" />
+      <path d="M62 45 C68 42 75 41 82 44 M62 55 C68 52 75 51 82 54 M62 64 C67 62 72 61 77 63" />
+      <path d="M74 88 C82 94 94 90 92 82 C90 77 83 80 86 86" />
+    </svg>
+    <svg class="absolute top-24 right-7 w-24 h-24" viewBox="0 0 96 96" fill="none" stroke="#101820" stroke-opacity="0.08" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="42" cy="42" r="18" />
+      <path d="M55 55 L74 74" />
+      <path d="M35 37 C38 33 43 32 47 34" />
+      <path d="M72 20 L74 26 L80 28 L74 30 L72 36 L70 30 L64 28 L70 26 Z" />
+      <path d="M16 70 C24 64 26 76 34 70" />
+    </svg>
+    <svg class="absolute bottom-8 left-7 w-28 h-28" viewBox="0 0 112 112" fill="none" stroke="#101820" stroke-opacity="0.08" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 88 L30 68 L68 24 L82 36 L44 80 Z" />
+      <path d="M61 32 L75 44" />
+      <path d="M30 68 L44 80" />
+      <path d="M24 88 L35 74" />
+      <circle cx="38" cy="70" r="1.5" />
+      <path d="M52 86 C64 82 72 90 84 86 C90 84 94 78 90 74" />
+    </svg>
+    <svg class="absolute bottom-10 right-7 w-24 h-24" viewBox="0 0 96 96" fill="none" stroke="#101820" stroke-opacity="0.08" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 20 H58 L70 32 V76 H24 Z" />
+      <path d="M58 20 V32 H70" />
+      <path d="M34 44 C41 42 48 46 58 44 M34 54 C42 52 50 56 58 54 M34 64 C40 62 46 65 52 64" />
+      <path d="M14 34 C10 26 18 20 20 26" />
+    </svg>
   </div>
 </template>
