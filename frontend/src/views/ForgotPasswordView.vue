@@ -64,13 +64,13 @@ async function handleSubmit() {
       <div class="flex flex-col gap-3">
         <router-link
           :to="{ path: '/reset-password', query: { email: email.trim() } }"
-          class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold"
+          class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold"
         >
           Masukkan kode OTP
         </router-link>
         <router-link
           to="/login"
-          class="vt-btn-light inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold"
+          class="vt-btn-light inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold"
         >
           Kembali ke halaman masuk
         </router-link>
@@ -101,7 +101,7 @@ async function handleSubmit() {
       <div class="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
         <button
           type="button"
-          class="vt-btn-light inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold sm:flex-1"
+          class="vt-btn-light inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold sm:flex-1"
           @click="router.push('/login')"
         >
           Kembali
@@ -109,7 +109,7 @@ async function handleSubmit() {
         <button
           type="submit"
           :disabled="isLoading"
-          class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
+          class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
         >
           {{ isLoading ? "Mengirim..." : "Kirim OTP & tautan" }}
         </button>

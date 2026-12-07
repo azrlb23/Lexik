@@ -64,7 +64,7 @@ async function save() {
       <button
         type="submit"
         :disabled="!dirty || saving"
-        class="vt-btn-dark inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-full px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+        class="vt-btn-dark inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
       >{{ saving ? "Menyimpan..." : "Simpan nama" }}</button>
     </form>
   </section>

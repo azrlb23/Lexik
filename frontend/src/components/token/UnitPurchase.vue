@@ -65,7 +65,7 @@ function handleChoose() {
       </div>
       <button
         type="button"
-        class="vt-btn-dark inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-7 text-[14.5px] font-semibold shadow-[0_10px_24px_-8px_rgba(16,24,32,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+        class="vt-btn-dark inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
         @click="handleChoose"
       >Beli {{ rupiah(total) }}</button>
     </div>

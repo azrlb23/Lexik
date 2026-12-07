@@ -140,8 +140,8 @@ async function saveEdit() {
       <RichTextEditor v-else v-model="draftHtml" :compact="true" min-height="80px" />
       <p v-if="errMsg" role="alert" class="mt-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12.5px] text-[#991B1B]">{{ errMsg }}</p>
       <div class="mt-2.5 flex flex-wrap items-center gap-2">
-        <button type="button" :disabled="saving" class="vt-btn-dark rounded-full px-4 py-1.5 text-[12px] font-semibold disabled:opacity-50" @click="saveEdit">{{ saving ? "Memeriksa..." : "Simpan & Periksa" }}</button>
-        <button type="button" :disabled="saving" class="vt-btn-light rounded-full px-3.5 py-1.5 text-[12px] font-medium disabled:opacity-50" @click="emit('reset', block.block_id); editing = false">Kembalikan asli</button>
+        <button type="button" :disabled="saving" class="vt-btn-dark rounded-lg px-4 py-1.5 text-[12px] font-semibold disabled:opacity-50" @click="saveEdit">{{ saving ? "Memeriksa..." : "Simpan & Periksa" }}</button>
+        <button type="button" :disabled="saving" class="vt-btn-light rounded-lg px-3.5 py-1.5 text-[12px] font-medium disabled:opacity-50" @click="emit('reset', block.block_id); editing = false">Kembalikan asli</button>
         <button type="button" :disabled="saving" class="rounded-full px-3 py-1.5 text-[12px] font-medium text-[#5E5A6B] hover:text-[#14111C]" @click="editing = false; errMsg = ''">Batal</button>
       </div>
     </div>

@@ -36,7 +36,7 @@ const features = [
       </div>
       <router-link
         to="/billing"
-        class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-[13.5px] font-semibold"
+        class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold"
         :class="isPremium ? 'vt-btn-light' : 'vt-btn-dark'"
       >{{ isPremium ? "Kelola & Isi Token" : "Upgrade ke Premium" }}</router-link>
     </div>

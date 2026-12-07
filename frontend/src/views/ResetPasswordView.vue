@@ -92,7 +92,7 @@ async function handleSubmit() {
         <div class="text-[16px] font-semibold text-[#354B60]">Kata sandi berhasil diperbarui</div>
         <p class="mt-1.5">Silakan masuk menggunakan kata sandi baru Anda.</p>
       </div>
-      <router-link to="/login" class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold">
+      <router-link to="/login" class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold">
         Masuk sekarang
       </router-link>
     </div>
@@ -122,7 +122,7 @@ async function handleSubmit() {
       <button
         type="submit"
         :disabled="isLoading"
-        class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+        class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
       >{{ isLoading ? "Menyimpan..." : "Simpan kata sandi baru" }}</button>
 
       <div class="text-center text-[13.5px] text-[#354B60]">

@@ -24,7 +24,7 @@ const sections = [
     <div class="mb-6">
       <router-link
         to="/"
-        class="vt-btn-light inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[14px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+        class="vt-btn-light inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[13.5px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
         Kembali ke Beranda

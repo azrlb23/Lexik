@@ -14,13 +14,13 @@
       <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <router-link
           to="/"
-          class="vt-btn-dark inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-7 text-[14.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:w-auto"
+          class="vt-btn-dark inline-flex h-10 w-full items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:w-auto"
         >
           Kembali ke Beranda
         </router-link>
         <router-link
           to="/dashboard"
-          class="vt-btn-light inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-7 text-[14.5px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:w-auto"
+          class="vt-btn-light inline-flex h-10 w-full items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 sm:w-auto"
         >
           Buka Ringkasan
         </router-link>

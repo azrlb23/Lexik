@@ -94,14 +94,14 @@ const rows = computed(() => [
       <button
         type="button"
         @click="emit('copyLink')"
-        class="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[#101820] px-7 text-[14px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 sm:h-11 sm:w-auto"
+        class="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 sm:h-9 sm:w-auto"
       >
         Bagikan tautan
       </button>
       <button
         type="button"
         @click="emit('reset')"
-        class="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white px-6 text-[14px] font-semibold text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 sm:h-11 sm:w-auto"
+        class="inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg bg-white px-4 text-[13.5px] font-semibold text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 sm:h-9 sm:w-auto"
       >
         Periksa kode lain
       </button>

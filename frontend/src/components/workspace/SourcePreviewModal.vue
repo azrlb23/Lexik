@@ -135,7 +135,7 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
         </div>
 
         <div v-if="safeHttpUrl(data?.source_url)" class="mt-3 flex shrink-0 justify-end border-t border-black/[0.05] pt-3">
-          <a :href="safeHttpUrl(data?.source_url)!" target="_blank" rel="noopener noreferrer" class="vt-btn-dark inline-flex h-10 items-center rounded-full px-5 text-[14px] font-semibold">Buka sumber asli</a>
+          <a :href="safeHttpUrl(data?.source_url)!" target="_blank" rel="noopener noreferrer" class="vt-btn-dark inline-flex h-10 items-center rounded-lg px-5 text-[13.5px] font-semibold">Buka sumber asli</a>
         </div>
       </div>
     </div>

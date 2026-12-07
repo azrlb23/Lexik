@@ -79,7 +79,7 @@ watch(() => route.params.uuid, (n) => {
           Kode <code class="rounded-lg bg-[#FEE2E2] px-2 py-0.5 font-mono text-[13px] text-[#B91C1C]">{{ certDetails.uuid }}</code>
           {{ serverReason || "tidak terdaftar atau sudah kedaluwarsa." }}
         </p>
-        <button type="button" @click="resetVerification" class="mt-7 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#101820] px-6 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa kode lain</button>
+        <button type="button" @click="resetVerification" class="mt-7 inline-flex h-9 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa kode lain</button>
       </div>
 
       <div v-else-if="isInvoiceMode" class="mx-auto max-w-[760px] rounded-xl border border-black/[0.06] bg-white p-8 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-10">
@@ -96,7 +96,7 @@ watch(() => route.params.uuid, (n) => {
           Invoice <code class="rounded-lg bg-[#FEE2E2] px-2 py-0.5 font-mono text-[13px] text-[#B91C1C]">{{ invoiceOrderId || "-" }}</code>
           tidak ditemukan pada catatan pembayaran resmi.
         </p>
-        <button type="button" @click="resetVerification" class="mt-7 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#101820] px-6 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa sertifikat lain</button>
+        <button type="button" @click="resetVerification" class="mt-7 inline-flex h-9 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa sertifikat lain</button>
       </div>
 
       <VerifyHowItWorks v-else />

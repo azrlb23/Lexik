@@ -88,7 +88,7 @@ onMounted(async () => {
       </p>
       <router-link
         to="/login"
-        class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold"
+        class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold"
       >
         Kembali ke halaman masuk
       </router-link>

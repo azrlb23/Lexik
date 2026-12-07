@@ -130,7 +130,7 @@ async function save() {
         </template>
         <span v-else class="text-[13px] text-[#5E5A6B]">Sunting naskah lengkap lalu simpan dengan periksa ulang gratis (0 token).</span>
       </div>
-      <button type="button" :disabled="saving" class="vt-btn-dark inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="save">
+      <button type="button" :disabled="saving" class="vt-btn-dark inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="save">
         {{ saving ? "Memeriksa ulang..." : "Periksa Ulang & Simpan" }}
       </button>
     </div>

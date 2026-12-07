@@ -12,7 +12,7 @@ defineEmits<{ (e: "close"): void; (e: "logout"): void }>();
         :key="item.to"
         :to="item.to"
         :aria-current="isActive(item.to) ? 'page' : undefined"
-        class="flex h-12 cursor-pointer items-center rounded-[18px] px-4 text-[16px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+        class="flex h-10 cursor-pointer items-center rounded-[18px] px-4 text-[16px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
         :class="isActive(item.to) ? 'bg-[#EBF8F6] text-[#14111C]' : 'text-[#4B4757] hover:bg-[#14111C]/[0.04]'"
         @click="$emit('close')"
       >
@@ -24,12 +24,12 @@ defineEmits<{ (e: "close"): void; (e: "logout"): void }>();
       <template v-if="isGuest">
         <router-link
           to="/login"
-          class="vt-btn-light inline-flex h-12 w-full cursor-pointer sm:flex-1 items-center justify-center rounded-full text-[15px] font-semibold"
+          class="vt-btn-light inline-flex h-10 w-full cursor-pointer sm:flex-1 items-center justify-center rounded-lg text-[13.5px] font-semibold"
           @click="$emit('close')"
         >Masuk</router-link>
         <router-link
           to="/register"
-          class="vt-btn-dark inline-flex h-12 w-full cursor-pointer sm:flex-1 items-center justify-center rounded-full text-[15px] font-semibold"
+          class="vt-btn-dark inline-flex h-10 w-full cursor-pointer sm:flex-1 items-center justify-center rounded-lg text-[13.5px] font-semibold"
           @click="$emit('close')"
         >Daftar gratis</router-link>
       </template>
@@ -45,7 +45,7 @@ defineEmits<{ (e: "close"): void; (e: "logout"): void }>();
         </div>
         <button
           type="button"
-          class="vt-btn-light inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full px-6 sm:w-auto text-[15px] font-semibold"
+          class="vt-btn-light inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 sm:w-auto text-[13.5px] font-semibold"
           @click="$emit('logout')"
         >Keluar</button>
       </template>

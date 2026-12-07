@@ -24,7 +24,7 @@ const { sectionRef, isVisible } = useSectionReveal({ threshold: 0.15 });
         <div class="vt-reveal vt-d-2 mt-8">
           <router-link
             to="/dashboard"
-            class="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full bg-[#101820] px-9 text-[15px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-9 text-[13.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
           >
             Mulai periksa gratis
           </router-link>

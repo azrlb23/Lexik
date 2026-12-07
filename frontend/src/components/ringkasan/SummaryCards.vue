@@ -20,11 +20,11 @@ defineProps<{
       <div class="mt-5 flex flex-wrap items-center gap-3">
         <router-link
           to="/periksa"
-          class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#101820] px-7 text-[14.5px] font-semibold text-[#F0F5F7] shadow-[0_10px_24px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+          class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
         >Periksa naskah</router-link>
         <router-link
           to="/billing"
-          class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F4F5F7] px-6 text-[14.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-[#F4F5F7] px-4 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         >Tambah token</router-link>
       </div>
     </div>

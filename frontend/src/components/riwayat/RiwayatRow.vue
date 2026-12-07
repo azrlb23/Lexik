@@ -37,7 +37,7 @@ const scoreTone = (s: number) => (s <= 20 ? "text-[#047857]" : s <= 40 ? "text-[
         <button
           v-if="isActiveStatus(task.status)"
           type="button"
-          class="inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          class="inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
           @click="$emit('cancel', task.id)"
         >Batalkan</button>
         <button

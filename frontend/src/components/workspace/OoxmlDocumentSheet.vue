@@ -130,11 +130,11 @@ watch([page, () => props.refreshKey], () => { confirmReset.value = false; void l
         <button type="button" :disabled="page >= totalPages || loading" aria-label="Halaman berikutnya" title="Halaman berikutnya" class="vt-btn-light inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-40" @click="page = page + 1"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
       </div>
       <div class="flex items-center gap-2">
-        <button v-if="!confirmReset" type="button" :disabled="busyReset" class="h-10 cursor-pointer rounded-full px-4 text-[13px] font-medium text-[#5E5A6B] transition-colors hover:bg-[#F2F5F4] hover:text-[#14111C] disabled:opacity-40" @click="confirmReset = true">Reset seluruh naskah</button>
+        <button v-if="!confirmReset" type="button" :disabled="busyReset" class="h-10 cursor-pointer rounded-lg px-4 text-[13px] font-medium text-[#5E5A6B] transition-colors hover:bg-[#F2F5F4] hover:text-[#14111C] disabled:opacity-40" @click="confirmReset = true">Reset seluruh naskah</button>
         <template v-else>
           <span class="text-[13px] font-medium text-[#991B1B]">Yakin reset?</span>
-          <button type="button" :disabled="busyReset" class="vt-btn-dark h-10 cursor-pointer rounded-full px-4 text-[13px] font-semibold disabled:opacity-50" @click="runReset(null)">{{ busyReset ? "Mereset..." : "Ya, reset" }}</button>
-          <button type="button" :disabled="busyReset" class="vt-btn-light h-10 cursor-pointer rounded-full px-4 text-[13px] font-medium disabled:opacity-50" @click="confirmReset = false">Batal</button>
+          <button type="button" :disabled="busyReset" class="vt-btn-dark h-10 cursor-pointer rounded-lg px-4 text-[13px] font-semibold disabled:opacity-50" @click="runReset(null)">{{ busyReset ? "Mereset..." : "Ya, reset" }}</button>
+          <button type="button" :disabled="busyReset" class="vt-btn-light h-10 cursor-pointer rounded-lg px-4 text-[13px] font-medium disabled:opacity-50" @click="confirmReset = false">Batal</button>
         </template>
       </div>
     </div>

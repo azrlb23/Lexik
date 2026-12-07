@@ -39,7 +39,7 @@ async function downloadReceipt(orderId: string) {
           <button
             type="button"
             :disabled="downloading === i.orderId"
-            class="vt-btn-light inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+            class="vt-btn-light inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
             @click="downloadReceipt(i.orderId)"
           >{{ downloading === i.orderId ? "Mengunduh..." : "Unduh kuitansi" }}</button>
         </div>

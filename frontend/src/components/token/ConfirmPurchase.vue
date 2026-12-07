@@ -16,8 +16,8 @@ defineEmits<{ (e: "close"): void; (e: "confirm"): void }>();
       </dl>
       <p class="mt-4 text-[14px] leading-relaxed text-[#354B60]">Anda memilih metode bayar di langkah berikutnya. Token masuk otomatis setelah pembayaran berhasil.</p>
       <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" class="vt-btn-light inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="$emit('close')">Batal</button>
-        <button type="button" :disabled="processing" class="vt-btn-dark inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:opacity-40" @click="$emit('confirm')">{{ processing ? "Memproses..." : "Lanjut ke pembayaran" }}</button>
+        <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="$emit('close')">Batal</button>
+        <button type="button" :disabled="processing" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:opacity-40" @click="$emit('confirm')">{{ processing ? "Memproses..." : "Lanjut ke pembayaran" }}</button>
       </div>
     </div>
   </div>

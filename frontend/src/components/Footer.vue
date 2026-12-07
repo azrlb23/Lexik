@@ -33,7 +33,7 @@ const links = [
           </p>
           <router-link
             to="/dashboard"
-            class="vt-btn-dark mt-6 inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[13.5px] font-semibold"
+            class="vt-btn-dark mt-6 inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold"
           >
             Mulai periksa gratis
           </router-link>

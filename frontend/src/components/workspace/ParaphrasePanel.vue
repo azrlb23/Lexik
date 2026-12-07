@@ -108,19 +108,19 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
 <template>
   <div>
     <div class="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
-      <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full text-[14px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
+      <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
     </div>
 
     <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta bantuan parafrase.</p>
     <template v-else>
       <div class="mt-5 flex flex-col gap-2.5">
-        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x trial)` : activeCta }}</button>
-        <button type="button" :aria-expanded="showManual" class="vt-btn-light ml-auto inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-[13px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="toggleManual">{{ showManual ? "Tutup edit" : "Edit sendiri" }}</button>
+        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x trial)` : activeCta }}</button>
+        <button type="button" :aria-expanded="showManual" class="vt-btn-light ml-auto inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="toggleManual">{{ showManual ? "Tutup edit" : "Edit sendiri" }}</button>
       </div>
       <div v-if="showManual" class="mt-3 rounded-[20px] border border-[#CBE6E1] bg-white p-4">
         <p class="mb-2 text-[12.5px] font-semibold text-[#0F766E]">Sunting teks secara manual</p>
         <RichTextEditor v-model="manualHtml" :compact="true" min-height="130px" aria-label="Sunting teks secara manual" @update:plain-text="manualText = $event" />
-        <button type="button" :disabled="applying || !manualText.trim()" class="vt-btn-dark mt-3 ml-auto flex h-10 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-40" @click="apply(manualText, manualHtml)">{{ applying ? "Memeriksa sumber..." : "Pakai teks ini" }}</button>
+        <button type="button" :disabled="applying || !manualText.trim()" class="vt-btn-dark mt-3 ml-auto flex h-10 cursor-pointer items-center rounded-lg px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-40" @click="apply(manualText, manualHtml)">{{ applying ? "Memeriksa sumber..." : "Pakai teks ini" }}</button>
       </div>
     </template>
     <div v-if="recheckStatus" class="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">
@@ -139,8 +139,8 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
         <p class="mt-2 text-[15.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
         <p v-if="v.similar_to_source" class="mt-2 text-[13.5px] font-medium text-[#B45309]">Masih mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%). Tidak bisa dipakai; coba buat ulang atau tulis sendiri.</p>
         <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
-          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-[13.5px] font-medium text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
-          <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center rounded-full px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memeriksa sumber..." : "Pakai di naskah" }}</button>
+          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-medium text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
+          <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center rounded-lg px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memeriksa sumber..." : "Pakai di naskah" }}</button>
         </div>
       </li>
     </ul>

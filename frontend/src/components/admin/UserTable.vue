@@ -62,7 +62,7 @@ const navCls = "inline-flex h-10 cursor-pointer items-center rounded-full border
         :key="r.key"
         type="button"
         :aria-pressed="(selectedRole || '') === r.key"
-        class="inline-flex h-10 cursor-pointer items-center rounded-full px-4 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        class="inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         :class="(selectedRole || '') === r.key ? activeChip : idleChip"
         @click="emit('update:selectedRole', r.key)"
       >

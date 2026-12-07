@@ -44,7 +44,7 @@ async function removeAccount() {
       </div>
       <button
         type="button"
-        class="inline-flex h-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FEE2E2] px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        class="inline-flex h-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         @click="open = true"
       >Hapus akun saya</button>
     </div>
@@ -58,11 +58,11 @@ async function removeAccount() {
           <AuthField id="hapus-sandi" v-model="password" type="password" label="Kata sandi akun (kosongkan jika login Google tanpa sandi)" />
         </div>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold" @click="open = false">Batal</button>
+          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[13.5px] font-semibold" @click="open = false">Batal</button>
           <button
             type="button"
             :disabled="!confirmed || busy"
-            class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+            class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             @click="removeAccount"
           >{{ busy ? "Menghapus..." : "Hapus permanen" }}</button>
         </div>

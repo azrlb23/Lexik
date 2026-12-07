@@ -26,7 +26,7 @@ const perToken = (p: { price: number; tokens: number }) => rupiah(Math.round(p.p
       <p class="text-[13px] text-[#354B60]">{{ perToken(p) }} per token</p>
       <button
         type="button"
-        class="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[14.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+        class="mt-5 inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
         :class="p.featured ? 'vt-btn-dark shadow-[0_10px_24px_-8px_rgba(16,24,32,0.38)]' : 'vt-btn-light'"
         @click="$emit('choose', { id: p.id, name: `Paket ${p.name}`, tokens: p.tokens, price: p.price })"
       >Pilih {{ p.name }}</button>

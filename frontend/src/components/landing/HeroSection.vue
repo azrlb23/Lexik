@@ -39,14 +39,14 @@ function scrollToReport() {
         <div class="vt-reveal vt-d-2 mt-9 flex flex-wrap items-center justify-center gap-3">
           <router-link
             to="/dashboard"
-            class="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full bg-[#101820] px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
           >
             Mulai periksa gratis
           </router-link>
           <button
             type="button"
             @click="scrollToReport"
-            class="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border border-black/[0.06] bg-white px-7 text-[15px] font-semibold text-[#101820] shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-colors duration-200 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-white px-4 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
           >
             Lihat contoh laporan
           </button>

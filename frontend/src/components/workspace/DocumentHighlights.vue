@@ -111,7 +111,7 @@ onUnmounted(revokePdf);
             <span class="px-2 text-[14px] font-medium tabular-nums text-[#101820]">Halaman {{ safePage }} dari {{ pages.length }}</span>
             <button type="button" :disabled="safePage >= pages.length" aria-label="Halaman berikutnya" title="Halaman berikutnya" class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#F4F5F7] text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="page = safePage + 1"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
           </div>
-          <button type="button" :disabled="!nextHighlightPage" class="inline-flex h-11 cursor-pointer items-center rounded-full bg-[#F4F5F7] px-5 text-[14px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="jumpNext">Lompat ke sorotan berikutnya</button>
+          <button type="button" :disabled="!nextHighlightPage" class="inline-flex h-9 cursor-pointer items-center rounded-lg bg-[#F4F5F7] px-5 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="jumpNext">Lompat ke sorotan berikutnya</button>
         </div>
       </template>
     </template>

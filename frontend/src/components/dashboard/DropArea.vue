@@ -51,7 +51,7 @@ defineExpose({ clear, pick });
       <p class="mt-1 text-[13px] text-[#354B60]">PDF, DOCX, TXT · Maksimal 15 MB</p>
       <button
         type="button"
-        class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-full bg-[#101820] px-5 text-[13px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+        class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#101820] px-5 text-[13px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
         @click="pick"
       >
         Pilih berkas
@@ -79,7 +79,7 @@ defineExpose({ clear, pick });
       <div class="flex shrink-0 items-center gap-2">
         <button
           type="button"
-          class="inline-flex h-9 cursor-pointer items-center rounded-full border-0 bg-[#F4F5F7] px-4 text-[13px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          class="inline-flex h-9 cursor-pointer items-center rounded-lg border-0 bg-[#F4F5F7] px-4 text-[13px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
           @click="pick"
         >
           Ganti naskah

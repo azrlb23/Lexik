@@ -65,7 +65,7 @@ async function confirmDelete() {
         <button type="button" :disabled="tasks.length === 0" aria-label="Unduh CSV" title="Unduh CSV" class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F0F5F7] text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="exportCsv">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
         </button>
-        <router-link to="/periksa" aria-label="Periksa naskah baru" title="Periksa naskah baru" class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[#F0F5F7] shadow-[0_10px_24px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">
+        <router-link to="/periksa" aria-label="Periksa naskah baru" title="Periksa naskah baru" class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </router-link>
       </div>
@@ -85,12 +85,12 @@ async function confirmDelete() {
       </ul>
       <div v-else-if="error" class="px-5 py-16 text-center">
         <p class="text-[16px] font-semibold text-[#B91C1C]">{{ error }}</p>
-        <button type="button" class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-full border-0 bg-[#F0F5F7] px-5 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="refresh">Coba lagi</button>
+        <button type="button" class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-lg border-0 bg-[#F0F5F7] px-5 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="refresh">Coba lagi</button>
       </div>
       <div v-else-if="shown.length === 0" class="px-5 py-16 text-center">
         <p class="text-[17px] font-semibold text-[#101820]">{{ tasks.length === 0 ? "Belum ada pemeriksaan" : "Tidak ada yang cocok" }}</p>
         <p class="mx-auto mt-1.5 max-w-sm text-[14.5px] text-[#354B60]">{{ tasks.length === 0 ? "Unggah naskah pertama Anda dan hasilnya akan muncul di sini." : "Ubah kata kunci atau pilihan status." }}</p>
-        <router-link v-if="tasks.length === 0" to="/periksa" class="mt-5 inline-flex h-11 cursor-pointer items-center rounded-full bg-[#101820] px-6 text-[14px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa naskah</router-link>
+        <router-link v-if="tasks.length === 0" to="/periksa" class="mt-5 inline-flex h-9 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Periksa naskah</router-link>
       </div>
       <ul v-else class="divide-y divide-black/[0.05]">
         <RiwayatRow v-for="t in shown" :key="t.id" :task="t" @open="(id) => router.push(`/audits/${id}`)" @cancel="(id) => (pendingCancel = id)" @delete="(docId) => (pendingDelete = docId)" />
@@ -113,7 +113,7 @@ async function confirmDelete() {
         <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Pemeriksaan dihentikan dan token Anda dikembalikan.</p>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" :class="modalCancelBtn" @click="pendingCancel = null">Kembali</button>
-          <button type="button" class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#101820] px-6 text-[14.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmCancel">Ya, batalkan</button>
+          <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmCancel">Ya, batalkan</button>
         </div>
       </div>
     </div>
@@ -124,7 +124,7 @@ async function confirmDelete() {
         <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Berkas naskah, laporan audit, dan riwayat parafrase terkait dihapus permanen. Sertifikat dan kode QR naskah ini juga tidak akan valid lagi. Tindakan ini tidak dapat dibatalkan.</p>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" :class="modalCancelBtn" @click="pendingDelete = null">Kembali</button>
-          <button type="button" class="inline-flex h-11 cursor-pointer items-center justify-center rounded-full bg-[#B91C1C] px-6 text-[14.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmDelete">Ya, hapus permanen</button>
+          <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#B91C1C] px-4 text-[13.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmDelete">Ya, hapus permanen</button>
         </div>
       </div>
     </div>

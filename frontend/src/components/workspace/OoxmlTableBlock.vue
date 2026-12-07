@@ -118,8 +118,8 @@ async function runAction(action: "add_row" | "delete_row" | "add_col" | "delete_
                   @keydown.esc.prevent="cancelEdit"
                 />
                 <div class="flex items-center gap-1.5">
-                  <button type="button" :disabled="busy" class="vt-btn-dark rounded-full px-2.5 py-0.5 text-[11px] font-medium disabled:opacity-50" @click="saveCell">Simpan</button>
-                  <button type="button" :disabled="busy" class="vt-btn-light rounded-full px-2.5 py-0.5 text-[11px] font-medium disabled:opacity-50" @click="cancelEdit">Batal</button>
+                  <button type="button" :disabled="busy" class="vt-btn-dark rounded-lg px-2.5 py-0.5 text-[11px] font-medium disabled:opacity-50" @click="saveCell">Simpan</button>
+                  <button type="button" :disabled="busy" class="vt-btn-light rounded-lg px-2.5 py-0.5 text-[11px] font-medium disabled:opacity-50" @click="cancelEdit">Batal</button>
                 </div>
               </div>
               <div v-else-if="cell.html" class="leading-snug" v-html="cell.html" />

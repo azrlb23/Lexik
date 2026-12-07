@@ -129,7 +129,7 @@ watch(() => route.params.id, (id) => {
     <div v-else-if="errorMessage || !report" class="mx-auto max-w-md rounded-[32px] border border-black/[0.05] bg-white p-8 text-center shadow-float">
       <h1 class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Laporan tidak ditemukan</h1>
       <p class="mt-2 text-[15px] text-[#354B60]">{{ errorMessage || "Naskah tidak ada atau sudah dihapus." }}</p>
-      <router-link to="/riwayat" class="mt-6 inline-flex h-12 cursor-pointer items-center rounded-full bg-[#101820] px-7 text-[15px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Kembali ke Riwayat</router-link>
+      <router-link to="/riwayat" class="mt-6 inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Kembali ke Riwayat</router-link>
     </div>
     <div v-else class="space-y-4">
       <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :forensic-notice="forensicNotice" />

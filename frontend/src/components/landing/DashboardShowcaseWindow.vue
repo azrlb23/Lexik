@@ -42,7 +42,7 @@ function handleMetricSelect(key: string) {
         <div class="vt-reveal vt-d-4 mt-10">
           <router-link
             to="/dashboard"
-            class="vt-btn-dark inline-flex h-11 cursor-pointer items-center rounded-full px-6 text-[13.5px] font-semibold"
+            class="vt-btn-dark inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold"
           >
             Buka workspace
           </router-link>

@@ -65,26 +65,27 @@
     contain: layout style paint;
   }
   .vt-btn-dark {
-    background-image: linear-gradient(180deg, #2A2633 0%, #110E18 100%);
+    background-color: #101820;
     color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 16px -3px rgba(17, 14, 24, 0.42);
-    transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: none;
+    border: none;
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
   .vt-btn-dark:hover:not(:disabled) {
-    filter: brightness(1.1);
+    background-color: #27323F;
   }
   .vt-btn-dark:active:not(:disabled) {
     transform: scale(0.98);
   }
   .vt-btn-light {
-    background-color: #ffffff;
-    color: #14111C;
-    border: 1px solid #ECECEF;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -6px rgba(20, 17, 28, 0.12);
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    background-color: #F4F5F7;
+    color: #101820;
+    border: none;
+    box-shadow: none;
+    transition: transform 0.15s ease, background-color 0.15s ease;
   }
   .vt-btn-light:hover:not(:disabled) {
-    background-color: #FAFAFB;
+    background-color: #EAECEF;
   }
   .vt-btn-light:active:not(:disabled) {
     transform: scale(0.98);
