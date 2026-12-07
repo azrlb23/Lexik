@@ -15,6 +15,18 @@ _BOILERPLATE_RE = re.compile(
     r"pada\s+bab\s+(?:ini|sebelumnya|selanjutnya))\b",
     re.IGNORECASE,
 )
+_TOC_RE = re.compile(
+    r"(?:\.{3,}|(?:\.\s){3,}|…{2,}|_{3,}|-{4,})\s*(?:[ivxlcdm]+|\d+)\s*$",
+    re.IGNORECASE,
+)
+_CODE_RE = re.compile(
+    r"^(?:def |class |import |from .+ import |const |let |var |function |(?i:SELECT .+ FROM |CREATE TABLE )|<\?php|\{|\}|</?[a-z]+>)"
+    r"|(?:[\(\)\{\}\[\]].*=>|[\)\]\}]\s*;)\s*$"
+)
+_INLINE_CIT = r"(?:\([A-Za-zÀ-ÿ][^.()]{1,45}\b(?:19|20)\d{2}[a-z]?(?:[^()]{0,20})\)|\[\d+(?:[-,\s]+\d+)*\])"
+_CITED_QUOTE_RE = re.compile(
+    rf'^(?:["\u201c].+?["\u201d]\s*{_INLINE_CIT}\.?|["\u201c].+?{_INLINE_CIT}[.,;!?]*["\u201d]\.?)$'
+)
 
 STOPWORDS = frozenset({
     "dan", "atau", "yang", "untuk", "dengan", "pada", "dari", "dalam", "oleh", "sebagai",
@@ -27,7 +39,14 @@ STOPWORDS = frozenset({
 
 def is_heading_or_too_short(text: str, min_content_words: int = 5) -> bool:
     cleaned = " ".join((text or "").split())
-    if not cleaned or _HEADING_RE.match(cleaned) or _BOILERPLATE_RE.search(cleaned):
+    if (
+        not cleaned
+        or _HEADING_RE.match(cleaned)
+        or _BOILERPLATE_RE.search(cleaned)
+        or _TOC_RE.search(cleaned)
+        or _CODE_RE.search(cleaned)
+        or _CITED_QUOTE_RE.match(cleaned)
+    ):
         return True
     return len(content_words(cleaned)) < min_content_words
 
