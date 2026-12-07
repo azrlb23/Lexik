@@ -12,7 +12,7 @@ const findings = [
     <div
       v-for="(f, idx) in findings"
       :key="f.unit"
-      class="vt-reveal-left group cursor-default rounded-xl p-2 transition-all duration-300 hover:bg-[#F4F5F7]"
+      class="vt-reveal-left group cursor-default p-2 transition-all duration-300"
       :style="{ '--vt-d': `${100 + idx * 90}ms` }"
     >
       <div class="flex items-baseline gap-3">
