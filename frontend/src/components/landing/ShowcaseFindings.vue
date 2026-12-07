@@ -12,16 +12,16 @@ const findings = [
     <div
       v-for="(f, idx) in findings"
       :key="f.unit"
-      class="vt-reveal-left group cursor-default rounded-[24px] p-2 transition-all duration-300 hover:bg-[#EBF8F6]/50"
+      class="vt-reveal-left group cursor-default rounded-xl p-2 transition-all duration-300 hover:bg-[#F4F5F7]"
       :style="{ '--vt-d': `${100 + idx * 90}ms` }"
     >
       <div class="flex items-baseline gap-3">
-        <span class="text-[64px] font-semibold leading-none tracking-[-0.055em] text-[#14111C] md:text-[56px] lg:text-[76px] transition-transform duration-300 group-hover:scale-105 origin-left tabular-nums">
+        <span class="text-[64px] font-semibold leading-none tracking-[-0.055em] text-[#101820] md:text-[56px] lg:text-[76px] transition-transform duration-300 group-hover:scale-105 origin-left tabular-nums">
           {{ f.value }}
         </span>
-        <span class="text-[20px] leading-none text-[#14111C]">{{ f.unit }}</span>
+        <span class="text-[20px] leading-none text-[#101820]">{{ f.unit }}</span>
       </div>
-      <p class="mt-3 max-w-[300px] text-[15px] leading-[1.65] text-[#4B4757] transition-colors group-hover:text-[#14111C]">
+      <p class="mt-3 max-w-[300px] text-[15px] leading-[1.65] text-[#354B60] transition-colors group-hover:text-[#101820]">
         {{ f.text }}
       </p>
     </div>

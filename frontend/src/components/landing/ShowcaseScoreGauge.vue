@@ -38,7 +38,7 @@ onBeforeUnmount(clearTimers);
 </script>
 
 <template>
-  <div class="rounded-[28px] bg-gradient-to-br from-[#0F766E] to-[#0D9488] p-5 text-white shadow-[0_24px_48px_-14px_rgba(15,118,110,0.42)] transition-all duration-500 ease-out hover:rotate-0 hover:scale-105 hover:shadow-2xl cursor-pointer" @mouseenter="animateScore">
+  <div class="rounded-xl border border-black/[0.06] bg-[#354B60] p-5 text-white shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-all duration-500 ease-out hover:rotate-0 hover:scale-105 hover:shadow-[0_16px_32px_-10px_rgba(16,24,32,0.24)] cursor-pointer" @mouseenter="animateScore">
     <div class="text-[12.5px] font-medium text-white/80">Skor orisinalitas</div>
     <div class="mt-1 flex items-center justify-between gap-4">
       <div class="text-[50px] font-semibold leading-none tracking-[-0.05em] text-white tabular-nums">
@@ -51,7 +51,7 @@ onBeforeUnmount(clearTimers);
           cy="18"
           r="15.9"
           fill="none"
-          stroke="#99F6E4"
+          stroke="#B8D0DE"
           stroke-width="3.6"
           stroke-linecap="round"
           :stroke-dasharray="`${dashOffset} 100`"

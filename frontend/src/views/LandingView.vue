@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-  <div class="overflow-x-clip space-y-12 sm:space-y-20 py-4 sm:py-8 font-sans">
+  <div class="overflow-x-clip space-y-12 sm:space-y-16 py-4 sm:py-6">
     <!-- 1. Hero Section Sesuai build_landing.py:seg_nav_hero() -->
     <HeroSection />
 

@@ -27,11 +27,11 @@ function handleMetricSelect(key: string) {
     aria-label="Contoh laporan"
   >
     <div class="mx-auto mb-14 max-w-2xl text-center">
-      <p class="vt-reveal text-[14px] font-medium text-[#5E5A6B]">Laporan diagnostik</p>
-      <h2 class="vt-reveal vt-d-1 mt-3 text-[34px] font-semibold leading-[1.1] tracking-[-0.04em] text-[#14111C] sm:text-[52px]">
+      <p class="vt-reveal text-[14px] font-medium text-[#354B60]">Laporan diagnostik</p>
+      <h2 class="vt-reveal vt-d-1 mt-3 text-[34px] font-semibold leading-[1.1] tracking-[-0.04em] text-[#101820] sm:text-[52px]">
         Satu laporan untuk seluruh analisis.
       </h2>
-      <p class="vt-reveal vt-d-2 mt-5 text-[16px] leading-[1.65] text-[#4B4757]">
+      <p class="vt-reveal vt-d-2 mt-5 text-[16px] leading-[1.65] text-[#354B60]">
         Pemeriksaan kata, makna, dan pola tulisan dirangkum dalam satu laporan yang bisa ditelusuri sampai ke kalimat dan sumbernya.
       </p>
     </div>
@@ -53,7 +53,7 @@ function handleMetricSelect(key: string) {
         <div class="relative">
           <div class="vt-reveal-zoom vt-d-2">
             <ShowcaseManuscriptFragment
-              class="lg:mr-12 lg:-rotate-[1.2deg] transition-all duration-500 hover:rotate-0 hover:shadow-2xl"
+              class="lg:mr-12 lg:-rotate-[1.2deg] transition-all duration-500 hover:rotate-0 hover:shadow-[0_12px_32px_-8px_rgba(16,24,32,0.12)]"
               :external-filter="activeFilter"
               @update:filter="activeFilter = $event"
             />

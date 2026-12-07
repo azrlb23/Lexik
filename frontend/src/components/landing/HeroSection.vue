@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useSectionReveal } from "../../composables";
 import HeroFeatureChips from "./HeroFeatureChips.vue";
-import HeroGlassBackdrop from "./HeroGlassBackdrop.vue";
 import HeroParaphraseCard from "./HeroParaphraseCard.vue";
 import HeroReportCard from "./HeroReportCard.vue";
 import HeroSentencePanel from "./HeroSentencePanel.vue";
@@ -16,38 +15,38 @@ function scrollToReport() {
 <template>
   <section
     ref="sectionRef"
-    class="vt-section relative select-none pb-24 font-sans sm:pb-44"
+    class="vt-section relative select-none pb-24 sm:pb-44"
     :class="{ 'is-visible': isVisible }"
     aria-label="Hero Utama VeriText AI"
   >
-    <HeroGlassBackdrop />
-
     <div class="relative z-10 mx-auto max-w-[1320px] px-3 sm:px-5">
       <div class="vt-reveal-zoom vt-d-3">
         <HeroFeatureChips />
       </div>
 
       <div class="relative z-20 mx-auto max-w-[980px] px-5 pt-16 text-center sm:pt-24">
-        <h1 class="vt-reveal text-[40px] font-semibold leading-[1.06] tracking-[-0.045em] text-[#14111C] sm:text-[60px] lg:text-[68px]">
+        <h1 class="vt-reveal text-[40px] font-semibold leading-[1.06] tracking-[-0.045em] text-[#101820] sm:text-[60px] lg:text-[68px]">
           Periksa orisinalitas naskah
-          <span class="vt-accent block pb-1">kalimat demi kalimat.</span>
+          <span class="block pb-1 italic font-medium bg-gradient-to-r from-[#101820] via-[#354B60] to-[#7394AC] bg-clip-text text-transparent">
+            kalimat demi kalimat.
+          </span>
         </h1>
 
-        <p class="vt-reveal vt-d-1 mx-auto mt-6 max-w-[520px] text-[16px] leading-[1.65] text-[#4B4757] sm:text-[18px]">
+        <p class="vt-reveal vt-d-1 mx-auto mt-6 max-w-[520px] text-[16px] leading-[1.65] text-[#354B60] sm:text-[18px]">
           Unggah naskah, lihat kalimat mana yang mirip sumber lain atau terindikasi ditulis AI, lalu perbaiki langsung.
         </p>
 
         <div class="vt-reveal vt-d-2 mt-9 flex flex-wrap items-center justify-center gap-3">
           <router-link
             to="/dashboard"
-            class="vt-btn-dark inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full px-8 text-[15px] font-semibold"
+            class="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full bg-[#101820] px-8 text-[15px] font-semibold text-white shadow-[0_10px_24px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
           >
             Mulai periksa gratis
           </router-link>
           <button
             type="button"
             @click="scrollToReport"
-            class="vt-btn-light inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full px-7 text-[15px] font-semibold"
+            class="inline-flex h-[52px] cursor-pointer items-center justify-center rounded-full border border-black/[0.06] bg-white px-7 text-[15px] font-semibold text-[#101820] shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-colors duration-200 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
           >
             Lihat contoh laporan
           </button>

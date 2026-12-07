@@ -9,10 +9,10 @@ const items = [
     label: "Kecocokan kata",
     value: "10,5%",
     width: "52%",
-    bar: "bg-[#EF4444]",
-    track: "bg-[#D5ECE8]",
-    card: "bg-[#EBF8F6] border border-[#CDEAE5] text-[#14111C]",
-    sub: "text-[#4B4757]",
+    bar: "bg-[#B91C1C]",
+    track: "bg-black/[0.08]",
+    card: "bg-[#F4F5F7] border border-black/[0.06] text-[#101820]",
+    sub: "text-[#354B60]",
     tilt: "lg:-rotate-3 lg:translate-y-2",
   },
   {
@@ -20,9 +20,9 @@ const items = [
     label: "Kecocokan makna",
     value: "3,8%",
     width: "19%",
-    bar: "bg-[#FDBA74]",
+    bar: "bg-[#FFEDD5]",
     track: "bg-white/20",
-    card: "bg-[#0F766E] text-white",
+    card: "bg-[#354B60] border border-black/[0.06] text-white",
     sub: "text-white/80",
     tilt: "lg:rotate-2 lg:-translate-y-3",
   },
@@ -31,10 +31,10 @@ const items = [
     label: "Pola tulisan AI",
     value: "0,9%",
     width: "5%",
-    bar: "bg-[#F59E0B]",
-    track: "bg-[#E6F2F0]",
-    card: "bg-white text-[#14111C]",
-    sub: "text-[#5E5A6B]",
+    bar: "bg-[#B45309]",
+    track: "bg-[#F4F5F7]",
+    card: "bg-white border border-black/[0.06] text-[#101820]",
+    sub: "text-[#354B60]",
     tilt: "lg:-rotate-2 lg:translate-y-1",
   },
 ];
@@ -45,8 +45,8 @@ const items = [
     <div
       v-for="m in items"
       :key="m.label"
-      class="group flex-1 rounded-[22px] p-4 shadow-lift lg:w-[168px] lg:flex-none transition-all duration-300 ease-out hover:-translate-y-3 hover:rotate-0 hover:scale-105 hover:shadow-float cursor-pointer"
-      :class="[m.card, m.tilt, activeFilter === m.key ? 'ring-2 ring-[#0D9488] shadow-float -translate-y-2' : '']"
+      class="group flex-1 rounded-xl p-4 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] lg:w-[168px] lg:flex-none transition-all duration-300 ease-out hover:-translate-y-3 hover:rotate-0 hover:scale-105 hover:shadow-[0_12px_28px_-8px_rgba(16,24,32,0.12)] cursor-pointer"
+      :class="[m.card, m.tilt, activeFilter === m.key ? 'ring-2 ring-[#354B60] shadow-[0_8px_20px_-6px_rgba(16,24,32,0.12)] -translate-y-2' : '']"
       @click="emit('select', m.key)"
     >
       <div class="text-[12px] transition-colors" :class="m.sub">{{ m.label }}</div>

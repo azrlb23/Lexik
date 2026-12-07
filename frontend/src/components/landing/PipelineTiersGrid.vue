@@ -71,14 +71,14 @@ onBeforeUnmount(() => {
   >
     <div class="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
       <div class="vt-reveal">
-        <h2 class="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] text-[#14111C] sm:text-[48px]">
+        <h2 class="text-[34px] font-semibold leading-[1.08] tracking-[-0.04em] text-[#101820] sm:text-[48px]">
           Tiga lapis pemeriksaan,
           <span class="block">satu skor.</span>
         </h2>
       </div>
 
       <div class="vt-reveal vt-d-1 md:max-w-[340px]">
-        <p class="text-[15px] leading-[1.65] text-[#4B4757]">
+        <p class="text-[15px] leading-[1.65] text-[#354B60]">
           Setiap lapis menangkap jenis kemiripan yang berbeda, lalu digabung menjadi satu skor yang bisa ditelusuri.
         </p>
       </div>

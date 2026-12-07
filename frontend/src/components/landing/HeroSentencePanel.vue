@@ -36,30 +36,30 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="relative" aria-hidden="true" @mouseleave="onLeavePanel">
-    <div class="absolute -top-6 left-1/2 z-10 -translate-x-1/2 w-[calc(100%-1rem)] rounded-[18px] bg-white px-4 py-2.5 sm:w-auto sm:whitespace-nowrap text-[12.5px] text-[#14111C] shadow-lift flex items-center transition-all duration-300">
+    <div class="absolute -top-6 left-1/2 z-10 -translate-x-1/2 w-[calc(100%-1rem)] rounded-xl border border-black/[0.06] bg-white px-4 py-2.5 sm:w-auto sm:whitespace-nowrap text-[12.5px] text-[#101820] shadow-[0_4px_20px_-6px_rgba(16,24,32,0.08)] flex items-center transition-all duration-300">
       <span class="transition-all duration-200">
         <strong class="font-semibold">{{ rows[hoverIdx].tag }}</strong> {{ rows[hoverIdx].detail }}
       </span>
     </div>
 
-    <div class="rounded-[30px] bg-white px-4 pb-4 pt-9 shadow-float transition-all duration-300">
+    <div class="rounded-xl border border-black/[0.06] bg-white px-4 pb-4 pt-9 shadow-[0_4px_20px_-6px_rgba(16,24,32,0.08)] transition-all duration-300">
       <div class="flex items-center justify-between px-2 pb-3">
-        <span class="text-[14px] font-semibold text-[#14111C]">Hasil per kalimat</span>
-        <span class="text-[11.5px] font-medium text-[#0F766E]">Sorot kalimat</span>
+        <span class="text-[14px] font-semibold text-[#101820]">Hasil per kalimat</span>
+        <span class="text-[11.5px] font-medium text-[#354B60]">Sorot kalimat</span>
       </div>
 
       <div class="space-y-1">
         <div
           v-for="(r, idx) in rows"
           :key="r.note"
-          class="flex items-center justify-between gap-4 rounded-[18px] px-3 py-3 text-left transition-all duration-200 cursor-pointer"
-          :class="hoverIdx === idx ? 'bg-[#E6F7F5]/80 scale-[1.01] shadow-sm' : 'even:bg-[#F2FAF8] hover:bg-[#E6F7F5]/40'"
+          class="flex items-center justify-between gap-4 rounded-xl px-3 py-3 text-left transition-all duration-200 cursor-pointer"
+          :class="hoverIdx === idx ? 'bg-[#F4F5F7] scale-[1.01] shadow-sm' : 'even:bg-[#F4F5F7]/50 hover:bg-[#F4F5F7]/75'"
           @mouseenter="onEnterRow(idx)"
         >
-          <p class="min-w-0 text-[13px] leading-[1.55] text-[#14111C]">
-            <span class="rounded-[6px] px-1 py-0.5 transition-colors" :class="r.mark">{{ r.text }}</span>
+          <p class="min-w-0 text-[13px] leading-[1.55] text-[#101820]">
+            <span class="rounded px-1 py-0.5 transition-colors" :class="r.mark">{{ r.text }}</span>
           </p>
-          <span class="hidden shrink-0 text-[12px] text-[#5E5A6B] sm:block tabular-nums">{{ r.note }}</span>
+          <span class="hidden shrink-0 text-[12px] text-[#354B60] sm:block tabular-nums">{{ r.note }}</span>
         </div>
       </div>
     </div>

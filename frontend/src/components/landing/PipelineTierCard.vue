@@ -26,29 +26,29 @@ const stepNumber = computed(() => `${String(props.tier.id + 1).padStart(2, "0")}
     :aria-pressed="isActive"
     class="group w-full cursor-pointer text-left transition-[flex-grow,transform,border-color] duration-300 ease-out"
     :class="isActive
-      ? 'md:flex-[1.95] md:h-[460px] rounded-[22px] border border-[#D5ECE8] bg-white p-5 sm:p-6 shadow-[0_28px_64px_-20px_rgba(15,118,110,0.16)] flex flex-col justify-between'
-      : 'md:flex-[0.88] md:h-[360px] rounded-[20px] border border-[#E8ECEB] bg-white p-6 shadow-[0_12px_32px_-16px_rgba(20,17,28,0.08)] flex flex-col justify-between hover:-translate-y-1 hover:border-[#CBE6E1] hover:shadow-float'"
+      ? 'md:flex-[1.95] md:h-[460px] rounded-xl border border-[#7394AC]/45 bg-white p-5 sm:p-6 shadow-[0_12px_32px_-12px_rgba(16,24,32,0.12)] flex flex-col justify-between'
+      : 'md:flex-[0.88] md:h-[360px] rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] flex flex-col justify-between hover:-translate-y-1 hover:border-[#7394AC]/55 hover:shadow-[0_8px_24px_-8px_rgba(16,24,32,0.10)]'"
   >
     <PipelineWaveArtwork v-if="isActive" :tier-id="tier.id" />
     <span
       v-else
-      class="text-[42px] font-light leading-none tracking-[-0.04em] text-[#E2EAE8] transition-colors group-hover:text-[#B5D6D0]"
+      class="text-[42px] font-light leading-none tracking-[-0.04em] text-[#7394AC]/45 transition-colors group-hover:text-[#7394AC]"
     >
       {{ stepNumber }}
     </span>
 
     <div v-if="isActive" class="mt-6">
-      <span class="text-[12px] font-semibold tracking-wide text-[#0F766E]">{{ tier.weight }}</span>
-      <h3 class="mt-2.5 text-[24px] font-medium leading-[1.15] tracking-[-0.03em] text-[#14111C] sm:text-[28px]">
+      <span class="text-[12px] font-semibold tracking-wide text-[#354B60]">{{ tier.weight }}</span>
+      <h3 class="mt-2.5 text-[24px] font-medium leading-[1.15] tracking-[-0.03em] text-[#101820] sm:text-[28px]">
         {{ tier.title }}
       </h3>
-      <p class="mt-3 text-[13.5px] leading-[1.6] text-[#5E5A6B]">
+      <p class="mt-3 text-[13.5px] leading-[1.6] text-[#354B60]">
         {{ tier.description }}
       </p>
     </div>
 
     <div v-else class="mt-8">
-      <h3 class="text-[15px] font-medium leading-[1.3] text-[#14111C]">
+      <h3 class="text-[15px] font-medium leading-[1.3] text-[#101820]">
         {{ tier.shortTitle }}
       </h3>
     </div>

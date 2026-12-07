@@ -16,7 +16,7 @@ declare module "vue-router" {
 }
 
 const routes: RouteRecordRaw[] = [
-  { path: "/", name: "landing", component: LandingView, meta: { title: "VeriText AI - Sistem Deteksi Plagiarisme Hybrid", backdrop: "home" } },
+  { path: "/", name: "landing", component: LandingView, meta: { title: "VeriText AI - Sistem Deteksi Plagiarisme Hybrid", backdrop: "nordic" } },
   { path: "/dashboard", name: "dashboard", component: () => import("../views/RingkasanView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Ringkasan - VeriText AI" } },
   { path: "/periksa", name: "periksa", component: () => import("../views/PeriksaView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Periksa Naskah - VeriText AI" } },
   { path: "/riwayat", name: "riwayat", component: () => import("../views/RiwayatView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Riwayat - VeriText AI" } },
