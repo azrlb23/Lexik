@@ -7,7 +7,9 @@ import { splitOverlapTokens } from "../../utils/textOverlap";
 const props = defineProps<{ selected: HeatmapAnnotation }>();
 const emit = defineEmits<{ (e: "preview-source", p: { title?: string; corpus_doc_id?: string; source_url?: string }): void }>();
 const showInitialSource = ref(false);
-watch(() => props.selected, () => { showInitialSource.value = false; });
+const expandOriginal = ref(false);
+const isLongOriginal = computed(() => (props.selected.text_snippet || "").length > 220);
+watch(() => props.selected, () => { showInitialSource.value = false; expandOriginal.value = false; });
 
 const pct = (v: number) => (v > 1 ? v : v * 100).toFixed(1).replace(".", ",");
 const isAiView = computed(() => props.selected.active_view === "AI" || props.selected.tier === "T3" || props.selected.color === "YELLOW");
@@ -28,10 +30,15 @@ const forensicTag = computed(() => {
 </script>
 
 <template>
-  <div class="mt-5 space-y-4 border-b border-[#E8ECEB] pb-5">
+  <div class="mt-4 space-y-4 border-b border-[#E8ECEB] pb-5">
     <div>
-      <p class="text-[13px] font-medium text-[#5E5A6B]">Kalimat di naskah Anda</p>
-      <p class="mt-1 text-[15px] leading-relaxed text-[#14111C]">{{ selected.text_snippet || "Kalimat terpilih" }}</p>
+      <div class="flex items-center justify-between gap-2">
+        <p class="text-[13px] font-medium text-[#5E5A6B]">Kalimat di naskah Anda</p>
+        <button v-if="isLongOriginal" type="button" class="cursor-pointer rounded text-[12.5px] font-medium text-[#0F766E] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="expandOriginal = !expandOriginal">
+          {{ expandOriginal ? "Ringkas" : "Selengkapnya" }}
+        </button>
+      </div>
+      <p class="mt-1.5 rounded-2xl border border-[#E8ECEB] bg-[#F8FAFC] p-3 text-[14px] leading-relaxed text-[#14111C]" :class="isLongOriginal && !expandOriginal ? 'line-clamp-3' : ''">{{ selected.text_snippet || "Kalimat terpilih" }}</p>
     </div>
 
     <div v-if="isResolved" class="rounded-2xl border border-[#CBE6E1] bg-[#EBF8F6] p-3.5">
