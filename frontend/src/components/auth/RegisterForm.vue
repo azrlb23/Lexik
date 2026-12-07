@@ -75,9 +75,9 @@ function handleSubmit() {
 
       <RegisterPasswordFields v-model:password="password" v-model:confirm-password="confirmPassword" :disabled="loading" />
 
-      <label class="flex min-h-[44px] w-full cursor-pointer select-none items-center space-x-2.5 text-[13.5px] leading-tight text-[#4B4757]">
-        <input id="reg-pdp" v-model="agreePDP" type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#0F766E]" />
-        <span>Saya menyetujui <router-link to="/ketentuan" class="font-medium text-[#0F766E] underline hover:text-[#115E59]" @click.stop>Ketentuan Layanan</router-link> dan <router-link to="/privasi" class="font-medium text-[#0F766E] underline hover:text-[#115E59]" @click.stop>Kebijakan Privasi</router-link> pemrosesan naskah.</span>
+      <label class="flex min-h-[44px] w-full cursor-pointer select-none items-center space-x-2.5 text-[13.5px] leading-tight text-[#354B60]">
+        <input id="reg-pdp" v-model="agreePDP" type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#354B60]" />
+        <span>Saya menyetujui <router-link to="/ketentuan" class="font-medium text-[#354B60] underline hover:text-[#101820]" @click.stop>Ketentuan Layanan</router-link> dan <router-link to="/privasi" class="font-medium text-[#354B60] underline hover:text-[#101820]" @click.stop>Kebijakan Privasi</router-link> pemrosesan naskah.</span>
       </label>
 
       <div class="flex items-center gap-3 pt-1">

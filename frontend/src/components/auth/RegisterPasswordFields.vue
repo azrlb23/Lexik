@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
 const passwordStrength = computed(() => {
   const p = props.password;
-  if (!p) return { score: 0, label: "Kosong", color: "bg-transparent", textColor: "text-[#5E5A6B]" };
+  if (!p) return { score: 0, label: "Kosong", color: "bg-transparent", textColor: "text-[#354B60]" };
   let score = 0;
   if (p.length >= 8) score++;
   if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
@@ -66,10 +66,10 @@ const isPasswordMismatch = computed(() => {
 
     <div v-if="password.length > 0" class="w-full space-y-1.5">
       <div class="flex items-center justify-between text-[12.5px]">
-        <span class="text-[#5E5A6B]">Kekuatan kata sandi</span>
+        <span class="text-[#354B60]">Kekuatan kata sandi</span>
         <span :class="['font-semibold', passwordStrength.textColor]">{{ passwordStrength.label }}</span>
       </div>
-      <div class="grid h-1.5 w-full grid-cols-3 gap-1.5 overflow-hidden rounded-full bg-[#E8ECEB]">
+      <div class="grid h-1.5 w-full grid-cols-3 gap-1.5 overflow-hidden rounded-full bg-black/[0.06]">
         <div :class="['rounded-full transition-all duration-300', passwordStrength.score >= 1 ? passwordStrength.color : 'bg-transparent']"></div>
         <div :class="['rounded-full transition-all duration-300', passwordStrength.score >= 2 ? passwordStrength.color : 'bg-transparent']"></div>
         <div :class="['rounded-full transition-all duration-300', passwordStrength.score >= 3 ? passwordStrength.color : 'bg-transparent']"></div>

@@ -88,8 +88,8 @@ async function handleSubmit() {
     :subtitle="isTokenMode ? 'Buat kata sandi baru minimal 8 karakter.' : 'Masukkan email, kode OTP 6-digit, dan sandi baru.'"
   >
     <div v-if="isSuccess" class="space-y-5">
-      <div class="border-b border-[#E8ECEB] pb-5 text-[14.5px] leading-[1.65] text-[#4B4757]">
-        <div class="text-[16px] font-semibold text-[#0F766E]">Kata sandi berhasil diperbarui</div>
+      <div class="border-b border-black/[0.06] pb-5 text-[14.5px] leading-[1.65] text-[#354B60]">
+        <div class="text-[16px] font-semibold text-[#354B60]">Kata sandi berhasil diperbarui</div>
         <p class="mt-1.5">Silakan masuk menggunakan kata sandi baru Anda.</p>
       </div>
       <router-link to="/login" class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold">
@@ -102,7 +102,7 @@ async function handleSubmit() {
         <span>{{ errorMessage }}</span>
         <button
           type="button"
-          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#14111C]/[0.05]"
+          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
           aria-label="Tutup pesan"
           @click="errorMessage = ''"
         >&times;</button>
@@ -125,8 +125,8 @@ async function handleSubmit() {
         class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50"
       >{{ isLoading ? "Menyimpan..." : "Simpan kata sandi baru" }}</button>
 
-      <div class="text-center text-[13.5px] text-[#5E5A6B]">
-        <router-link to="/forgot-password" class="font-medium text-[#0F766E] hover:underline">
+      <div class="text-center text-[13.5px] text-[#354B60]">
+        <router-link to="/forgot-password" class="font-medium text-[#354B60] hover:underline">
           Kirim ulang kode OTP atau pulihkan via Google
         </router-link>
       </div>

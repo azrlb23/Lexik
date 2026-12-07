@@ -71,11 +71,11 @@ onUnmounted(() => { if (timer) clearInterval(timer); });
       <button type="submit" :disabled="busy" class="vt-btn-dark inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50">
         {{ busy ? "Memeriksa..." : "Verifikasi" }}
       </button>
-      <div class="flex flex-col gap-1 text-[14px] text-[#4B4757] sm:flex-row sm:items-center sm:justify-between">
-        <button type="button" :disabled="cooldown > 0" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#0F766E] hover:underline disabled:cursor-not-allowed disabled:text-[#5E5A6B] disabled:no-underline" @click="resend">
+      <div class="flex flex-col gap-1 text-[14px] text-[#354B60] sm:flex-row sm:items-center sm:justify-between">
+        <button type="button" :disabled="cooldown > 0" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#354B60] hover:underline disabled:cursor-not-allowed disabled:text-[#354B60] disabled:no-underline" @click="resend">
           {{ cooldown > 0 ? `Kirim ulang kode (${cooldown} dtk)` : "Kirim ulang kode" }}
         </button>
-        <button type="button" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#5E5A6B] hover:underline" @click="switchAccount">Ganti email / Daftar ulang</button>
+        <button type="button" class="inline-flex min-h-[44px] cursor-pointer items-center font-medium text-[#354B60] hover:underline" @click="switchAccount">Ganti email / Daftar ulang</button>
       </div>
     </form>
   </AuthCard>

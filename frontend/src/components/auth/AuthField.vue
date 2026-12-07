@@ -32,12 +32,12 @@ const lineActive = computed(() => focused.value || props.invalid || props.modelV
       <label
         :for="id"
         class="select-none text-[13px] font-medium transition-colors duration-200"
-        :class="invalid ? 'text-[#B91C1C]' : focused ? 'text-[#0F766E]' : 'text-[#5E5A6B]'"
+        :class="invalid ? 'text-[#B91C1C]' : focused ? 'text-[#101820]' : 'text-[#354B60]'"
       >{{ label }}</label>
       <button
         v-if="revealable"
         type="button"
-        class="-my-3.5 -mr-1.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#5E5A6B] transition-colors hover:bg-[#14111C]/[0.05] hover:text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+        class="-my-3.5 -mr-1.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-[#101820]/[0.05] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         :aria-label="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
         :title="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
         @click.stop="revealed = !revealed"
@@ -62,16 +62,16 @@ const lineActive = computed(() => focused.value || props.invalid || props.modelV
       :inputmode="inputmode"
       :placeholder="placeholder"
       :disabled="disabled"
-      class="block w-full bg-transparent pb-3 pt-2 text-[16px] font-medium text-[#14111C] placeholder:text-[#6B6679] focus:outline-none disabled:opacity-60"
+      class="block w-full bg-transparent pb-3 pt-2 text-[16px] font-medium text-[#101820] placeholder:text-[#7394AC] focus:outline-none disabled:opacity-60"
       @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
       @focus="focused = true"
       @blur="focused = false"
     />
 
-    <div class="h-[2px] w-full rounded-full bg-[#14111C]/45"></div>
+    <div class="h-[2px] w-full rounded-full bg-[#101820]/35"></div>
     <div
       class="absolute bottom-0 left-0 h-[3px] rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
-      :class="[invalid ? 'bg-[#B91C1C]' : 'bg-[#0F766E]', lineActive ? 'w-full' : 'w-0']"
+      :class="[invalid ? 'bg-[#B91C1C]' : 'bg-[#354B60]', lineActive ? 'w-full' : 'w-0']"
     ></div>
   </div>
 </template>

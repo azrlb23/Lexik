@@ -53,11 +53,11 @@ async function handleSubmit() {
     :subtitle="['Masukkan email terdaftar untuk menerima kode OTP', '6-digit dan tautan pemulihan yang berlaku 1 jam.']"
   >
     <div v-if="isSuccess" class="space-y-5">
-      <div class="border-b border-[#E8ECEB] pb-5 text-[14.5px] leading-[1.65] text-[#4B4757]">
-        <div class="text-[16px] font-semibold text-[#0F766E]">Kode OTP dan tautan dikirim</div>
+      <div class="border-b border-black/[0.06] pb-5 text-[14.5px] leading-[1.65] text-[#354B60]">
+        <div class="text-[16px] font-semibold text-[#354B60]">Kode OTP dan tautan dikirim</div>
         <p class="mt-1.5">
           Kami mengirim kode OTP 6-digit dan tautan pemulihan ke
-          <strong class="font-semibold text-[#14111C]">{{ email }}</strong>. Periksa kotak masuk atau folder spam Anda.
+          <strong class="font-semibold text-[#101820]">{{ email }}</strong>. Periksa kotak masuk atau folder spam Anda.
         </p>
       </div>
 
@@ -82,7 +82,7 @@ async function handleSubmit() {
         <span>{{ errorMessage }}</span>
         <button
           type="button"
-          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#14111C]/[0.05]"
+          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
           aria-label="Tutup pesan"
           @click="errorMessage = ''"
         >&times;</button>
@@ -115,10 +115,10 @@ async function handleSubmit() {
         </button>
       </div>
 
-      <div class="flex items-center gap-3 text-[13px] text-[#5E5A6B]">
-        <span class="h-px flex-1 bg-[#E8ECEB]"></span>
+      <div class="flex items-center gap-3 text-[13px] text-[#354B60]">
+        <span class="h-px flex-1 bg-black/[0.06]"></span>
         <span>atau</span>
-        <span class="h-px flex-1 bg-[#E8ECEB]"></span>
+        <span class="h-px flex-1 bg-black/[0.06]"></span>
       </div>
 
       <GoogleAuthButton text="Pulihkan dengan Google" :disabled="isLoading" @click="handleGoogleReset" />

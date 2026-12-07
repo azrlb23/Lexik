@@ -25,8 +25,8 @@ defineEmits<{
     :title="iconOnly ? text : undefined"
     :class="
       iconOnly
-        ? 'h-[52px] w-[52px] shrink-0 rounded-full border border-[#E5E8EB] bg-white shadow-lift transition-all duration-200 hover:-translate-y-0.5 hover:shadow-float flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
-        : 'flex h-[52px] w-full cursor-pointer items-center justify-center space-x-2 rounded-full bg-[#EEF7F6] text-[14px] font-semibold text-[#14111C] transition-colors duration-200 hover:bg-[#E1F1EF] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1'
+        ? 'h-[52px] w-[52px] shrink-0 rounded-full border border-black/[0.06] bg-white shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
+        : 'flex h-[52px] w-full cursor-pointer items-center justify-center space-x-2 rounded-full border border-black/[0.06] bg-[#F4F5F7] text-[14px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#7394AC]/15 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1'
     "
   >
     <svg :class="iconOnly ? 'w-5 h-5 shrink-0' : 'w-4 h-4 shrink-0'" viewBox="0 0 24 24" aria-hidden="true">

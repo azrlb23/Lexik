@@ -76,10 +76,10 @@ onMounted(async () => {
   >
     <div v-if="isProcessing" class="flex items-center gap-4 py-4" role="status">
       <svg class="h-9 w-9 shrink-0 animate-spin motion-reduce:animate-none" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <circle cx="18" cy="18" r="15" stroke="#D5ECE8" stroke-width="4" />
-        <path d="M18 3 a15 15 0 0 1 15 15" stroke="#0F766E" stroke-width="4" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="15" stroke="black/[0.06]" stroke-width="4" />
+        <path d="M18 3 a15 15 0 0 1 15 15" stroke="#354B60" stroke-width="4" stroke-linecap="round" />
       </svg>
-      <p class="text-[14.5px] leading-[1.6] text-[#4B4757]">Memverifikasi sesi Google...</p>
+      <p class="text-[14.5px] leading-[1.6] text-[#354B60]">Memverifikasi sesi Google...</p>
     </div>
 
     <div v-else class="space-y-5">

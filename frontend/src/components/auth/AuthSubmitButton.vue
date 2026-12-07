@@ -23,8 +23,8 @@ withDefaults(defineProps<Props>(), {
     :title="iconOnly ? label : undefined"
     :class="
       iconOnly
-        ? 'vt-btn-dark h-[52px] w-[52px] shrink-0 rounded-full flex items-center justify-center cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
-        : 'vt-btn-dark flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1 sm:max-w-[190px]'
+        ? 'vt-btn-dark h-[52px] w-[52px] shrink-0 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'
+        : 'vt-btn-dark flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1 sm:max-w-[190px]'
     "
   >
     <template v-if="iconOnly">

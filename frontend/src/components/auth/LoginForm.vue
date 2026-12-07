@@ -68,11 +68,11 @@ function handleSubmit() {
       <AuthField id="login-password" v-model="password" label="Kata sandi" type="password" revealable autocomplete="current-password" placeholder="Masukkan kata sandi" :disabled="loading || isLockedOut" />
 
       <div class="flex w-full items-center justify-between text-[14px]">
-        <label class="flex min-h-[44px] cursor-pointer select-none items-center space-x-2 text-[#4B4757]">
-          <input v-model="rememberMe" type="checkbox" class="h-[18px] w-[18px] rounded accent-[#0F766E]" />
+        <label class="flex min-h-[44px] cursor-pointer select-none items-center space-x-2 text-[#354B60]">
+          <input v-model="rememberMe" type="checkbox" class="h-[18px] w-[18px] rounded accent-[#354B60]" />
           <span>Ingat sesi saya</span>
         </label>
-        <router-link to="/forgot-password" class="inline-flex min-h-[44px] items-center font-medium text-[#0F766E] hover:underline">Lupa sandi?</router-link>
+        <router-link to="/forgot-password" class="inline-flex min-h-[44px] items-center font-medium text-[#354B60] hover:underline">Lupa sandi?</router-link>
       </div>
 
       <div class="flex items-center gap-3">
