@@ -23,7 +23,7 @@ async function onPay() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-[1120px] px-5 pt-6 pb-20 sm:px-8 sm:pt-10">
+  <main class="mx-auto max-w-[1360px] px-4 pb-24 pt-5 font-['Helvetica_Neue',Helvetica,Inter,system-ui,sans-serif] text-[#101820] sm:px-6 sm:pt-7">
     <header class="flex flex-col gap-4 border-b border-black/[0.06] pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#101820] sm:text-[36px]">
