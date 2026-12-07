@@ -68,23 +68,26 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
             <p class="text-[12.5px] font-medium text-[#354B60]">{{ data?.category || "Perbandingan Naskah & Sumber" }}</p>
             <h2 id="src-preview-title" :title="data?.title || target?.title || ''" class="mt-0.5 truncate text-[19px] font-semibold leading-snug tracking-[-0.02em] text-[#101820]">{{ cleanSourceTitle(data?.title || target?.title) }}</h2>
           </div>
-          <button type="button" aria-label="Tutup pratinjau" class="vt-btn-light inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="emit('close')">
+          <button type="button" aria-label="Tutup pratinjau" class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="emit('close')">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
         </div>
 
         <div v-if="(sources || []).length > 1" class="mt-2.5 flex shrink-0 items-center gap-2">
-          <div class="flex shrink-0 items-center gap-1.5">
-            <button type="button" aria-label="Sumber sebelumnya" :disabled="currentSourceIdx <= 0" class="vt-btn-light inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#101820] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pickSourceAt(currentSourceIdx - 1)">
+          <div class="flex shrink-0 items-center gap-1">
+            <button type="button" aria-label="Sumber sebelumnya" :disabled="currentSourceIdx <= 0" class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:text-[#101820] disabled:cursor-not-allowed disabled:opacity-35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pickSourceAt(currentSourceIdx - 1)">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
             </button>
-            <button type="button" aria-label="Sumber berikutnya" :disabled="currentSourceIdx >= (sources || []).length - 1" class="vt-btn-light inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#101820] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pickSourceAt(currentSourceIdx + 1)">
+            <button type="button" aria-label="Sumber berikutnya" :disabled="currentSourceIdx >= (sources || []).length - 1" class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:text-[#101820] disabled:cursor-not-allowed disabled:opacity-35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pickSourceAt(currentSourceIdx + 1)">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
             </button>
           </div>
-          <select aria-label="Pilih sumber referensi" :value="currentSourceIdx" class="h-10 min-w-0 flex-1 cursor-pointer rounded-xl bg-[#F4F5F7] px-3 text-[13.5px] font-medium text-[#101820] transition-colors hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @change="pickSourceAt(Number(($event.target as HTMLSelectElement).value))">
-            <option v-for="(s, si) in sources" :key="si" :value="si">{{ si + 1 }}/{{ sources!.length }} · {{ cleanSourceTitle(s.title) }} ({{ s.contribution_pct }}%)</option>
-          </select>
+          <div class="relative min-w-0 flex-1">
+            <select aria-label="Pilih sumber referensi" :value="currentSourceIdx" class="h-10 w-full cursor-pointer appearance-none rounded-xl bg-[#F4F5F7] pl-3.5 pr-9 text-[13.5px] font-medium text-[#101820] transition-colors hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @change="pickSourceAt(Number(($event.target as HTMLSelectElement).value))">
+              <option v-for="(s, si) in sources" :key="si" :value="si">{{ si + 1 }}/{{ sources!.length }} · {{ cleanSourceTitle(s.title) }} ({{ s.contribution_pct }}%)</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </div>
         </div>
 
         <div v-if="loading" class="mt-4 grid min-h-[260px] flex-1 grid-cols-1 gap-4 md:grid-cols-2 animate-pulse" role="status" aria-label="Memuat perbandingan">
@@ -105,7 +108,7 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
             <p class="mb-2 shrink-0 text-[13px] font-semibold text-[#354B60]">Naskah Anda ({{ data.matched_highlights.length }})</p>
             <div class="flex-1 divide-y divide-black/[0.05] overflow-y-auto pr-1">
               <p v-if="!data.matched_highlights.length" class="text-[13.5px] text-[#354B60]">Tidak ada rincian kalimat tercatat.</p>
-              <button v-for="(m, idx) in data.matched_highlights" :key="idx" type="button" class="block w-full cursor-pointer border-l-2 py-2 pl-2.5 pr-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" :class="activeIdx === idx ? 'border-[#354B60] bg-[#F4F5F7]' : 'border-transparent hover:border-[#7394AC] hover:bg-[#F4F5F7]/60'" @click="jumpToMatch(idx)">
+              <button v-for="(m, idx) in data.matched_highlights" :key="idx" type="button" class="block w-full cursor-pointer border-l-2 py-2 pl-2.5 pr-1.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" :class="activeIdx === idx ? 'border-[#101820]' : 'border-transparent hover:border-[#7394AC]'" @click="jumpToMatch(idx)">
                 <div class="mb-1 flex items-center justify-between text-[12px] font-semibold text-[#354B60]">
                   <span>#{{ idx + 1 }}</span>
                   <span class="tabular-nums text-[#101820]">{{ ((m.similarity > 1 ? m.similarity : m.similarity * 100)).toFixed(0) }}%</span>
@@ -126,7 +129,7 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
               <p v-if="!data.full_text" class="text-[14px] italic text-[#354B60]">Teks lengkap tidak tersedia secara langsung dari situs eksternal; gunakan tautan di bawah untuk membuka sumber asli.</p>
               <p v-else class="whitespace-pre-wrap text-[14px] leading-[1.75] text-[#101820]">
                 <template v-for="(seg, si) in textSegments" :key="si">
-                  <mark v-if="seg.matchIdx !== null" :data-preview-match="seg.matchIdx" class="rounded px-1 py-0.5" :class="activeIdx === seg.matchIdx ? 'bg-[#FDBA74] ring-2 ring-[#354B60]' : 'bg-[#FEE2E2]'">{{ seg.text }}</mark>
+                  <mark v-if="seg.matchIdx !== null" :data-preview-match="seg.matchIdx" class="rounded-sm px-0.5 underline decoration-2 underline-offset-4" :class="activeIdx === seg.matchIdx ? 'bg-[#FEF3C7]/75 decoration-[#D97706]' : 'bg-[#F4F5F7] decoration-[#7394AC]/60'">{{ seg.text }}</mark>
                   <template v-else>{{ seg.text }}</template>
                 </template>
               </p>
