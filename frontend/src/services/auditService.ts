@@ -107,4 +107,11 @@ export const auditService = {
     triggerBlobDownload(res.data, MIME_TYPES[format], filename);
     return filename;
   },
+
+  async saveDocumentContent(reportId: string, html: string, changedText?: string) {
+    const res = await apiClient.put<{
+      data: { report_id: string; html: string; plagiarism_passed: boolean; ai_warning: boolean; ai_reason?: string | null };
+    }>(`/reports/${reportId}/document-content`, { html, changed_text: changedText || undefined }, { timeout: 90000 });
+    return res.data.data;
+  },
 };

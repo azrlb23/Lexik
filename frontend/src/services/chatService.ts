@@ -7,7 +7,7 @@ export type { ApplyParaphraseResponseData, ParaphraseResponseData, ParaphraseVar
 export const chatService = {
   async paraphrase(
     sentenceId: string,
-    mode: "SENTENCE" | "PARAGRAPH" | "FULL_PAGE" = "SENTENCE",
+    mode: "SENTENCE" | "PARAGRAPH" = "SENTENCE",
     preferredEngine: string = "auto"
   ) {
     const res = await apiClient.post<{ data: ParaphraseResponseData }>("/chat/paraphrase", {
@@ -21,13 +21,18 @@ export const chatService = {
   async applyParaphrase(
     sentenceId: string,
     selectedText: string,
-    mode: "SENTENCE" | "PARAGRAPH" | "FULL_PAGE" = "SENTENCE"
+    mode: "SENTENCE" | "PARAGRAPH" = "SENTENCE",
+    selectedHtml?: string
   ) {
-    const res = await apiClient.post<{ data: ApplyParaphraseResponseData }>("/chat/apply-paraphrase", {
+    const payload: Record<string, unknown> = {
       sentence_id: sentenceId,
       selected_text: selectedText,
       mode,
-    }, { timeout: 90000 });
+    };
+    if (selectedHtml !== undefined) payload.selected_html = selectedHtml;
+    const res = await apiClient.post<{ data: ApplyParaphraseResponseData }>("/chat/apply-paraphrase", payload, {
+      timeout: 90000,
+    });
     return res.data.data;
   },
 };

@@ -71,6 +71,7 @@ export interface AuditReport {
   generated_at: string;
   document_title?: string | null;
   document_text?: string | null;
+  document_html?: string | null;
   user_name?: string | null;
   coverage?: "FULL" | "QUICK" | "PARTIAL";
   coverage_note?: string | null;
