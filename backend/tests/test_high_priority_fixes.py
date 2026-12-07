@@ -65,10 +65,14 @@ def test_free_user_trial_exhausted_returns_402():
     assert exc.value.status_code == 402
 
 
-def test_free_user_full_page_still_premium_only():
-    with pytest.raises(HTTPException) as exc:
-        ai_quota.check_available(SimpleNamespace(role="FREE"), _wallet(trial=3), mode="FULL_PAGE")
-    assert exc.value.status_code == 403
+@pytest.mark.parametrize("role", ["FREE", "PREMIUM"])
+def test_full_page_rejected_with_422_for_any_user(role):
+    with pytest.raises(HTTPException) as exc_chk:
+        ai_quota.check_available(SimpleNamespace(role=role), _wallet(trial=3, balance=5), mode="FULL_PAGE")
+    assert exc_chk.value.status_code == 422
+    with pytest.raises(HTTPException) as exc_con:
+        ai_quota.consume(SimpleNamespace(role=role), _wallet(trial=3, balance=5), mode="FULL_PAGE")
+    assert exc_con.value.status_code == 422
 
 
 @pytest.mark.parametrize("body", [

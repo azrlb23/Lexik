@@ -14,13 +14,12 @@ from app.schemas.audit import AuditReportResponse, AuditVerificationResponse
 from app.schemas.common import APIResponse
 from app.services.annotated_pdf_service import build_annotated_pdf_response
 from app.services.document_export_service import build_revised_document_response
+from app.services.document_html_extractor import extract_initial_document_html
+from app.services.html_document_service import load_revised_html
 from app.services.report_coverage_view import apply_coverage
 from app.services.report_text_builder import build_structured_report_view
 from app.services.report_view_helper import (
-    build_report_pdf_response,
-    check_report_authorization,
-    attach_sentence_ids,
-    lookup_verification_data,
+    attach_sentence_ids, build_report_pdf_response, check_report_authorization, lookup_verification_data,
 )
 
 router = APIRouter(tags=["Reports & Verification"])
@@ -53,6 +52,7 @@ async def get_report(
         build_structured_report_view, report, data.heatmap_annotations, sentences
     )
     data.document_text = structured_text or data.document_text
+    data.document_html = load_revised_html(report.id) or await asyncio.to_thread(extract_initial_document_html, report)
     data.heatmap_annotations = aligned_annos
     apply_coverage(data, report)
     return APIResponse(message="Audit report retrieved", data=data)

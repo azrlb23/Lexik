@@ -249,10 +249,10 @@ async def test_chat_sentence_idor_returns_404():
 
 
 def test_ai_detector_delegates_to_gateway_and_default_model():
-    assert settings.GEMINI_MODEL == "gemini-3.8-flash"
+    assert settings.GEMINI_MODEL == "gemini-3.6-flash"
     detector = GeminiAIDetector(api_key="k", openrouter_key="")
     spans = [SentenceSpan(index=0, text="Kalimat uji yang cukup panjang.", start_char=0, end_char=31, word_count=5, is_citation=False)]
-    with patch.object(detector.gateway, "evaluate_sentences", return_value=({"ai_probability": 80.0, "suspicious_sentences": []}, "Gemini (gemini-3.8-flash)")) as mock_eval:
+    with patch.object(detector.gateway, "evaluate_sentences", return_value=({"ai_probability": 80.0, "suspicious_sentences": []}, "Gemini (gemini-3.6-flash)")) as mock_eval:
         res = detector.analyze_document("Kalimat uji yang cukup panjang.", spans)
     mock_eval.assert_called_once_with(spans)
     assert res.score_t3 > 0.0

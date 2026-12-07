@@ -43,14 +43,22 @@ def test_report_content_is_owner_only_even_for_admin():
     assert exc.value.status_code == 403
 
 
-def test_full_page_costs_half_a_token():
+def test_full_page_rejected_with_422():
+    from pydantic import ValidationError
+    from app.schemas.chat import ApplyParaphraseRequest, ParaphraseRequest
+
+    with pytest.raises(ValidationError):
+        ParaphraseRequest(sentence_id=uuid.uuid4(), mode="FULL_PAGE")
+    with pytest.raises(ValidationError):
+        ApplyParaphraseRequest(sentence_id=uuid.uuid4(), selected_text="Teks pengganti.", mode="FULL_PAGE")
     user = SimpleNamespace(role="PREMIUM")
     wallet = TokenWallet(balance=1, ai_trial_remaining=0, ai_chat_allowance_remaining=0)
-    assert ai_quota.consume(user, wallet, "FULL_PAGE") == (0, 0, 5, True)
-    assert ai_quota.consume(user, wallet, "FULL_PAGE") == (0, 0, 0, False)
-    with pytest.raises(HTTPException) as exc:
+    with pytest.raises(HTTPException) as exc_chk:
+        ai_quota.check_available(user, wallet, "FULL_PAGE")
+    assert exc_chk.value.status_code == 422 and "INVALID_PARAPHRASE_MODE" in exc_chk.value.detail
+    with pytest.raises(HTTPException) as exc_con:
         ai_quota.consume(user, wallet, "FULL_PAGE")
-    assert exc.value.status_code == 402
+    assert exc_con.value.status_code == 422 and "INVALID_PARAPHRASE_MODE" in exc_con.value.detail
 
 
 @pytest.mark.parametrize("junk", ["xxx", "asdf qwer zxcv", "lorem lorem lorem lorem lorem lorem lorem", "12345 67890 !!!! ???? 111"])

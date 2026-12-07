@@ -9,6 +9,8 @@ from app.api.v1.billing import router as billing_router
 from app.api.v1.chat_batch import router as chat_batch_router
 from app.api.v1.chat_paraphrase import router as chat_paraphrase_router
 from app.api.v1.documents import router as documents_router
+from app.api.v1.report_blocks_api import router as report_blocks_router
+from app.api.v1.report_editor import router as report_editor_router
 from app.api.v1.reports import router as reports_router
 from app.api.v1.source_preview import router as source_preview_router
 from app.api.v1.verify_invoice import router as verify_invoice_router
@@ -20,6 +22,8 @@ api_v1_router.include_router(auth_email_verify_router)
 api_v1_router.include_router(documents_router)
 api_v1_router.include_router(audits_router)
 api_v1_router.include_router(reports_router)
+api_v1_router.include_router(report_blocks_router)
+api_v1_router.include_router(report_editor_router)
 api_v1_router.include_router(source_preview_router)
 api_v1_router.include_router(billing_router)
 api_v1_router.include_router(admin_router)
