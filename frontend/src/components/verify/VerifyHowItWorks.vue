@@ -9,20 +9,20 @@ const steps = [
 </script>
 
 <template>
-  <div class="space-y-12 font-sans sm:space-y-16">
+  <div class="space-y-12 sm:space-y-16">
     <VerifyFlow />
 
-    <div class="grid gap-8 border-t border-[#E6ECEB] pt-10 md:grid-cols-3 md:gap-10">
+    <div class="grid gap-8 border-t border-black/[0.06] pt-10 md:grid-cols-3 md:gap-10">
       <div v-for="s in steps" :key="s.n" class="flex items-start gap-4 md:block">
-        <span class="shrink-0 text-[32px] font-light leading-none tracking-[-0.04em] text-[#0F766E]">{{ s.n }}</span>
+        <span class="shrink-0 text-[32px] font-light leading-none tracking-[-0.04em] text-[#354B60]">{{ s.n }}</span>
         <div class="md:mt-3">
-          <h3 class="text-[17px] font-semibold tracking-[-0.02em] text-[#14111C]">{{ s.title }}</h3>
-          <p class="mt-1.5 text-[14.5px] leading-[1.6] text-[#4B4757]">{{ s.desc }}</p>
+          <h3 class="text-[17px] font-semibold tracking-[-0.02em] text-[#101820]">{{ s.title }}</h3>
+          <p class="mt-1.5 text-[14.5px] leading-[1.6] text-[#354B60]">{{ s.desc }}</p>
         </div>
       </div>
     </div>
 
-    <p class="text-[13.5px] leading-[1.6] text-[#5E5A6B]">
+    <p class="text-[13.5px] leading-[1.6] text-[#354B60]">
       Setiap sertifikat dicocokkan menggunakan kode UUID 36 karakter dan ringkasan hash SHA-256 secara privat tanpa memasukkan naskah ke korpus publik.
     </p>
   </div>

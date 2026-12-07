@@ -14,16 +14,16 @@ function handleVerify() {
 </script>
 
 <template>
-  <div class="mx-auto max-w-[760px] font-sans">
-    <div class="flex flex-col items-stretch gap-2 rounded-[32px] bg-white p-2 pl-6 shadow-float transition-all duration-300 focus-within:ring-4 focus-within:ring-[#0F766E]/20 focus-within:shadow-2xl sm:flex-row sm:items-center sm:rounded-full">
+  <div class="mx-auto max-w-[760px]">
+    <div class="flex flex-col items-stretch gap-2 rounded-xl border border-black/[0.06] bg-white p-2 pl-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-all duration-300 focus-within:ring-2 focus-within:ring-[#354B60]/25 sm:flex-row sm:items-center sm:rounded-full">
       <div class="flex min-w-0 flex-grow items-center">
-        <VtIcon name="search" tone="current" class="mr-3 h-[18px] w-[18px] shrink-0 text-[#5E5A6B]" />
+        <VtIcon name="search" tone="current" class="mr-3 h-[18px] w-[18px] shrink-0 text-[#354B60]" />
         <input
           v-model="inputUuid"
           type="text"
           aria-label="Kode UUID sertifikat"
           placeholder="Tempel kode UUID sertifikat"
-          class="w-full min-w-0 border-0 bg-transparent py-3 pr-3 text-[15px] font-medium tracking-tight text-[#14111C] placeholder:text-[#5E5A6B] focus:outline-none"
+          class="w-full min-w-0 border-0 bg-transparent py-3 pr-3 text-[15px] font-medium tracking-tight text-[#101820] placeholder:text-[#7394AC] focus:outline-none"
           @keyup.enter="handleVerify"
         />
         <button
@@ -31,7 +31,7 @@ function handleVerify() {
           type="button"
           aria-label="Bersihkan input"
           @click="inputUuid = ''"
-          class="mr-2 cursor-pointer p-1 text-[18px] leading-none text-[#5E5A6B] transition-colors hover:text-[#14111C]"
+          class="mr-2 cursor-pointer p-1 text-[18px] leading-none text-[#354B60] transition-colors hover:text-[#101820]"
         >
           &times;
         </button>
@@ -41,13 +41,13 @@ function handleVerify() {
         type="button"
         :disabled="!inputUuid.trim() || loading"
         @click="handleVerify"
-        class="vt-btn-dark inline-flex h-[52px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-8 text-[14px] font-semibold disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#E6ECEB] disabled:text-[#5E5A6B] disabled:shadow-none"
+        class="inline-flex h-[52px] cursor-pointer items-center justify-center whitespace-nowrap rounded-full bg-[#101820] px-8 text-[14px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#EAECEF] disabled:text-[#354B60]/60"
       >
         {{ loading ? "Memvalidasi..." : "Verifikasi sertifikat" }}
       </button>
     </div>
 
-    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-[13px] leading-[1.6] text-[#5E5A6B]">
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-center text-[13px] leading-[1.6] text-[#354B60]">
       <span>Kode UUID ada di bawah sertifikat.</span>
     </div>
   </div>

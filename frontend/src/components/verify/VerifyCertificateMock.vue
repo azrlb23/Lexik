@@ -37,29 +37,29 @@ for (let y = 0; y < SIZE; y++) {
 
 <template>
   <div
-    class="w-[290px] -rotate-2 rounded-[28px] bg-white p-6 shadow-float lg:[transform:perspective(1200px)_rotateY(14deg)_rotateZ(-4deg)] transition-all duration-500 ease-out hover:rotate-0 hover:scale-105 hover:shadow-2xl animate-card-left cursor-pointer"
+    class="w-[290px] -rotate-2 rounded-2xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] lg:[transform:perspective(1200px)_rotateY(14deg)_rotateZ(-4deg)] transition-all duration-500 ease-out hover:rotate-0 hover:scale-105 hover:shadow-2xl animate-card-left cursor-pointer"
     aria-hidden="true"
   >
-    <div class="text-[12px] font-medium text-[#5E5A6B]">Sertifikat hasil audit orisinalitas</div>
-    <div class="mt-1 text-[15px] font-semibold text-[#14111C]">Naskah-Laporan-2026.pdf</div>
+    <div class="text-[12px] font-medium text-[#354B60]">Sertifikat hasil audit orisinalitas</div>
+    <div class="mt-1 text-[15px] font-semibold text-[#101820]">Naskah-Laporan-2026.pdf</div>
 
     <div class="mt-5 flex items-center justify-between gap-3">
       <div class="relative shrink-0 p-3">
         <svg class="h-[104px] w-[104px]" viewBox="0 0 17 17" shape-rendering="crispEdges">
-          <rect v-for="(c, i) in cells" :key="i" :x="c.x" :y="c.y" width="1" height="1" fill="#14111C" />
+          <rect v-for="(c, i) in cells" :key="i" :x="c.x" :y="c.y" width="1" height="1" fill="#101820" />
         </svg>
-        <span class="absolute left-0 top-0 h-5 w-5 rounded-tl-[8px] border-l-[3px] border-t-[3px] border-[#0F766E] animate-pulse"></span>
-        <span class="absolute right-0 top-0 h-5 w-5 rounded-tr-[8px] border-r-[3px] border-t-[3px] border-[#0F766E] animate-pulse"></span>
-        <span class="absolute bottom-0 left-0 h-5 w-5 rounded-bl-[8px] border-b-[3px] border-l-[3px] border-[#0F766E] animate-pulse"></span>
-        <span class="absolute bottom-0 right-0 h-5 w-5 rounded-br-[8px] border-b-[3px] border-r-[3px] border-[#0F766E] animate-pulse"></span>
+        <span class="absolute left-0 top-0 h-5 w-5 rounded-tl-lg border-l-[3px] border-t-[3px] border-[#354B60] animate-pulse"></span>
+        <span class="absolute right-0 top-0 h-5 w-5 rounded-tr-lg border-r-[3px] border-t-[3px] border-[#354B60] animate-pulse"></span>
+        <span class="absolute bottom-0 left-0 h-5 w-5 rounded-bl-lg border-b-[3px] border-l-[3px] border-[#354B60] animate-pulse"></span>
+        <span class="absolute bottom-0 right-0 h-5 w-5 rounded-br-lg border-b-[3px] border-r-[3px] border-[#354B60] animate-pulse"></span>
       </div>
       <div>
-        <div class="text-[38px] font-semibold leading-none tracking-[-0.05em] text-[#14111C] tabular-nums">88%</div>
-        <div class="mt-1 text-[12px] text-[#5E5A6B]">Skor orisinalitas</div>
+        <div class="text-[38px] font-semibold leading-none tracking-[-0.05em] text-[#101820] tabular-nums">88%</div>
+        <div class="mt-1 text-[12px] text-[#354B60]">Skor orisinalitas</div>
       </div>
     </div>
 
-    <div class="mt-5 rounded-[14px] bg-[#EBF8F6] px-3 py-2 font-mono text-[10.5px] leading-[1.5] text-[#4B4757] transition-colors hover:bg-[#D5ECE8]">
+    <div class="mt-5 rounded-xl bg-[#F4F5F7] px-3 py-2 font-mono text-[10.5px] leading-[1.5] text-[#354B60] transition-colors hover:bg-[#EAECEF]">
       8f2a91c4-b7e1-4d90-a35c-7e6189df0123
     </div>
   </div>
