@@ -40,18 +40,16 @@ async function onPay() {
       </div>
     </header>
 
-    <div class="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+    <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
       <div class="space-y-6 lg:col-span-7">
-        <div class="space-y-5 rounded-xl border border-black/[0.05] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-6">
-          <PackageCards :selected-id="selected.id" @choose="onChoose" />
-          <div class="border-t border-black/[0.05] pt-5">
-            <UnitPurchase :active="selected.id === 'pkg_tokens'" @choose="onChoose" />
-          </div>
+        <PackageCards :selected-id="selected.id" @choose="onChoose" />
+        <UnitPurchase :active="selected.id === 'pkg_tokens'" @choose="onChoose" />
+        <div class="border-t border-black/[0.06] pt-6">
+          <InvoiceList :invoices="p.invoices.value" />
         </div>
-        <InvoiceList :invoices="p.invoices.value" />
       </div>
 
-      <div class="lg:sticky lg:top-6 lg:col-span-5">
+      <div class="lg:col-span-5">
         <TokenInvoicePreview
           :target="selected"
           :user-name="authStore.user?.full_name || ''"

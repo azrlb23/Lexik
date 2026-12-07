@@ -23,43 +23,38 @@ const itemLabel = computed(() =>
 </script>
 
 <template>
-  <aside aria-label="Pratinjau faktur pembelian" class="rounded-xl border border-black/[0.05] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]">
-    <div class="flex items-start justify-between gap-4">
+  <aside aria-label="Pratinjau faktur pembelian" class="rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]">
+    <div class="flex items-baseline justify-between gap-4">
       <div>
-        <p class="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#354B60]">Pratinjau Faktur</p>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#354B60]">Pratinjau Faktur</p>
         <h2 class="mt-1 text-[24px] font-semibold tracking-[-0.03em] text-[#101820]">Invoice</h2>
-        <p class="mt-0.5 text-[12px] text-[#354B60]">
-          Referensi <span class="font-medium text-[#101820]">VT-TOPUP-{{ target.tokens }}T</span>
-        </p>
       </div>
-      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#101820] text-white" aria-hidden="true">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      </div>
+      <p class="text-[12px] text-[#354B60]">
+        Ref <span class="font-medium text-[#101820]">VT-TOPUP-{{ target.tokens }}T</span>
+      </p>
     </div>
 
-    <div class="mt-5 grid grid-cols-1 divide-y divide-black/[0.06] rounded-lg border border-black/[0.06] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-      <div class="p-3.5">
+    <div class="mt-5 grid grid-cols-1 gap-4 border-y border-black/[0.06] py-4 sm:grid-cols-2">
+      <div>
         <p class="text-[11px] font-medium text-[#354B60]">Ditagihkan ke</p>
         <p class="mt-1 truncate text-[13.5px] font-semibold text-[#101820]">{{ userName || "Pengguna VeriText" }}</p>
         <p class="truncate text-[12px] text-[#354B60]">{{ userEmail || "-" }}</p>
       </div>
-      <div class="p-3.5">
+      <div>
         <p class="text-[11px] font-medium text-[#354B60]">Tanggal &amp; Metode</p>
         <p class="mt-1 text-[13.5px] font-medium text-[#101820]">{{ todayLabel }}</p>
         <p class="text-[12px] text-[#354B60]">Midtrans Snap</p>
       </div>
     </div>
 
-    <div class="mt-4 overflow-hidden rounded-lg border border-black/[0.06]">
-      <div class="grid grid-cols-12 border-b border-black/[0.06] bg-[#F8F9FA] px-3.5 py-2 text-[11px] font-semibold text-[#354B60]">
+    <div class="mt-4">
+      <div class="grid grid-cols-12 border-b border-black/[0.06] pb-2 text-[11px] font-semibold text-[#354B60]">
         <span class="col-span-5">Item</span>
         <span class="col-span-2 text-right">QTY</span>
         <span class="col-span-2 text-right">Tarif</span>
         <span class="col-span-3 text-right">Total</span>
       </div>
-      <div class="grid grid-cols-12 items-center px-3.5 py-3 text-[12.5px] text-[#101820]">
+      <div class="grid grid-cols-12 items-center border-b border-black/[0.06] py-3.5 text-[12.5px] text-[#101820]">
         <div class="col-span-5 pr-2">
           <p class="font-semibold text-[#101820]">{{ itemLabel }}</p>
           <p class="text-[11.5px] text-[#354B60]">Kredit audit &amp; AI</p>
