@@ -11,6 +11,7 @@ import TokenGuide from "../components/token/TokenGuide.vue";
 const authStore = useAuthStore();
 const p = useTokenPurchase();
 const selected = ref<PurchaseTarget>(PACKAGES[1]);
+const bottomTab = ref<"history" | "guide">("history");
 
 function onChoose(next: PurchaseTarget) {
   selected.value = next;
@@ -37,9 +38,6 @@ async function onPay() {
       <div class="space-y-6 lg:col-span-7">
         <PackageCards :selected-id="selected.id" @choose="onChoose" />
         <UnitPurchase :active="selected.id === 'pkg_tokens'" @choose="onChoose" />
-        <div class="border-t border-black/[0.06] pt-6">
-          <InvoiceList :invoices="p.invoices.value" />
-        </div>
       </div>
 
       <div class="lg:col-span-5">
@@ -54,8 +52,23 @@ async function onPay() {
       </div>
     </div>
 
-    <div class="mt-12 border-t border-black/[0.06] pt-8">
-      <TokenGuide />
+    <div class="mt-10 border-t border-black/[0.06] pt-6">
+      <div class="mb-5 flex items-center gap-2">
+        <button
+          type="button"
+          class="h-8 cursor-pointer rounded-lg px-3.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          :class="bottomTab === 'history' ? 'vt-btn-dark' : 'vt-btn-light'"
+          @click="bottomTab = 'history'"
+        >Riwayat pembelian</button>
+        <button
+          type="button"
+          class="h-8 cursor-pointer rounded-lg px-3.5 text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          :class="bottomTab === 'guide' ? 'vt-btn-dark' : 'vt-btn-light'"
+          @click="bottomTab = 'guide'"
+        >Cara kerja token</button>
+      </div>
+      <InvoiceList v-if="bottomTab === 'history'" :invoices="p.invoices.value" />
+      <TokenGuide v-else />
     </div>
   </main>
 </template>

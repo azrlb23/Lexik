@@ -24,8 +24,7 @@ async function downloadReceipt(orderId: string) {
 </script>
 
 <template>
-  <section aria-labelledby="tagihan-judul">
-    <h3 id="tagihan-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Riwayat pembelian</h3>
+  <section aria-label="Riwayat pembelian">
     <p v-if="invoices.length === 0" class="py-8 text-center text-[13.5px] text-[#354B60]">Belum ada pembelian token.</p>
     <ul v-else class="mt-2 divide-y divide-black/[0.05]">
       <li v-for="i in invoices" :key="i.orderId" class="flex items-center justify-between gap-4 py-3.5">
