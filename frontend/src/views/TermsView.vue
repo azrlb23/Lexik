@@ -6,7 +6,7 @@ const sections = [
   },
   {
     title: "2. Skema Token & Token Cap",
-    body: "Biaya audit naskah dihitung dengan rumus min(5, ceil(Jumlah Kata / 2.500)) Token, sehingga naskah panjang seperti skripsi atau tesis dikenai batas maksimal 5 Token per audit. Setelah kuota trial habis, 1 Token bernilai 10x interaksi chat atau parafrase kalimat/paragraf, serta 1 Token per 2 halaman untuk parafrase batch halaman penuh.",
+    body: "Biaya audit naskah dihitung dengan rumus min(5, ceil(Jumlah Kata / 2.500)) Token, sehingga naskah panjang seperti skripsi atau tesis dikenai batas maksimal 5 Token per audit. Setelah kuota trial habis, 1 Token bernilai 10x interaksi parafrase kalimat atau paragraf.",
   },
   {
     title: "3. Transaksi Pembayaran Midtrans Snap",

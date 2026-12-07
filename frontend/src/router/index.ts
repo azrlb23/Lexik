@@ -11,18 +11,18 @@ declare module "vue-router" {
     roles?: string[];
     title?: string;
     isStandalone?: boolean;
-    backdrop?: "home" | "page" | "auth";
+    backdrop?: "home" | "page" | "auth" | "nordic";
   }
 }
 
 const routes: RouteRecordRaw[] = [
   { path: "/", name: "landing", component: LandingView, meta: { title: "VeriText AI - Sistem Deteksi Plagiarisme Hybrid", backdrop: "home" } },
-  { path: "/dashboard", name: "dashboard", component: () => import("../views/RingkasanView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Ringkasan - VeriText AI" } },
-  { path: "/periksa", name: "periksa", component: () => import("../views/PeriksaView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Periksa Naskah - VeriText AI" } },
-  { path: "/riwayat", name: "riwayat", component: () => import("../views/RiwayatView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Riwayat - VeriText AI" } },
-  { path: "/akun", name: "akun", component: () => import("../views/AkunView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Akun - VeriText AI" } },
+  { path: "/dashboard", name: "dashboard", component: () => import("../views/RingkasanView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Ringkasan - VeriText AI" } },
+  { path: "/periksa", name: "periksa", component: () => import("../views/PeriksaView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Periksa Naskah - VeriText AI" } },
+  { path: "/riwayat", name: "riwayat", component: () => import("../views/RiwayatView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Riwayat - VeriText AI" } },
+  { path: "/akun", name: "akun", component: () => import("../views/AkunView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Akun - VeriText AI" } },
   { path: "/asisten", redirect: "/dashboard" },
-  { path: "/audits/:id", name: "audit-detail", component: () => import("../views/AuditDetailView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Hasil Pemeriksaan - VeriText AI" } },
+  { path: "/audits/:id", name: "audit-detail", component: () => import("../views/AuditDetailView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Hasil Pemeriksaan - VeriText AI" } },
   { path: "/login", name: "login", component: () => import("../views/LoginView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Masuk Akun - VeriText AI" } },
   { path: "/register", name: "register", component: () => import("../views/RegisterView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Daftar Akun Baru - VeriText AI" } },
   { path: "/verifikasi-email", name: "verify-email", component: () => import("../views/VerifyEmailView.vue"), meta: { requiresAuth: true, isStandalone: true, backdrop: "auth", title: "Verifikasi Email - VeriText AI" } },
@@ -30,7 +30,7 @@ const routes: RouteRecordRaw[] = [
   { path: "/reset-password", name: "reset-password", component: () => import("../views/ResetPasswordView.vue"), meta: { isStandalone: true, backdrop: "auth", title: "Setel Ulang Sandi - VeriText AI" } },
   { path: "/auth/callback", name: "oauth-callback", component: () => import("../views/OAuthCallbackView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Autentikasi Akun - VeriText AI" } },
   { path: "/onboarding", name: "onboarding", component: () => import("../views/OnboardingView.vue"), meta: { guestOnly: true, isStandalone: true, backdrop: "auth", title: "Lengkapi Profil Akun - VeriText AI" } },
-  { path: "/billing", name: "billing", component: () => import("../views/TokenView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "page", title: "Token - VeriText AI" } },
+  { path: "/billing", name: "billing", component: () => import("../views/TokenView.vue"), meta: { requiresAuth: true, roles: ["FREE", "PREMIUM"], backdrop: "nordic", title: "Token - VeriText AI" } },
   { path: "/verify/:uuid?", name: "verify", component: () => import("../views/VerifyView.vue"), meta: { title: "Verifikasi Sertifikat QR - VeriText AI", backdrop: "page" } },
   { path: "/privasi", name: "privacy", component: () => import("../views/PrivacyView.vue"), meta: { title: "Kebijakan Privasi - VeriText AI", backdrop: "page" } },
   { path: "/ketentuan", name: "terms", component: () => import("../views/TermsView.vue"), meta: { title: "Ketentuan Layanan - VeriText AI", backdrop: "page" } },

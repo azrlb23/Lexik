@@ -4,6 +4,7 @@ import { useRoute } from "vue-router";
 import Navbar from "./components/Navbar.vue";
 import Footer from "./components/Footer.vue";
 import LandingBackdrop from "./components/landing/LandingBackdrop.vue";
+import NordicContourBackdrop from "./components/common/NordicContourBackdrop.vue";
 import { ToastContainer, WelcomeModal } from "./components/common";
 import { useAuthStore } from "./stores/auth";
 
@@ -27,7 +28,11 @@ const isStandalonePage = computed(() => {
 });
 
 const backdropVariant = computed(() => route.meta.backdrop);
-const isLanding = computed(() => Boolean(backdropVariant.value));
+const isNordic = computed(() => backdropVariant.value === "nordic");
+const isLanding = computed(() => Boolean(backdropVariant.value) && !isNordic.value);
+const landingVariant = computed<"home" | "page" | "auth" | undefined>(() =>
+  backdropVariant.value === "nordic" ? undefined : backdropVariant.value,
+);
 
 const isWelcomeOpen = computed(() => {
   return Boolean(authStore.welcomeName) && !isStandalonePage.value;
@@ -48,41 +53,34 @@ onMounted(() => {
 
 <template>
   <div
-    class="flex flex-col min-h-screen text-[#0B0F19] font-sans tracking-tight relative"
+    class="flex flex-col min-h-screen tracking-tight relative"
     :class="[
-      isLanding
-        ? 'bg-[#F2F2F4]'
-        : isStandalonePage
-          ? 'bg-white'
-          : 'bg-[linear-gradient(135deg,#E8F0FF_0%,#DDF4FF_55%,#EDE7FF_100%)]'
+      isNordic
+        ? `bg-white text-[#101820] font-['Helvetica_Neue',Helvetica,Inter,system-ui,sans-serif]`
+        : isLanding
+          ? 'bg-[#F2F2F4] text-[#0B0F19] font-sans'
+          : isStandalonePage
+            ? 'bg-white text-[#0B0F19] font-sans'
+            : 'bg-[#F6F7F9] text-[#0B0F19] font-sans'
     ]"
   >
-    <!-- Soft Ambient Aurora Radial Glows (GPU-accelerated with pointer-events-none) -->
-    <div
-      v-if="!isStandalonePage && !isLanding"
-      class="fixed inset-0 pointer-events-none z-0 overflow-hidden transform-gpu"
-      aria-hidden="true"
-    >
-      <div
-        class="absolute -top-[10%] -right-[5%] w-[600px] h-[600px] rounded-full bg-[#3B82F6] opacity-[0.32] blur-[100px] transform-gpu"
-      />
-      <div
-        class="absolute top-[35%] -left-[10%] w-[650px] h-[650px] rounded-full bg-[#22D3EE] opacity-[0.30] blur-[110px] transform-gpu"
-      />
-      <div
-        class="absolute top-[70%] -right-[5%] w-[600px] h-[600px] rounded-full bg-[#A78BFA] opacity-[0.30] blur-[100px] transform-gpu"
-      />
+    <LandingBackdrop v-if="isLanding" :variant="landingVariant" />
+    <NordicContourBackdrop v-if="isNordic" />
+    <div v-if="!isStandalonePage && !isLanding && !isNordic" class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+      <div class="absolute -top-[12%] -right-[6%] w-[560px] h-[560px] rounded-full bg-[#14B8A6] opacity-[0.16] blur-[110px]" />
+      <div class="absolute top-[32%] -left-[8%] w-[520px] h-[520px] rounded-full bg-[#38BDF8] opacity-[0.14] blur-[110px]" />
+      <div class="absolute top-[72%] -right-[4%] w-[480px] h-[480px] rounded-full bg-[#6366F1] opacity-[0.11] blur-[110px]" />
     </div>
-
-    <LandingBackdrop v-if="isLanding" :variant="backdropVariant" />
 
     <Navbar v-if="!isStandalonePage" />
     <main
-      :class="[
+      :class="
         isStandalonePage
           ? 'flex-grow min-h-screen p-0 relative z-10'
-          : 'flex-grow pt-[92px] relative z-10'
-      ]"
+          : isNordic
+            ? 'flex-grow pt-[82px] relative z-10'
+            : 'flex-grow pt-[92px] relative z-10'
+      "
     >
       <router-view v-slot="{ Component }">
         <Transition name="page" mode="out-in">

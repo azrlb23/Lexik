@@ -16,7 +16,7 @@ const faqs = [
   },
   {
     q: "Apa bedanya akun Gratis dan Premium?",
-    a: "Akun Gratis mendapat 5 token dan 3x trial AI. Premium mendukung naskah panjang, parafrase 3 mode, dan unduh PDF ber-QR.",
+    a: "Akun Gratis mendapat 5 token dan 3x trial AI. Premium mendukung naskah panjang, parafrase kalimat dan paragraf, dan unduh PDF ber-QR.",
   },
   {
     q: "Apakah deteksi AI akurat untuk bahasa Indonesia?",

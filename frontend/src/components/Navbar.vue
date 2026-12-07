@@ -19,6 +19,7 @@ const isScrolled = ref(false);
 const isGuest = computed(() => !authStore.isAuthenticated || authStore.user?.email_verified === false);
 const isAdmin = computed(() => authStore.isAuthenticated && (authStore.role === "ADMIN" || Boolean(authStore.isAdmin)));
 const isVerified = computed(() => authStore.user?.email_verified !== false);
+const isNordic = computed(() => route.meta.backdrop === "nordic");
 const navLinks = computed(() => getSegmentedNavLinks(authStore.isAuthenticated, authStore.role, isVerified.value));
 const menuLinks = computed(() => getAccountMenuLinks(authStore.role, isVerified.value));
 const displayName = computed(() => authStore.user?.full_name || "Pengguna");
@@ -63,25 +64,31 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="isMenuOpen" class="fixed inset-0 z-40 bg-[#14111C]/10 backdrop-blur-[2px] lg:hidden" aria-hidden="true" @click="closeMenu"></div>
 
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 select-none px-3 transition-all duration-300 sm:px-5" :class="isScrolled ? 'pt-3' : 'pt-0'">
+  <header
+    :class="isNordic
+      ? 'fixed inset-x-0 top-[3px] z-40 select-none border-b border-black/[0.06] bg-white'
+      : ['pointer-events-none fixed inset-x-0 top-0 z-50 select-none px-3 transition-all duration-300 sm:px-5', isScrolled ? 'pt-3' : 'pt-0']"
+  >
     <div
-      class="pointer-events-auto relative mx-auto w-full transition-all duration-300"
-      :class="isScrolled
-        ? 'max-w-[1120px] rounded-full border border-white/60 bg-white/70 px-5 shadow-[0_12px_32px_-10px_rgba(20,17,28,0.12)] backdrop-blur-md sm:px-6'
-        : 'max-w-[1180px] bg-transparent px-1 sm:px-2'"
+      :class="isNordic
+        ? 'mx-auto w-full max-w-[1360px] px-4 sm:px-6'
+        : ['pointer-events-auto relative mx-auto w-full transition-all duration-300', isScrolled
+          ? 'max-w-[1120px] rounded-full border border-white/60 bg-white/70 px-5 shadow-[0_12px_32px_-10px_rgba(20,17,28,0.12)] backdrop-blur-md sm:px-6'
+          : 'max-w-[1180px] bg-transparent px-1 sm:px-2']"
     >
-      <div class="flex items-center justify-between transition-[height] duration-300" :class="isScrolled ? 'h-[56px]' : 'h-[64px]'">
+      <div :class="isNordic ? 'flex h-14 items-center justify-between' : ['flex items-center justify-between transition-[height] duration-300', isScrolled ? 'h-[56px]' : 'h-[64px]']">
         <div class="flex items-center gap-6 lg:gap-8">
           <router-link
             :to="isGuest ? '/' : isAdmin ? '/admin' : '/dashboard'"
-            class="inline-flex h-10 flex-shrink-0 items-center rounded-full text-[19px] font-semibold tracking-[-0.03em] text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+            class="inline-flex h-10 flex-shrink-0 items-center rounded-full text-[19px] font-semibold tracking-[-0.03em] focus:outline-none focus-visible:ring-2"
+            :class="isNordic ? 'text-[#101820] focus-visible:ring-[#354B60]' : 'text-[#14111C] focus-visible:ring-[#0F766E]'"
             @click="closeMenu"
           >
-            VeriText <span class="ml-1 text-[#0F766E]">AI</span>
+            VeriText <span class="ml-1" :class="isNordic ? 'text-[#354B60]' : 'text-[#0F766E]'">AI</span>
           </router-link>
 
           <div class="hidden lg:flex items-center">
-            <NavLinks :links="navLinks" :is-active="isItemActive" />
+            <NavLinks :links="navLinks" :is-active="isItemActive" :flat="isNordic" />
           </div>
         </div>
 
