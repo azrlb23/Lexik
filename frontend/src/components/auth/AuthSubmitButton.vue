@@ -21,7 +21,7 @@ withDefaults(defineProps<Props>(), {
     :disabled="disabled"
     :aria-label="iconOnly ? (loading ? loadingLabel : label) : undefined"
     :title="iconOnly ? label : undefined"
-    :class="iconOnly ? 'vt-btn-dark h-10 w-[52px] shrink-0 rounded-lg flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50' : 'vt-btn-dark flex h-10 w-full cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1 sm:max-w-[190px]'"
+    :class="iconOnly ? 'vt-btn-dark h-10 w-10 shrink-0 rounded-full flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50' : 'vt-btn-dark flex h-10 w-full cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1 sm:max-w-[190px]'"
   >
     <template v-if="iconOnly">
       <svg v-if="loading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" aria-hidden="true">

@@ -45,8 +45,8 @@ import { DOODLES } from './nordicDoodles'
       viewBox="0 0 24 24"
       fill="none"
       stroke="#354B60"
-      stroke-opacity="0.14"
-      stroke-width="1"
+      stroke-opacity="0.16"
+      stroke-width="1.8"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
