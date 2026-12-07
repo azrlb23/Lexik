@@ -58,7 +58,7 @@ async function handleLogoutAll() {
         value="••••••••••••"
         disabled
         aria-label="Kata sandi tersembunyi"
-        class="h-8 flex-1 rounded-lg border border-black/[0.06] bg-[#F8F9FA] px-2.5 text-[13px] tracking-widest text-[#354B60]"
+        class="h-9 flex-1 border-0 border-b border-black/[0.08] bg-transparent px-0 text-[14px] tracking-widest text-[#354B60]"
       />
       <button type="button" class="cursor-pointer text-[12.5px] font-medium text-[#354B60] hover:text-[#101820]" @click="editing = true">
         Ubah kata sandi

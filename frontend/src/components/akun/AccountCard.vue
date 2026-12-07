@@ -40,7 +40,7 @@ async function saveName() {
     <p class="mt-0.5 text-[12.5px] text-[#354B60]">{{ planLabel }} · Bergabung {{ joinedLabel }}</p>
 
     <form class="mt-4 border-t border-dotted border-black/[0.12] pt-4" @submit.prevent="saveName">
-      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label for="akun-nama" class="block text-[12px] font-medium text-[#354B60]">Nama lengkap</label>
           <input
@@ -48,7 +48,7 @@ async function saveName() {
             v-model="name"
             type="text"
             autocomplete="name"
-            class="mt-1 h-8 w-full rounded-lg border border-black/[0.1] bg-white px-2.5 text-[13px] text-[#101820] focus:border-[#101820] focus:outline-none"
+            class="mt-1 h-9 w-full border-0 border-b border-black/[0.14] bg-transparent px-0 text-[14px] text-[#101820] transition-colors focus:border-[#101820] focus:outline-none"
           />
         </div>
         <div>
@@ -57,7 +57,7 @@ async function saveName() {
             :value="authStore.user?.email || ''"
             type="email"
             disabled
-            class="mt-1 h-8 w-full rounded-lg border border-black/[0.06] bg-[#F8F9FA] px-2.5 text-[13px] text-[#354B60]"
+            class="mt-1 h-9 w-full border-0 border-b border-black/[0.08] bg-transparent px-0 text-[14px] text-[#354B60]"
           />
         </div>
       </div>
