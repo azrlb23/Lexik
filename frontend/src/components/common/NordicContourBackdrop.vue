@@ -44,9 +44,9 @@ import { DOODLES } from './nordicDoodles'
       :style="{ top: d.top, left: d.left, right: d.right, width: `${d.size}px`, height: `${d.size}px`, transform: `rotate(${d.rotate}deg)` }"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#101820"
-      stroke-opacity="0.065"
-      stroke-width="1.35"
+      stroke="#354B60"
+      stroke-opacity="0.14"
+      stroke-width="1"
       stroke-linecap="round"
       stroke-linejoin="round"
     >
