@@ -13,12 +13,8 @@ const p = useTokenPurchase();
 </script>
 
 <template>
-  <div class="mx-auto max-w-[1360px] px-4 pb-24 pt-5 font-sans sm:px-6 sm:pt-7">
-    <div class="mb-6 max-w-4xl">
-      <h1 class="text-[24px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#14111C] sm:text-[28px]">
-        Bayar yang Anda pakai, tanpa langganan.
-      </h1>
-    </div>
+  <div class="mx-auto max-w-[1360px] px-4 pb-24 pt-5 font-['Helvetica_Neue',Helvetica,Inter,system-ui,sans-serif] text-[#101820] sm:px-6 sm:pt-7">
+    <h1 class="mb-4 text-[20px] font-semibold tracking-[-0.02em] text-[#101820]">Token &amp; Paket</h1>
     <div class="space-y-8">
       <BalanceHero :balance="authStore.tokenBalance" :role="authStore.role" />
       <PackageCards @choose="(t) => (p.target.value = t)" />

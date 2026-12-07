@@ -34,35 +34,35 @@ async function removeAccount() {
 </script>
 
 <template>
-  <section class="rounded-[32px] bg-white p-7 shadow-float sm:p-9" aria-labelledby="hapus-judul">
+  <section aria-labelledby="hapus-judul">
     <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
       <div class="max-w-xl">
-        <h2 id="hapus-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Hapus akun</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">
+        <h2 id="hapus-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Hapus akun</h2>
+        <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">
           Akun, seluruh naskah, laporan, dan riwayat parafrase dihapus permanen. Sisa token tidak dapat dikembalikan.
         </p>
       </div>
       <button
         type="button"
-        class="inline-flex h-12 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FEE2E2] px-7 text-[15px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+        class="inline-flex h-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FEE2E2] px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         @click="open = true"
       >Hapus akun saya</button>
     </div>
 
-    <div v-if="open" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#14111C]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">
-      <div ref="modalRef" tabindex="-1" class="w-full max-w-md rounded-[32px] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
-        <h3 id="hapus-konfirmasi" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Yakin menghapus akun?</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#4B4757]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
+    <div v-if="open" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">
+      <div ref="modalRef" tabindex="-1" class="w-full max-w-md rounded-2xl bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
+        <h3 id="hapus-konfirmasi" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Yakin menghapus akun?</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
         <div class="mt-6 space-y-4">
           <AuthField id="hapus-ketik" v-model="typed" label="Ketik HAPUS" />
           <AuthField id="hapus-sandi" v-model="password" type="password" label="Kata sandi akun (kosongkan jika login Google tanpa sandi)" />
         </div>
         <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" class="vt-btn-light inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold" @click="open = false">Batal</button>
+          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold" @click="open = false">Batal</button>
           <button
             type="button"
             :disabled="!confirmed || busy"
-            class="vt-btn-dark inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-[15px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+            class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             @click="removeAccount"
           >{{ busy ? "Menghapus..." : "Hapus permanen" }}</button>
         </div>

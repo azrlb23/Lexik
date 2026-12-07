@@ -10,27 +10,24 @@ const perToken = (p: { price: number; tokens: number }) => rupiah(Math.round(p.p
     <article
       v-for="p in PACKAGES"
       :key="p.id"
-      class="flex flex-col rounded-[28px] border border-white/80 bg-white/85 p-6 backdrop-blur-sm transition-all duration-200 hover:bg-white sm:p-7"
-      :class="p.featured
-        ? 'shadow-[0_16px_36px_-12px_rgba(20,17,28,0.12)]'
-        : 'shadow-[0_12px_32px_-12px_rgba(20,17,28,0.08)]'"
+      class="flex flex-col rounded-xl border border-black/[0.05] bg-white p-6 shadow-[0_1px_4px_rgba(16,24,32,0.04)] transition-all duration-200 sm:p-7"
     >
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-[17px] font-semibold tracking-[-0.02em]" :class="p.featured ? 'text-[#0F766E]' : 'text-[#14111C]'">
+        <h3 class="text-[17px] font-semibold tracking-[-0.02em]" :class="p.featured ? 'text-[#354B60]' : 'text-[#101820]'">
           {{ p.name }}
         </h3>
-        <span v-if="p.featured" class="text-[12px] font-semibold text-[#0F766E]">Rekomendasi</span>
+        <span v-if="p.featured" class="text-[12px] font-semibold text-[#354B60]">Rekomendasi</span>
       </div>
-      <p class="mt-4 text-[48px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-[#14111C] sm:text-[54px]">
-        {{ p.tokens }}<span class="ml-2 text-[17px] font-medium tracking-normal" :class="p.featured ? 'text-[#0F766E]' : 'text-[#5E5A6B]'">token</span>
+      <p class="mt-4 text-[48px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-[#101820] sm:text-[54px]">
+        {{ p.tokens }}<span class="ml-2 text-[17px] font-medium tracking-normal" :class="p.featured ? 'text-[#354B60]' : 'text-[#7394AC]'">token</span>
       </p>
-      <p class="mt-3 text-[14.5px] leading-relaxed text-[#4B4757]">{{ p.note }}</p>
-      <p class="mt-auto pt-6 text-[24px] font-semibold tracking-[-0.03em] tabular-nums text-[#14111C]">{{ rupiah(p.price) }}</p>
-      <p class="text-[13px] text-[#5E5A6B]">{{ perToken(p) }} per token</p>
+      <p class="mt-3 text-[14.5px] leading-relaxed text-[#354B60]">{{ p.note }}</p>
+      <p class="mt-auto pt-6 text-[24px] font-semibold tracking-[-0.03em] tabular-nums text-[#101820]">{{ rupiah(p.price) }}</p>
+      <p class="text-[13px] text-[#354B60]">{{ perToken(p) }} per token</p>
       <button
         type="button"
-        class="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[14.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
-        :class="p.featured ? 'vt-btn-dark shadow-[0_10px_24px_-8px_rgba(17,14,24,0.38)]' : 'vt-btn-light'"
+        class="mt-5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[14.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+        :class="p.featured ? 'vt-btn-dark shadow-[0_10px_24px_-8px_rgba(16,24,32,0.38)]' : 'vt-btn-light'"
         @click="$emit('choose', { id: p.id, name: `Paket ${p.name}`, tokens: p.tokens, price: p.price })"
       >Pilih {{ p.name }}</button>
     </article>

@@ -35,15 +35,8 @@ async function handleStartAudit(payload: { file: File; depth: "FULL" | "TIER1_ON
 </script>
 
 <template>
-  <div ref="sectionRef" class="vt-section mx-auto max-w-[1360px] px-4 pb-16 pt-5 font-sans sm:px-6 sm:pt-7" :class="{ 'is-visible': isVisible }">
-    <div class="vt-reveal mb-5 max-w-4xl">
-      <h1 class="text-[24px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#14111C] sm:text-[28px]">
-        Unggah naskah, kami periksa.
-      </h1>
-      <p class="mt-1.5 max-w-[540px] text-[14.5px] leading-[1.6] text-[#4B4757]">
-        Hasilnya berupa laporan per kalimat yang bisa Anda telusuri dan perbaiki langsung.
-      </p>
-    </div>
+  <div ref="sectionRef" class="vt-section mx-auto max-w-[1360px] px-4 pb-16 pt-5 font-['Helvetica_Neue',Helvetica,Inter,system-ui,sans-serif] text-[#101820] sm:px-6 sm:pt-7" :class="{ 'is-visible': isVisible }">
+    <h1 class="mb-4 text-[20px] font-semibold tracking-[-0.02em] text-[#101820]">Periksa Naskah</h1>
 
     <div class="vt-reveal vt-d-1">
       <UploadDropzone :is-uploading="isUploading" :token-balance="authStore.tokenBalance" @start-audit="handleStartAudit" @topup="router.push('/billing')" />

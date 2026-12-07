@@ -23,36 +23,36 @@ const words = () => (props.estimate ? props.estimate.word_count.toLocaleString("
 
 <template>
   <div class="lg:sticky lg:top-28">
-    <div class="text-[13px] font-medium text-[#5E5A6B]">Ringkasan</div>
-    <p class="mt-1 truncate text-[17px] font-semibold tracking-[-0.015em] text-[#14111C]">{{ fileName || "Belum ada naskah dipilih" }}</p>
+    <div class="text-[13px] font-medium text-[#354B60]">Ringkasan</div>
+    <p class="mt-1 truncate text-[17px] font-semibold tracking-[-0.015em] text-[#101820]">{{ fileName || "Belum ada naskah dipilih" }}</p>
 
-    <div v-if="!fileName" class="mt-5 border-t border-[#E6ECEB] pt-5 text-[14px] leading-[1.6] text-[#4B4757]">
+    <div v-if="!fileName" class="mt-5 border-t border-black/[0.05] pt-5 text-[14px] leading-[1.6] text-[#354B60]">
       <p>Pilih atau tarik naskah di sebelah kiri untuk melihat estimasi kata dan biaya token.</p>
-      <p class="mt-3 text-[13px] font-medium text-[#0F766E]">Saldo Anda saat ini: {{ balance }} token.</p>
+      <p class="mt-3 text-[13px] font-medium text-[#354B60]">Saldo Anda saat ini: {{ balance }} token.</p>
     </div>
 
     <template v-else>
       <dl class="mt-6 space-y-3 text-[14.5px]">
         <div class="flex items-center justify-between">
-          <dt class="text-[#4B4757]">Jumlah kata</dt>
-          <dd class="font-semibold tabular-nums text-[#14111C]">{{ isEstimating ? "Menghitung..." : words() }}</dd>
+          <dt class="text-[#354B60]">Jumlah kata</dt>
+          <dd class="font-semibold tabular-nums text-[#101820]">{{ isEstimating ? "Menghitung..." : words() }}</dd>
         </div>
         <div class="flex items-center justify-between">
-          <dt class="text-[#4B4757]">Saldo token</dt>
-          <dd class="font-semibold tabular-nums text-[#14111C]">{{ balance }}</dd>
+          <dt class="text-[#354B60]">Saldo token</dt>
+          <dd class="font-semibold tabular-nums text-[#101820]">{{ balance }}</dd>
         </div>
         <div class="flex items-center justify-between">
-          <dt class="text-[#4B4757]">Biaya pemeriksaan</dt>
-          <dd class="font-semibold tabular-nums text-[#14111C]">{{ cost() === null ? "-" : "-" + cost() }}</dd>
+          <dt class="text-[#354B60]">Biaya pemeriksaan</dt>
+          <dd class="font-semibold tabular-nums text-[#101820]">{{ cost() === null ? "-" : "-" + cost() }}</dd>
         </div>
       </dl>
 
-      <div class="mt-5 border-t border-[#E6ECEB] pt-5">
-        <div class="text-[12.5px] text-[#5E5A6B]">Saldo setelah pemeriksaan</div>
-        <div class="mt-1 text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums" :class="insufficient() ? 'text-[#B91C1C]' : 'text-[#14111C]'">
-          {{ remaining() === null ? "-" : remaining() }} <span class="text-[15px] font-medium tracking-normal text-[#5E5A6B]">token</span>
+      <div class="mt-5 border-t border-black/[0.05] pt-5">
+        <div class="text-[12.5px] text-[#354B60]">Saldo setelah pemeriksaan</div>
+        <div class="mt-1 text-[36px] font-semibold leading-none tracking-[-0.04em] tabular-nums" :class="insufficient() ? 'text-[#B91C1C]' : 'text-[#101820]'">
+          {{ remaining() === null ? "-" : remaining() }} <span class="text-[15px] font-medium tracking-normal text-[#354B60]">token</span>
         </div>
-        <p class="mt-2 text-[12.5px] leading-[1.5] text-[#5E5A6B]">1 token untuk tiap 2.500 kata, maksimal 5 token per naskah.</p>
+        <p class="mt-2 text-[12.5px] leading-[1.5] text-[#354B60]">1 token untuk tiap 2.500 kata, maksimal 5 token per naskah.</p>
       </div>
 
       <p v-if="estimateError" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">{{ estimateError }}</p>
@@ -65,15 +65,15 @@ const words = () => (props.estimate ? props.estimate.word_count.toLocaleString("
         <button type="button" class="cursor-pointer font-semibold underline" @click="emit('topup')">Isi token</button>
       </p>
 
-      <label v-if="needsConsent" class="mt-4 flex min-h-[44px] cursor-pointer select-none items-center gap-2.5 text-[13.5px] leading-tight text-[#4B4757]">
-        <input type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#0F766E]" :checked="consent" @change="emit('update:consent', ($event.target as HTMLInputElement).checked)" />
+      <label v-if="needsConsent" class="mt-4 flex min-h-[44px] cursor-pointer select-none items-center gap-2.5 text-[13.5px] leading-tight text-[#354B60]">
+        <input type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#354B60]" :checked="consent" @change="emit('update:consent', ($event.target as HTMLInputElement).checked)" />
         <span>Setujui pemrosesan teks naskah untuk evaluasi AI.</span>
       </label>
 
       <button
         type="button"
         :disabled="!isReady"
-        class="vt-btn-dark mt-5 flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold shadow-[0_12px_28px_-8px_rgba(17,14,24,0.38)] disabled:cursor-not-allowed disabled:bg-none disabled:bg-[#E2F3F0] disabled:text-[#5E5A6B] disabled:shadow-[0_10px_24px_-8px_rgba(15,118,110,0.2)]"
+        class="mt-5 flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[15px] font-semibold text-[#F0F5F7] shadow-[0_12px_28px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F4F5F7] disabled:text-[#354B60] disabled:shadow-none"
         @click="emit('start')"
       >
         {{ isUploading ? "Mengunggah ke antrean..." : "Mulai periksa" }}

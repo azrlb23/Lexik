@@ -1,45 +1,80 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from "vue";
+
 export type RiwayatFilter = "ALL" | "SUCCESS" | "ACTIVE" | "FAILED";
 
-defineProps<{ filter: RiwayatFilter; query: string }>();
-defineEmits<{ (e: "update:filter", v: RiwayatFilter): void; (e: "update:query", v: string): void }>();
+defineProps<{ filter: RiwayatFilter }>();
+const emit = defineEmits<{ (e: "update:filter", v: RiwayatFilter): void }>();
 
-const options: { key: RiwayatFilter; label: string }[] = [
-  { key: "ALL", label: "Semua" },
-  { key: "SUCCESS", label: "Selesai" },
-  { key: "ACTIVE", label: "Diproses" },
-  { key: "FAILED", label: "Gagal" },
-];
+const options: { key: RiwayatFilter; label: string }[] = [{ key: "ALL", label: "Semua" }, { key: "SUCCESS", label: "Selesai" }, { key: "ACTIVE", label: "Diproses" }, { key: "FAILED", label: "Gagal" }];
+
+const open = ref(false);
+const rootRef = ref<HTMLElement | null>(null);
+
+function selectOption(v: RiwayatFilter) {
+  emit("update:filter", v);
+  open.value = false;
+}
+function onPointerDown(e: PointerEvent) {
+  if (open.value && rootRef.value && !rootRef.value.contains(e.target as Node)) open.value = false;
+}
+function onKeyDown(e: KeyboardEvent) {
+  if (open.value && e.key === "Escape") open.value = false;
+}
+onMounted(() => {
+  document.addEventListener("pointerdown", onPointerDown);
+  document.addEventListener("keydown", onKeyDown);
+});
+onUnmounted(() => {
+  document.removeEventListener("pointerdown", onPointerDown);
+  document.removeEventListener("keydown", onKeyDown);
+});
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 border-b border-[#E6ECEB] pb-0 lg:flex-row lg:items-end lg:justify-between">
-    <div class="flex gap-6 overflow-x-auto" role="tablist" aria-label="Saring status">
-      <button
-        v-for="o in options"
-        :key="o.key"
-        type="button"
-        role="tab"
-        :aria-selected="filter === o.key"
-        class="-mb-px shrink-0 cursor-pointer border-b-2 pb-3 text-[14px] font-semibold transition-colors focus:outline-none"
-        :class="filter === o.key ? 'border-[#0F766E] text-[#14111C]' : 'border-transparent text-[#5E5A6B] hover:text-[#14111C]'"
-        @click="$emit('update:filter', o.key)"
-      >{{ o.label }}</button>
-    </div>
-    <label class="relative mb-2 flex h-10 items-center gap-2.5 rounded-full border border-[#E6ECEB] bg-white/85 px-3.5 shadow-[0_2px_10px_-4px_rgba(20,17,28,0.06)] transition-colors focus-within:border-[#0F766E] focus-within:bg-white lg:w-72">
-      <span class="sr-only">Cari judul naskah</span>
-      <svg class="h-4 w-4 shrink-0 text-[#5E5A6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
+  <div ref="rootRef" class="relative inline-block">
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      :aria-expanded="open"
+      aria-label="Filter status pemeriksaan"
+      title="Filter status pemeriksaan"
+      class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#354B60] transition-colors duration-200 hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+      :class="open ? 'text-[#101820]' : ''"
+      @click="open = !open"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="4" x2="10" y2="4" />
+        <line x1="14" y1="4" x2="21" y2="4" />
+        <circle cx="12" cy="4" r="2" />
+        <line x1="3" y1="12" x2="8" y2="12" />
+        <line x1="12" y1="12" x2="21" y2="12" />
+        <circle cx="10" cy="12" r="2" />
+        <line x1="3" y1="20" x2="12" y2="20" />
+        <line x1="16" y1="20" x2="21" y2="20" />
+        <circle cx="14" cy="20" r="2" />
       </svg>
-      <input
-        :value="query"
-        type="search"
-        placeholder="Cari judul naskah..."
-        autocomplete="off"
-        class="block h-full w-full border-0 bg-transparent text-[14px] text-[#14111C] placeholder:text-[#5E5A6B]/80 outline-none"
-        @input="$emit('update:query', ($event.target as HTMLInputElement).value)"
-      />
-    </label>
+    </button>
+
+    <div
+      v-if="open"
+      role="dialog"
+      aria-label="Filter status pemeriksaan"
+      class="absolute right-0 top-full z-30 mt-2 w-[172px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]"
+    >
+      <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">Status pemeriksaan</p>
+      <div class="space-y-0.5" role="radiogroup" aria-label="Status pemeriksaan">
+        <button
+          v-for="o in options"
+          :key="o.key"
+          type="button"
+          role="radio"
+          :aria-checked="filter === o.key"
+          class="w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          :class="filter === o.key ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:bg-[#F4F5F7] hover:text-[#101820]'"
+          @click="selectOption(o.key)"
+        ><span>{{ o.label }}</span></button>
+      </div>
+    </div>
   </div>
 </template>
