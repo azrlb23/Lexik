@@ -1,35 +1,44 @@
 <script setup lang="ts">
 import { PACKAGES, rupiah, type PurchaseTarget } from "../../composables/useTokenPurchase";
 
-defineEmits<{ (e: "choose", t: PurchaseTarget): void }>();
-const perToken = (p: { price: number; tokens: number }) => rupiah(Math.round(p.price / p.tokens));
+defineProps<{ selectedId?: string }>();
+const emit = defineEmits<{ (e: "choose", t: PurchaseTarget): void }>();
 </script>
 
 <template>
-  <div class="grid gap-5 md:grid-cols-3">
-    <article
-      v-for="p in PACKAGES"
-      :key="p.id"
-      class="flex flex-col rounded-xl border border-black/[0.05] bg-white p-6 shadow-[0_1px_4px_rgba(16,24,32,0.04)] transition-all duration-200 sm:p-7"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <h3 class="text-[17px] font-semibold tracking-[-0.02em]" :class="p.featured ? 'text-[#354B60]' : 'text-[#101820]'">
-          {{ p.name }}
-        </h3>
-        <span v-if="p.featured" class="text-[12px] font-semibold text-[#354B60]">Rekomendasi</span>
-      </div>
-      <p class="mt-4 text-[48px] font-semibold leading-none tracking-[-0.05em] tabular-nums text-[#101820] sm:text-[54px]">
-        {{ p.tokens }}<span class="ml-2 text-[17px] font-medium tracking-normal" :class="p.featured ? 'text-[#354B60]' : 'text-[#7394AC]'">token</span>
-      </p>
-      <p class="mt-3 text-[14.5px] leading-relaxed text-[#354B60]">{{ p.note }}</p>
-      <p class="mt-auto pt-6 text-[24px] font-semibold tracking-[-0.03em] tabular-nums text-[#101820]">{{ rupiah(p.price) }}</p>
-      <p class="text-[13px] text-[#354B60]">{{ perToken(p) }} per token</p>
-      <button
-        type="button"
-        class="mt-5 inline-flex h-9 w-full cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
-        :class="p.featured ? 'vt-btn-dark shadow-[0_10px_24px_-8px_rgba(16,24,32,0.38)]' : 'vt-btn-light'"
-        @click="$emit('choose', { id: p.id, name: `Paket ${p.name}`, tokens: p.tokens, price: p.price })"
-      >Pilih {{ p.name }}</button>
-    </article>
-  </div>
+  <section aria-labelledby="paket-judul">
+    <div class="flex items-baseline justify-between gap-2">
+      <h2 id="paket-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Pilih paket token</h2>
+      <span class="text-[12.5px] text-[#354B60]">Lebih hemat untuk revisi rutin</span>
+    </div>
+    <div class="mt-3.5 grid gap-3 sm:grid-cols-3">
+      <article
+        v-for="pkg in PACKAGES"
+        :key="pkg.id"
+        class="relative flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition-colors duration-150"
+        :class="selectedId === pkg.id
+          ? 'border-[#101820] bg-[#F8F9FA]'
+          : 'border-black/[0.06] bg-white hover:border-black/[0.15]'"
+        @click="emit('choose', pkg)"
+      >
+        <div>
+          <div class="flex items-center justify-between gap-1.5">
+            <h3 class="text-[15px] font-semibold text-[#101820]">{{ pkg.name }}</h3>
+            <span v-if="pkg.featured" class="rounded-md bg-[#101820] px-2 py-0.5 text-[10.5px] font-semibold text-white">Populer</span>
+          </div>
+          <p class="mt-2.5 text-[24px] font-semibold tracking-[-0.03em] tabular-nums text-[#101820]">
+            {{ pkg.tokens }} <span class="text-[13px] font-normal text-[#354B60]">token</span>
+          </p>
+          <p class="mt-0.5 text-[14px] font-semibold tabular-nums text-[#354B60]">{{ rupiah(pkg.price) }}</p>
+          <p class="mt-2 text-[12.5px] leading-[1.45] text-[#354B60]">{{ pkg.note }}</p>
+        </div>
+        <button
+          type="button"
+          class="mt-4 h-9 w-full cursor-pointer rounded-lg text-[13px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          :class="selectedId === pkg.id ? 'vt-btn-dark' : 'vt-btn-light'"
+          @click.stop="emit('choose', pkg)"
+        >{{ selectedId === pkg.id ? "Dipilih" : "Pilih paket" }}</button>
+      </article>
+    </div>
+  </section>
 </template>
