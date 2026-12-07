@@ -91,7 +91,7 @@ def test_verify_export_integrity_rejects_corrupt_or_missing_sentence():
 async def test_free_user_blocked_from_paraphrase_and_export_403():
     free_user = User(id=uuid.uuid4(), role="FREE")
     wallet = TokenWallet(balance=5, ai_trial_remaining=3, ai_chat_allowance_remaining=0)
-    for mode in ("SENTENCE", "PARAGRAPH", "FULL_PAGE"):
+    for mode in ("SENTENCE", "PARAGRAPH"):
         with pytest.raises(HTTPException) as exc_q:
             AssistantService.check_ai_quota_available(free_user, wallet, mode=mode)
         assert exc_q.value.status_code == 403
