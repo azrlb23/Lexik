@@ -35,13 +35,9 @@ async function saveName() {
 </script>
 
 <template>
-  <section class="rounded-xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]">
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <div>
-        <h2 class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Akun</h2>
-        <p class="mt-0.5 text-[12.5px] text-[#354B60]">{{ planLabel }} · Bergabung {{ joinedLabel }}</p>
-      </div>
-    </div>
+  <section aria-labelledby="akun-profil-judul">
+    <h2 id="akun-profil-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Profil</h2>
+    <p class="mt-0.5 text-[12.5px] text-[#354B60]">{{ planLabel }} · Bergabung {{ joinedLabel }}</p>
 
     <form class="mt-4 border-t border-dotted border-black/[0.12] pt-4" @submit.prevent="saveName">
       <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
