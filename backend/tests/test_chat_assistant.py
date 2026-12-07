@@ -46,28 +46,25 @@ def test_consume_quota_free_trial():
     assert "CHAT_002" in exc.value.detail
 
 
-def test_consume_quota_premium_allowance_and_full_page():
+def test_consume_quota_premium_allowance_and_rejects_full_page():
     user = User(role="PREMIUM")
-    wallet = TokenWallet(balance=2, ai_trial_remaining=0, ai_chat_allowance_remaining=0)
-    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="CHAT")
-    assert (trial, bal, allow, deducted) == (0, 1, 9, True)
-
-    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="CHAT")
-    assert (trial, bal, allow, deducted) == (0, 1, 8, False)
-
-    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
-    assert (trial, bal, allow, deducted) == (0, 1, 3, False)
-
-    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
-    assert (trial, bal, allow, deducted) == (0, 0, 8, True)
-
-    trial, bal, allow, deducted = AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
-    assert (trial, bal, allow, deducted) == (0, 0, 3, False)
+    wallet = TokenWallet(balance=1, ai_trial_remaining=0, ai_chat_allowance_remaining=0)
+    assert AssistantService.consume_ai_quota(user, wallet, mode="SENTENCE") == (0, 0, 9, True)
+    assert AssistantService.consume_ai_quota(user, wallet, mode="PARAGRAPH") == (0, 0, 8, False)
+    for idx in range(8):
+        expected_allow = 7 - idx
+        mode = "SENTENCE" if idx % 2 == 0 else "PARAGRAPH"
+        assert AssistantService.consume_ai_quota(user, wallet, mode=mode) == (0, 0, expected_allow, False)
 
     with pytest.raises(HTTPException) as exc:
-        AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
+        AssistantService.consume_ai_quota(user, wallet, mode="SENTENCE")
     assert exc.value.status_code == 402
     assert "AUDIT_001" in exc.value.detail
+
+    with pytest.raises(HTTPException) as exc_fp:
+        AssistantService.consume_ai_quota(user, wallet, mode="FULL_PAGE")
+    assert exc_fp.value.status_code == 422
+    assert "INVALID_PARAPHRASE_MODE" in exc_fp.value.detail
 
 
 def test_paraphrase_without_ai_engine_returns_503_not_fake_variations():
@@ -126,3 +123,37 @@ def test_gateway_preferred_engine_ollama_before_gemini():
     assert text == "Jawaban Gemini"
     assert engine == "Gemini (gemini-mock)"
     assert call_order == ["ollama", "gemini"]
+
+
+def test_generate_paraphrase_auto_prefers_nemotron_and_respects_explicit_engines():
+    json_payload = json.dumps([
+        {"option_id": 1, "style": "Formal", "text": "Kajian ini menguji metode baru.", "predicted_score": 5.0},
+        {"option_id": 2, "style": "Ringkas & Padat", "text": "Riset ini menguji metode.", "predicted_score": 4.0},
+        {"option_id": 3, "style": "Analitis Ekspansif", "text": "Studi ini mengevaluasi pendekatan baru.", "predicted_score": 6.0},
+    ])
+    calls: list[str] = []
+    gemini = MagicMock(model="gemini-3.6-flash")
+    gemini.generate_text.side_effect = lambda _p: calls.append("gemini") or json_payload
+    deepseek = MagicMock(model="deepseek/deepseek-v4.1-flash", base_url="http://localhost:20128/v1")
+    deepseek.generate_text.side_effect = lambda _p: calls.append("deepseek") or json_payload
+    nemotron = MagicMock(model="nvidia/nemotron-3.5-lightning:free", base_url="https://openrouter.ai/api/v1")
+    nemotron.generate_text.side_effect = lambda _p: calls.append("nemotron") or json_payload
+    ollama = MagicMock(model="qwen2.5:7b")
+    ollama.generate_text.side_effect = lambda _p: calls.append("ollama") or json_payload
+
+    gw = DualEngineLLMGateway(
+        gemini_client=gemini, deepseek_client=deepseek, nemotron_client=nemotron,
+        ollama_client=ollama, strategy="gemini_first",
+    )
+
+    _, eng_auto = AssistantService.generate_paraphrase_variations("Teks uji.", gateway=gw, preferred_engine="auto")
+    assert eng_auto.startswith("Nemotron")
+    _, eng_empty = AssistantService.generate_paraphrase_variations("Teks uji.", gateway=gw, preferred_engine="")
+    assert eng_empty.startswith("Nemotron")
+    _, eng_gem = AssistantService.generate_paraphrase_variations("Teks uji.", gateway=gw, preferred_engine="gemini")
+    assert eng_gem.startswith("Gemini")
+    _, eng_oll = AssistantService.generate_paraphrase_variations("Teks uji.", gateway=gw, preferred_engine="ollama")
+    assert eng_oll.startswith("Ollama")
+    _, eng_ds = AssistantService.generate_paraphrase_variations("Teks uji.", gateway=gw, preferred_engine="deepseek")
+    assert eng_ds.startswith("DeepSeek")
+    assert calls == ["nemotron", "nemotron", "gemini", "ollama", "deepseek"]

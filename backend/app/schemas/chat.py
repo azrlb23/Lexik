@@ -10,7 +10,7 @@ def _norm_mode(value: object) -> object:
     return value.strip().upper() if isinstance(value, str) else value
 
 
-ParaphraseMode = Annotated[Literal["SENTENCE", "PARAGRAPH", "FULL_PAGE"], BeforeValidator(_norm_mode)]
+ParaphraseMode = Annotated[Literal["SENTENCE", "PARAGRAPH"], BeforeValidator(_norm_mode)]
 
 
 class ParaphraseVariation(BaseModel):
@@ -42,6 +42,7 @@ class ParaphraseResponse(BaseModel):
 class ApplyParaphraseRequest(BaseModel):
     sentence_id: uuid.UUID
     selected_text: str = Field(..., min_length=3, max_length=15000)
+    selected_html: Optional[str] = Field(default=None, max_length=30000)
     mode: ParaphraseMode = Field(default="SENTENCE")
 
 
@@ -52,5 +53,8 @@ class ApplyParaphraseResponse(BaseModel):
     new_similarity: float
     new_composite_score: float
     is_modified: bool = True
+    plagiarism_passed: bool = True
+    ai_warning: bool = False
+    ai_reason: Optional[str] = None
 
     model_config = ConfigDict(from_attributes=True)

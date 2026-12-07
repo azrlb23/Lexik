@@ -14,6 +14,7 @@ from app.schemas.audit import AuditVerificationResponse
 from app.schemas.common import APIResponse
 from app.services.pdf_certificate_service import clean_pdf_filename, generate_pdf_certificate
 from app.services.report_coverage_view import coverage_fields, ensure_certificate_allowed, mask_person_name
+from app.services.sentence_anno_matcher import build_sentence_match_index, match_sentence_id
 
 
 def _mask_filename(filename: str | None) -> str:
@@ -130,15 +131,14 @@ def _enrich_corpus_quote(item: dict) -> None:
 
 
 def attach_sentence_ids(annotations: list, sentences) -> list:
-    """Menambahkan sentence_id ke tiap anotasi berdasarkan rentang karakter agar parafrase dapat menargetkan kalimat."""
-    spans = sorted(((x.start_char, x.end_char, str(x.id)) for x in sentences), key=lambda t: t[0])
+    """Menambahkan sentence_id ke tiap anotasi berdasarkan kecocokan teks/rentang agar parafrase dapat menargetkan kalimat."""
+    sent_index = build_sentence_match_index(sentences)
     result = []
     for anno in annotations:
         item = dict(anno) if isinstance(anno, dict) else anno
         if isinstance(item, dict):
             if not item.get("sentence_id"):
-                start = int(item.get("start", 0))
-                hit = next((sid for lo, hi, sid in spans if lo <= start < max(hi, lo + 1)), None)
+                hit = match_sentence_id(item, sent_index)
                 if hit:
                     item["sentence_id"] = hit
             if item.get("tier") in ("T1", "T2") and not item.get("matched_source_text") and item.get("source_title"):

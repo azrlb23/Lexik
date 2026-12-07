@@ -90,4 +90,6 @@ def apply_paraphrase_update(
     return {
         "sentence_id": sentence.id, "current_text": sentence.current_text, "match_type": "RESOLVED_GREEN",
         "new_similarity": new_sim, "new_composite_score": new_comp, "is_modified": True,
+        "plagiarism_passed": True, "ai_warning": bool(signals),
+        "ai_reason": (signals[0][2] if signals else None),
     }

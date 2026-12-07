@@ -49,17 +49,21 @@ class AssistantService:
         cls, original_text: str, mode: str = "SENTENCE",
         gateway: DualEngineLLMGateway | None = None, preferred_engine: str = "auto", source_texts: list[str] | None = None,
     ) -> tuple[list[dict[str, Any]], str]:
-        if (preferred_engine or "").strip().lower() == "transformers":
+        pref = (preferred_engine or "").strip().lower()
+        if pref == "transformers":
             variations, active_engine = _try_local_paraphrase(original_text)
             if not variations:
                 raise HTTPException(status_code=503, detail=AI_UNAVAILABLE)
             return score_paraphrase_variations(original_text, variations, source_texts), active_engine
         gw = gateway or DualEngineLLMGateway()
+        effective_engine = (
+            "nemotron" if pref in ("", "auto") and getattr(gw, "nemotron", None) is not None else preferred_engine
+        )
         prompt = build_paraphrase_prompt(original_text, mode, source_texts)
         variations: list[dict[str, Any]] = []
         active_engine = "Synthesis Engine"
         try:
-            raw_text, engine_name = gw.generate_text_with_failover(prompt, preferred_engine=preferred_engine)
+            raw_text, engine_name = gw.generate_text_with_failover(prompt, preferred_engine=effective_engine)
             if raw_text and engine_name:
                 active_engine = engine_name
                 cleaned = raw_text.strip()
