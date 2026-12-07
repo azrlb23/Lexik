@@ -15,19 +15,19 @@ const cards = computed(() => {
   const redisOk = ok(props.health.redis_status);
   const workers = props.health.celery_workers ?? 0;
   const aiReady = dbOk && (workers > 0 || redisOk);
-  const workerTone = workers > 0 ? "text-[#0F766E]" : redisUnknown ? "text-[#5E5A6B]" : "text-[#B91C1C]";
+  const workerTone = workers > 0 ? "text-[#047857]" : redisUnknown ? "text-[#354B60]" : "text-[#B91C1C]";
 
   return [
     {
       label: "Basis data",
       value: dbUnknown ? "Tidak diketahui" : dbOk ? "Normal" : "Terganggu",
-      tone: dbUnknown ? "text-[#5E5A6B]" : dbOk ? "text-[#0F766E]" : "text-[#B91C1C]",
+      tone: dbUnknown ? "text-[#354B60]" : dbOk ? "text-[#047857]" : "text-[#B91C1C]",
       hint: `${(props.health.db_latency_ms || 0).toFixed(1).replace(".", ",")} ms`,
     },
     {
       label: "Redis & Cache",
       value: redisUnknown ? "Tidak diketahui" : redisOk ? "Normal" : "Terganggu",
-      tone: redisUnknown ? "text-[#5E5A6B]" : redisOk ? "text-[#0F766E]" : "text-[#B91C1C]",
+      tone: redisUnknown ? "text-[#354B60]" : redisOk ? "text-[#047857]" : "text-[#B91C1C]",
       hint: props.health.redis_mem_mb != null ? `${props.health.redis_mem_mb.toFixed(1).replace(".", ",")} MB memori` : "Broker & cache",
     },
     {
@@ -39,19 +39,19 @@ const cards = computed(() => {
     {
       label: "Mesin AI",
       value: dbUnknown && redisUnknown ? "Tidak diketahui" : aiReady ? "Aktif" : "Siaga",
-      tone: dbUnknown && redisUnknown ? "text-[#5E5A6B]" : aiReady ? "text-[#0F766E]" : "text-[#B45309]",
+      tone: dbUnknown && redisUnknown ? "text-[#354B60]" : aiReady ? "text-[#047857]" : "text-[#B45309]",
       hint: aiReady ? "Gateway LLM aktif" : "Menunggu layanan inti",
     },
     {
       label: "Pemeriksaan tercatat",
       value: num(props.health.total_audits),
-      tone: "text-[#14111C]",
+      tone: "text-[#101820]",
       hint: "Total audit tersimpan",
     },
     {
       label: "Dokumen pembanding",
       value: num(props.health.total_corpus_docs),
-      tone: "text-[#14111C]",
+      tone: "text-[#101820]",
       hint: `${num(props.health.total_vector_chunks)} potongan makna`,
     },
   ];
@@ -59,15 +59,21 @@ const cards = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-[32px] bg-white p-7 shadow-float sm:p-9" aria-labelledby="sehat-judul" :aria-busy="loading">
-    <h2 id="sehat-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#14111C]">Kondisi sistem</h2>
+  <section class="rounded-xl border border-black/[0.06] bg-white p-7 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-9" aria-labelledby="sehat-judul" :aria-busy="loading">
+    <h2 id="sehat-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Kondisi sistem</h2>
     <dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="c in cards" :key="c.label" class="rounded-[20px] border border-[#E8ECEB] bg-[#FAFBFB] p-5">
-        <dt class="text-[13px] font-medium text-[#5E5A6B]">{{ c.label }}</dt>
-        <dd class="mt-2 text-[22px] font-semibold tracking-[-0.03em] tabular-nums" :class="loading ? 'text-[#14111C]' : c.tone">
-          {{ loading ? "-" : c.value }}
-        </dd>
-        <p v-if="c.hint" class="mt-1 text-[13px] text-[#5E5A6B]">{{ c.hint }}</p>
+      <div v-for="c in cards" :key="c.label" class="rounded-xl border border-black/[0.06] bg-[#F4F5F7]/70 p-5">
+        <dt class="text-[13px] font-medium text-[#354B60]">{{ c.label }}</dt>
+        <template v-if="loading">
+          <dd class="mt-2 h-7 w-28 animate-pulse rounded bg-[#EAECEF]" />
+          <div class="mt-2 h-3.5 w-24 animate-pulse rounded bg-[#EAECEF]/70" />
+        </template>
+        <template v-else>
+          <dd class="mt-2 text-[22px] font-semibold tracking-[-0.03em] tabular-nums" :class="c.tone">
+            {{ c.value }}
+          </dd>
+          <p v-if="c.hint" class="mt-1 text-[13px] text-[#354B60]">{{ c.hint }}</p>
+        </template>
       </div>
     </dl>
   </section>
