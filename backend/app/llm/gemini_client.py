@@ -56,7 +56,12 @@ class GeminiFlashClient:
         return seen[:3]
 
     def _post_model(
-        self, model: str, payload: dict[str, Any], max_retries: int = 1, deadline: float | None = None
+        self,
+        model: str,
+        payload: dict[str, Any],
+        max_retries: int = 1,
+        deadline: float | None = None,
+        req_timeout_cap: float | None = None,
     ) -> dict[str, Any] | None:
         url = _ENDPOINT_FMT.format(model=model)
         headers = {"Content-Type": "application/json", "x-goog-api-key": self.api_key}
@@ -64,7 +69,8 @@ class GeminiFlashClient:
             remaining = (deadline - time.monotonic()) if deadline is not None else float(self.timeout_s)
             if remaining <= 0.5:
                 return None
-            req_timeout = min(float(self.timeout_s), remaining)
+            cap = min(float(self.timeout_s), req_timeout_cap) if req_timeout_cap is not None else float(self.timeout_s)
+            req_timeout = min(cap, remaining)
             try:
                 with httpx.Client(timeout=req_timeout) as client:
                     response = client.post(url, headers=headers, json=payload)
@@ -107,7 +113,7 @@ class GeminiFlashClient:
                 logger.warning("Gemini JSON parse gagal pada %s: %s", model, exc)
         return None
 
-    def generate_text(self, prompt: str, budget_s: float = 60.0) -> str | None:
+    def generate_text(self, prompt: str, budget_s: float = 25.0) -> str | None:
         if not self.api_key or not self.api_key.strip():
             return None
         deadline = time.monotonic() + budget_s
@@ -116,7 +122,7 @@ class GeminiFlashClient:
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": settings.LLM_MAX_OUTPUT_TOKENS},
         }
         for model in self._candidate_models():
-            data = self._post_model(model, payload, max_retries=0, deadline=deadline)
+            data = self._post_model(model, payload, max_retries=0, deadline=deadline, req_timeout_cap=12.0)
             if not data:
                 continue
             try:

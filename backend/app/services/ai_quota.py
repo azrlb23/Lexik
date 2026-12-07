@@ -4,18 +4,17 @@ from fastapi import HTTPException
 
 from app.models.wallet import TokenWallet
 
-PREMIUM_DETAIL = "PREMIUM_REQUIRED: Fitur parafrase hanya tersedia untuk akun Premium."
+INVALID_MODE_DETAIL = "INVALID_PARAPHRASE_MODE: Mode parafrase hanya mendukung SENTENCE dan PARAGRAPH."
 TRIAL_DETAIL = "CHAT_002: Batas kuota Trial AI Chatbot/Parafrase (3x) untuk Free User telah habis."
 TOKEN_DETAIL = "AUDIT_001: Saldo token tidak mencukupi."
 
 FREE_TRIAL_MODES = frozenset({"CHAT", "SENTENCE", "PARAGRAPH"})
 UNITS_PER_TOKEN = 10
-FULL_PAGE_UNITS = 5
 
 
 def units_for_mode(mode: str | None) -> int:
-    """Chat, kalimat, dan paragraf = 1 interaksi; satu halaman penuh = 5 (1 token untuk 2 halaman)."""
-    return FULL_PAGE_UNITS if (mode or "CHAT").strip().upper() == "FULL_PAGE" else 1
+    """Chat, kalimat, dan paragraf selalu dihitung 1 unit interaksi."""
+    return 1
 
 
 def _role(user) -> str:
@@ -24,9 +23,9 @@ def _role(user) -> str:
 
 def check_available(user, wallet: TokenWallet | None, mode: str = "CHAT") -> None:
     mode_upper = (mode or "CHAT").strip().upper()
+    if mode_upper not in FREE_TRIAL_MODES:
+        raise HTTPException(status_code=422, detail=INVALID_MODE_DETAIL)
     role = _role(user)
-    if mode_upper not in FREE_TRIAL_MODES and role == "FREE":
-        raise HTTPException(status_code=403, detail=PREMIUM_DETAIL)
     if ((wallet.ai_trial_remaining or 0) if wallet else 0) > 0:
         return
     if role == "FREE":
@@ -40,9 +39,9 @@ def check_available(user, wallet: TokenWallet | None, mode: str = "CHAT") -> Non
 def consume(user, wallet: TokenWallet, mode: str = "CHAT") -> tuple[int, int, int, bool]:
     """Memotong kuota: trial dulu, lalu jatah interaksi, lalu 1 token menambah 10 interaksi."""
     mode_upper = (mode or "CHAT").strip().upper()
+    if mode_upper not in FREE_TRIAL_MODES:
+        raise HTTPException(status_code=422, detail=INVALID_MODE_DETAIL)
     role = _role(user)
-    if mode_upper not in FREE_TRIAL_MODES and role == "FREE":
-        raise HTTPException(status_code=403, detail=PREMIUM_DETAIL)
     trial, balance, allowance = wallet.ai_trial_remaining or 0, wallet.balance or 0, wallet.ai_chat_allowance_remaining or 0
     if trial > 0:
         wallet.ai_trial_remaining = trial - 1

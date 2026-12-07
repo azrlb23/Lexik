@@ -67,21 +67,27 @@ class DualEngineLLMGateway:
 
     def _client_order(self, preferred_engine: str | None = None) -> list[tuple[Any, str]]:
         gemini_entry = (self.gemini, f"Gemini ({self.gemini.model})")
-        deepseek_entry = (self.deepseek, f"DeepSeek ({self.deepseek.model})")
         nemotron_entries = [(self.nemotron, f"Nemotron ({self.nemotron.model})")] if self.nemotron else []
+        same_openrouter = (
+            self.nemotron is not None
+            and getattr(self.deepseek, "base_url", None) == "https://openrouter.ai/api/v1"
+            and getattr(self.nemotron, "base_url", None) == "https://openrouter.ai/api/v1"
+            and self.deepseek.model == self.nemotron.model
+        )
+        deepseek_entries = [] if same_openrouter else [(self.deepseek, f"DeepSeek ({self.deepseek.model})")]
         ollama_entry = (self.ollama, f"Ollama ({self.ollama.model})")
         overrides = {
-            "ollama": [ollama_entry, gemini_entry, deepseek_entry, *nemotron_entries],
-            "gemini": [gemini_entry, deepseek_entry, *nemotron_entries, ollama_entry],
-            "deepseek": [deepseek_entry, *nemotron_entries, gemini_entry, ollama_entry],
-            "nemotron": [*nemotron_entries, deepseek_entry, gemini_entry, ollama_entry],
+            "ollama": [ollama_entry, gemini_entry, *deepseek_entries, *nemotron_entries],
+            "gemini": [gemini_entry, *deepseek_entries, *nemotron_entries, ollama_entry],
+            "deepseek": [*deepseek_entries, *nemotron_entries, gemini_entry, ollama_entry],
+            "nemotron": [*nemotron_entries, *deepseek_entries, gemini_entry, ollama_entry],
         }
         pref = (preferred_engine or "").strip().lower()
         if pref in overrides:
             return overrides[pref]
         if self.strategy == "gemini_first":
-            return [gemini_entry, deepseek_entry, *nemotron_entries, ollama_entry]
-        return [deepseek_entry, *nemotron_entries, gemini_entry, ollama_entry]
+            return [gemini_entry, *deepseek_entries, *nemotron_entries, ollama_entry]
+        return [*deepseek_entries, *nemotron_entries, gemini_entry, ollama_entry]
 
     def build_judge_prompt(self, sentences: list[SentenceSpan], stage1_hints: list[str] | None = None) -> str:
         lines = []
@@ -141,5 +147,4 @@ class DualEngineLLMGateway:
             text = client.generate_text(prompt)
             if text:
                 return text, name
-
         return None, ""

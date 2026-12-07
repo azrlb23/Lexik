@@ -14,7 +14,7 @@ def test_default_settings_are_production_safe():
     assert fresh.JWT_SECRET_KEY == ""
     assert fresh.MIDTRANS_SERVER_KEY == ""
     assert fresh.ACCESS_TOKEN_EXPIRE_MINUTES == 15
-    assert fresh.GEMINI_MODEL == "gemini-3.8-flash"
+    assert fresh.GEMINI_MODEL == "gemini-3.6-flash"
 
 
 def test_startup_rejects_missing_secrets_in_production(monkeypatch):

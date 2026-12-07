@@ -39,16 +39,24 @@ class DeepSeekRouterClient:
             "X-Title": "VeriText AI Plagiarism Audit",
         }
 
+    def _build_payload(self, prompt: str, temperature: float, max_tokens: int | None = None) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+        }
+        if max_tokens is not None:
+            payload["max_tokens"] = max_tokens
+        if "openrouter.ai" in self.base_url:
+            payload["reasoning"] = {"enabled": False}
+        return payload
+
     def generate_json(self, prompt: str) -> dict[str, Any] | None:
         if not self.api_key or not self.api_key.strip():
             return None
 
         url = f"{self.base_url}/chat/completions"
-        payload = {
-            "model": self.model,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.1,
-        }
+        payload = self._build_payload(prompt, temperature=0.1)
 
         try:
             with httpx.Client(timeout=float(self.timeout_s)) as client:
@@ -72,15 +80,11 @@ class DeepSeekRouterClient:
             return None
 
         url = f"{self.base_url}/chat/completions"
-        payload = {
-            "model": self.model,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.2,
-            "max_tokens": settings.LLM_MAX_OUTPUT_TOKENS,
-        }
+        payload = self._build_payload(prompt, temperature=0.2, max_tokens=settings.LLM_MAX_OUTPUT_TOKENS)
+        timeout = min(float(self.timeout_s), 15.0)
 
         try:
-            with httpx.Client(timeout=float(self.timeout_s)) as client:
+            with httpx.Client(timeout=timeout) as client:
                 response = client.post(url, headers=self._build_headers(), json=payload)
             if response.status_code == 200:
                 data = response.json()
