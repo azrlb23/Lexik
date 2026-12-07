@@ -38,23 +38,23 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
           </svg>
         </button>
 
-        <div v-if="open" role="menu" class="absolute right-0 top-full mt-2 w-72 rounded-xl border border-black/[0.06] bg-white/95 p-1.5 shadow-[0_20px_48px_-14px_rgba(16,24,32,0.16)] backdrop-blur-md">
-          <div class="border-b border-black/[0.06] px-3 py-2.5">
-            <div class="truncate text-[14px] font-semibold text-[#101820]">{{ name }}</div>
-            <div v-if="email" class="truncate text-[12px] text-[#354B60]">{{ email }}</div>
+        <div v-if="open" role="menu" class="absolute right-0 top-full mt-1.5 w-56 rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,32,0.14)]">
+          <div class="border-b border-black/[0.06] px-2.5 py-2">
+            <div class="truncate text-[13.5px] font-semibold text-[#101820]">{{ name }}</div>
+            <div v-if="email" class="truncate text-[11.5px] text-[#354B60]">{{ email }}</div>
           </div>
 
-          <div class="py-1">
+          <div class="space-y-0.5 py-1">
             <router-link
               v-for="l in menuLinks"
               :key="l.to"
               :to="l.to"
               role="menuitem"
-              class="flex h-10 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[13.5px] font-medium text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none"
+              class="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none"
               @click="open = false"
             >
-              <svg v-if="l.to === '/akun'" class="h-4 w-4 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" /></svg>
-              <svg v-else class="h-4 w-4 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" /></svg>
+              <svg v-if="l.to === '/akun'" class="h-3.5 w-3.5 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 20.118a7.5 7.5 0 0 1 15 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.5-1.632Z" /></svg>
+              <svg v-else class="h-3.5 w-3.5 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" /></svg>
               <span>{{ l.name }}</span>
             </router-link>
 
@@ -62,14 +62,14 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
               v-if="!isAdmin"
               to="/billing"
               role="menuitem"
-              class="flex h-10 cursor-pointer items-center justify-between gap-2 rounded-xl px-3 text-[13.5px] font-medium text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none"
+              class="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] font-medium text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none"
               @click="open = false"
             >
-              <span class="flex items-center gap-2.5">
-                <svg class="h-4 w-4 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
+              <span class="flex items-center gap-2">
+                <svg class="h-3.5 w-3.5 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
                 <span>Paket &amp; Token</span>
               </span>
-              <span class="text-[12px] font-semibold" :class="(role || '').toUpperCase() === 'PREMIUM' ? 'text-[#101820]' : 'text-[#354B60]'">
+              <span class="text-[11.5px] font-semibold" :class="(role || '').toUpperCase() === 'PREMIUM' ? 'text-[#101820]' : 'text-[#354B60]'">
                 {{ (role || '').toUpperCase() === 'PREMIUM' ? "Premium" : "Gratis" }}
               </span>
             </router-link>
@@ -79,10 +79,10 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
             <button
               type="button"
               role="menuitem"
-              class="flex h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 text-[13.5px] font-medium text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]/60 focus:outline-none"
+              class="flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-[13px] font-medium text-[#B91C1C] transition-colors hover:bg-[#FEE2E2]/60 focus:outline-none"
               @click="open = false; $emit('logout')"
             >
-              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+              <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
               <span>Keluar</span>
             </button>
           </div>

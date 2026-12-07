@@ -47,8 +47,8 @@ async function confirmDelete() {
       </div>
       <div class="flex items-center justify-end gap-2">
         <label
-          class="relative flex h-10 w-full cursor-text items-center overflow-hidden rounded-full bg-white shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-[max-width,box-shadow] duration-200 ease-out focus-within:max-w-[260px] focus-within:px-3.5 focus-within:gap-2 focus-within:shadow-[0_2px_8px_rgba(16,24,32,0.14)]"
-          :class="query.trim() ? 'max-w-[260px] px-3.5 gap-2' : 'max-w-[40px] pl-[12px] pr-2'"
+          class="relative flex h-10 w-full cursor-text items-center overflow-hidden rounded-full bg-white pl-[12px] pr-2 shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-[max-width,box-shadow] duration-300 ease-out focus-within:max-w-[260px] focus-within:shadow-[0_2px_8px_rgba(16,24,32,0.14)]"
+          :class="query.trim() ? 'max-w-[260px]' : 'max-w-[40px]'"
         >
           <span class="sr-only">Cari judul naskah</span>
           <svg class="h-4 w-4 shrink-0 text-[#101820]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
@@ -57,8 +57,8 @@ async function confirmDelete() {
             type="search"
             placeholder="Cari judul naskah..."
             autocomplete="off"
-            :class="query.trim() ? 'w-full opacity-100' : 'w-0 opacity-0 focus:w-full focus:opacity-100'"
-            class="h-full min-w-0 border-0 bg-transparent text-[13.5px] text-[#101820] placeholder:text-[#354B60]/70 outline-none transition-opacity duration-200"
+            :class="query.trim() ? 'ml-2 w-full opacity-100' : 'ml-0 w-0 opacity-0 focus:ml-2 focus:w-full focus:opacity-100'"
+            class="h-full min-w-0 border-0 bg-transparent text-[13.5px] text-[#101820] placeholder:text-[#354B60]/70 outline-none transition-[width,margin,opacity] duration-300"
           />
         </label>
         <RiwayatFilters v-model:filter="filter" />

@@ -31,11 +31,11 @@ const parts = computed(() => [
       to="/riwayat"
       aria-label="Kembali ke Riwayat"
       title="Kembali ke Riwayat"
-      class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#F4F5F7] text-[#101820] transition-all duration-200 hover:-translate-x-0.5 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
+      class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-[#101820] shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-all duration-200 hover:-translate-x-0.5 hover:bg-[#FAFAFB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2"
     >
-      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
     </router-link>
-    <header class="rounded-xl border border-black/[0.05] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-7">
+    <header class="pb-3">
       <div class="grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end">
         <div class="min-w-0">
           <h1 class="truncate text-[22px] font-semibold tracking-[-0.03em] text-[#101820] sm:text-[28px]">{{ title || "Naskah" }}</h1>

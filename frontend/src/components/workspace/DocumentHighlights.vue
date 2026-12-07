@@ -96,7 +96,7 @@ onUnmounted(revokePdf);
         <DownloadMenuButton :exporting="exporting" :exporting-doc="exportingDoc" @download="emit('download')" @download-doc="emit('downloadDoc', $event)" />
       </div>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#354B60]">
-        <span class="rounded-full bg-[#F4F5F7] px-3 py-1 font-semibold text-[#101820] tabular-nums">{{ annotations.length }} sorotan</span>
+        <span class="font-semibold text-[#101820] tabular-nums">{{ annotations.length }} sorotan</span>
         <span v-if="mode === 'doc'">Klik sorotan untuk tulis ulang, atau klik Sunting pada paragraf dan sel tabel</span>
       </div>
     </div>
