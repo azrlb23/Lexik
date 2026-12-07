@@ -42,11 +42,9 @@ defineExpose({ clear, pick });
       @dragleave="emit('dragleave', $event)"
       @drop.prevent="emit('drop', $event)"
     >
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F4F5F7] text-[#354B60]">
-        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-        </svg>
-      </div>
+      <svg class="h-9 w-9 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+      </svg>
       <p class="mt-3.5 text-[16.5px] font-semibold tracking-[-0.02em] text-[#101820]">Tarik dan lepas naskah di sini</p>
       <p class="mt-1 text-[13px] text-[#354B60]">PDF, DOCX, TXT · Maksimal 15 MB</p>
       <button

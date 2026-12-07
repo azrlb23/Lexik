@@ -39,7 +39,7 @@ onUnmounted(() => {
       :aria-expanded="open"
       aria-label="Filter status pemeriksaan"
       title="Filter status pemeriksaan"
-      class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-[#354B60] transition-colors duration-200 hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+      class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#101820] shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-colors duration-200 hover:bg-[#FAFAFB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
       :class="open ? 'text-[#101820]' : ''"
       @click="open = !open"
     >

@@ -47,26 +47,26 @@ async function confirmDelete() {
       </div>
       <div class="flex items-center justify-end gap-2">
         <label
-          class="relative flex h-10 cursor-text items-center rounded-full bg-[#F4F5F7] transition-all duration-200 focus-within:bg-white focus-within:ring-1 focus-within:ring-[#101820]/20"
-          :class="query.trim() ? 'w-56 sm:w-72 px-3.5 gap-2' : 'w-10 justify-center focus-within:w-56 sm:focus-within:w-72 focus-within:justify-start focus-within:px-3.5 focus-within:gap-2'"
+          class="relative flex h-10 w-full cursor-text items-center overflow-hidden rounded-full bg-white shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-[max-width,box-shadow] duration-200 ease-out focus-within:max-w-[260px] focus-within:px-3.5 focus-within:gap-2 focus-within:shadow-[0_2px_8px_rgba(16,24,32,0.14)]"
+          :class="query.trim() ? 'max-w-[260px] px-3.5 gap-2' : 'max-w-[40px] pl-[12px] pr-2'"
         >
           <span class="sr-only">Cari judul naskah</span>
-          <svg class="h-4 w-4 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+          <svg class="h-4 w-4 shrink-0 text-[#101820]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
           <input
             v-model="query"
             type="search"
             placeholder="Cari judul naskah..."
             autocomplete="off"
-            :class="query.trim() ? 'w-full' : 'w-0 opacity-0 focus:w-full focus:opacity-100'"
-            class="h-full border-0 bg-transparent text-[13.5px] text-[#101820] placeholder:text-[#354B60]/70 outline-none transition-all duration-200"
+            :class="query.trim() ? 'w-full opacity-100' : 'w-0 opacity-0 focus:w-full focus:opacity-100'"
+            class="h-full min-w-0 border-0 bg-transparent text-[13.5px] text-[#101820] placeholder:text-[#354B60]/70 outline-none transition-opacity duration-200"
           />
         </label>
         <RiwayatFilters v-model:filter="filter" />
-        <button type="button" :disabled="tasks.length === 0" aria-label="Unduh CSV" title="Unduh CSV" class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F0F5F7] text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="exportCsv">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
+        <button type="button" :disabled="tasks.length === 0" aria-label="Unduh CSV" title="Unduh CSV" class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#101820] shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-colors duration-200 hover:bg-[#FAFAFB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="exportCsv">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
         </button>
-        <router-link to="/periksa" aria-label="Periksa naskah baru" title="Periksa naskah baru" class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <router-link to="/periksa" aria-label="Periksa naskah baru" title="Periksa naskah baru" class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#101820] text-white transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </router-link>
       </div>
     </div>
