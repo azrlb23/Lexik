@@ -9,7 +9,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models.audit import AuditTask
+from app.models.audit import AuditReport, AuditTask
 from app.models.audit_log import AuditLog
 from app.models.chat import ChatSession, ChatSessionDocument
 from app.models.document import Document
@@ -17,12 +17,9 @@ from app.models.wallet import TokenTransaction
 from app.services.audit_log_helper import record_token_debit
 from app.services.document_validator import validate_file, write_upload_stream
 from app.services.text_cache import delete_cached_text
+from app.services.working_docx_store import delete_working_artifacts
 from app.services.upload_charging import (
-    debit_wallet,
-    refund_active_tasks_for_document,
-    refund_failed_dispatch,
-    remove_stored_file,
-    stage_upload,
+    debit_wallet, refund_active_tasks_for_document, refund_failed_dispatch, remove_stored_file, stage_upload,
 )
 
 
@@ -130,6 +127,12 @@ class DocumentService:
                 with contextlib.suppress(OSError):
                     os.remove(file_path)
         delete_cached_text(doc.id)
+        report_ids = (await db.execute(
+            select(AuditReport.id).join(AuditTask, AuditReport.audit_task_id == AuditTask.id).where(AuditTask.document_id == doc.id)
+        )).scalars().all()
+        for rid in report_ids:
+            if isinstance(rid, (uuid.UUID, str)):
+                delete_working_artifacts(rid)
 
         linked = select(ChatSessionDocument.session_id).where(ChatSessionDocument.document_id == doc.id)
         await db.execute(delete(ChatSession).where(or_(ChatSession.id.in_(linked), ChatSession.document_id == doc.id)))
