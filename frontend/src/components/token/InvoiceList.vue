@@ -24,24 +24,36 @@ async function downloadReceipt(orderId: string) {
 </script>
 
 <template>
-  <section class="pt-2" aria-labelledby="tagihan-judul">
-    <h3 id="tagihan-judul" class="text-[19px] font-semibold tracking-[-0.025em] text-[#101820]">Riwayat pembelian</h3>
-    <p v-if="invoices.length === 0" class="py-10 text-center text-[14.5px] text-[#354B60]">Belum ada pembelian token.</p>
-    <ul v-else class="mt-3 divide-y divide-black/[0.05]">
-      <li v-for="i in invoices" :key="i.orderId" class="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+  <section aria-labelledby="tagihan-judul">
+    <h3 id="tagihan-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Riwayat pembelian</h3>
+    <p v-if="invoices.length === 0" class="py-8 text-center text-[13.5px] text-[#354B60]">Belum ada pembelian token.</p>
+    <ul v-else class="mt-2 divide-y divide-black/[0.05]">
+      <li v-for="i in invoices" :key="i.orderId" class="flex items-center justify-between gap-4 py-3.5">
         <div class="min-w-0">
-          <p class="truncate text-[15.5px] font-semibold text-[#101820]">{{ i.name }}</p>
-          <p class="text-[13.5px] text-[#354B60]">{{ i.date }} ({{ i.orderId }})</p>
+          <p class="truncate text-[14px] font-semibold text-[#101820]">{{ i.name }}</p>
+          <p class="truncate text-[12.5px] text-[#354B60]">{{ i.date }} ({{ i.orderId }})</p>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-4 sm:justify-end">
-          <p class="text-[15.5px] font-semibold tabular-nums text-[#101820]">{{ rupiah(i.amount) }}</p>
-          <p class="min-w-[130px] text-[13.5px] font-medium sm:text-right" :class="tone(i.status)">{{ label(i.status) }}</p>
+        <div class="flex shrink-0 items-center gap-4">
+          <div class="text-right">
+            <p class="text-[14px] font-semibold tabular-nums text-[#101820]">{{ rupiah(i.amount) }}</p>
+            <p class="text-[12px] font-medium" :class="tone(i.status)">{{ label(i.status) }}</p>
+          </div>
           <button
             type="button"
             :disabled="downloading === i.orderId"
-            class="vt-btn-light inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+            aria-label="Unduh kuitansi"
+            title="Unduh kuitansi"
+            class="vt-btn-light flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
             @click="downloadReceipt(i.orderId)"
-          >{{ downloading === i.orderId ? "Mengunduh..." : "Unduh kuitansi" }}</button>
+          >
+            <svg v-if="downloading === i.orderId" class="h-4 w-4 animate-spin text-[#101820]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+            </svg>
+            <svg v-else class="h-4 w-4 text-[#101820]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0l-4-4m4 4l4-4M4 18h16" />
+            </svg>
+          </button>
         </div>
       </li>
     </ul>
