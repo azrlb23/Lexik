@@ -49,7 +49,7 @@ onMounted(async () => {
           type="button"
           aria-label="Riwayat pembelian"
           title="Riwayat pembelian"
-          class="vt-btn-light flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60]"
+          class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820]"
           @click="openHistory = true"
         >
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -90,7 +90,7 @@ onMounted(async () => {
             <button
               type="button"
               aria-label="Tutup"
-              class="vt-btn-light flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60]"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820]"
               @click="openHistory = false"
             >
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

@@ -42,7 +42,7 @@ async function downloadReceipt(orderId: string) {
             :disabled="downloading === i.orderId"
             aria-label="Unduh kuitansi"
             title="Unduh kuitansi"
-            class="vt-btn-light flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
             @click="downloadReceipt(i.orderId)"
           >
             <svg v-if="downloading === i.orderId" class="h-4 w-4 animate-spin text-[#101820]" viewBox="0 0 24 24" fill="none" aria-hidden="true">
