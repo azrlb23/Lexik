@@ -92,6 +92,8 @@ def build_matched_sources_table(
             ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
             ("LEFTPADDING", (0, 0), (-1, -1), 4),
             ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (1, 0), (1, -1), 16),
+            ("LEFTPADDING", (2, 0), (2, -1), 10),
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ]))
         return table
@@ -120,7 +122,7 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
         return None
     findings.sort(key=lambda x: float(x.get("similarity", 0) or 0), reverse=True)
     cell_reg = ParagraphStyle("QReg", parent=body_style, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)
-    cell_bld = ParagraphStyle("QBld", parent=body_bold, fontSize=8.5, leading=12.5, textColor=TEXT_MAIN)
+    cell_bld = ParagraphStyle("QBld", parent=body_bold, fontSize=9, leading=13, textColor=TEXT_MAIN, spaceAfter=2)
     rows = []
     for idx, item in enumerate(findings[:5], 1):
         sim = float(item.get("similarity", 0) or 0)
@@ -130,7 +132,7 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
         snippet = html.escape(_short_pdf_text(item.get("text_snippet")))
         quote_text = html.escape(_short_pdf_text(quote))
         block = [
-            Paragraph(f"<b>{src_title}</b> &nbsp; <font color='#64748B'>({sim_str})</font>", cell_bld),
+            Paragraph(f"<b>{src_title}</b> &nbsp;—&nbsp; <font color='#0F172A'><b>Skor: {sim_str}</b></font>", cell_bld),
             Paragraph(f"<b>Kalimat Naskah:</b> {snippet}", cell_reg),
             Paragraph(f"<b>Kutipan Sumber:</b> {quote_text}", cell_reg),
         ]
