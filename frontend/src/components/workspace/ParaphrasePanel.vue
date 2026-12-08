@@ -17,16 +17,9 @@ const router = useRouter();
 const authStore = useAuthStore();
 const trialRemaining = computed(() => authStore.user?.ai_trial_remaining ?? 0);
 const needsUpgrade = computed(() => authStore.role === "FREE" && trialRemaining.value <= 0);
-const props = defineProps<{ reportId?: string; selected?: HeatmapAnnotation | null; documentText?: string; showManual?: boolean }>();
+const props = defineProps<{ reportId?: string; selected?: HeatmapAnnotation | null; showManual?: boolean }>();
 const emit = defineEmits<{ (e: "applied", d: { appliedText: string; newCompositeScore?: number }): void; (e: "update:showManual", v: boolean): void }>();
 
-type Mode = "SENTENCE" | "PARAGRAPH";
-const MODES: { key: Mode; label: string; cta: string }[] = [
-  { key: "SENTENCE", label: "Kalimat", cta: "Buat 3 pilihan kalimat" },
-  { key: "PARAGRAPH", label: "Paragraf", cta: "Buat 3 pilihan paragraf" },
-];
-const mode = ref<Mode>("SENTENCE");
-const activeCta = computed(() => MODES.find((m) => m.key === mode.value)?.cta || "Buat 3 pilihan kalimat");
 const busy = ref(false), applyingId = ref<string | number | null>(null), error = ref("");
 const applying = computed(() => applyingId.value !== null);
 const variations = ref<ParaphraseVariation[]>([]);
@@ -35,31 +28,18 @@ const manualOpen = computed({ get: () => props.showManual ?? localManual.value, 
 const recheckStatus = ref<{ plagiarismPassed: boolean; aiWarning: boolean; aiReason?: string | null } | null>(null);
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
-const cacheKey = (sel?: HeatmapAnnotation | null, m: Mode = mode.value) =>
-  sel?.sentence_id ? `${sel.sentence_id}:${m}:${sel.text_snippet}` : "";
+const cacheKey = (sel?: HeatmapAnnotation | null) => (sel?.sentence_id ? `${sel.sentence_id}:SENTENCE:${sel.text_snippet}` : "");
 
-function activeText(sel?: HeatmapAnnotation | null, m: Mode = mode.value) {
-  const snip = sel?.text_snippet || "";
-  if (m !== "PARAGRAPH" || !props.documentText || !sel) return snip;
-  let pos = 0;
-  for (const part of props.documentText.split("\n\n")) {
-    const end = pos + part.length;
-    if (sel.start >= pos && sel.start <= end) return part.trim() || snip;
-    pos = end + 2;
-  }
-  return snip;
-}
 function seedManual() {
-  const raw = activeText(props.selected, mode.value);
+  const raw = props.selected?.text_snippet || "";
   manualText.value = raw;
   manualHtml.value = plainTextToHtml(raw);
 }
 function syncState() {
-  const k = cacheKey(props.selected, mode.value);
+  const k = cacheKey(props.selected);
   variations.value = k ? cache.get(k) || [] : [];
   seedManual();
 }
-function selectMode(m: Mode) { mode.value = m; error.value = ""; syncState(); }
 watch(manualOpen, (open) => { if (open) seedManual(); });
 watch(() => props.selected?.sentence_id, () => { recheckStatus.value = null; });
 watch(() => [props.selected?.sentence_id, props.selected?.text_snippet], () => {
@@ -77,12 +57,12 @@ async function copyVariation(id: string | number, text: string) {
 async function generate() {
   if (needsUpgrade.value) return router.push("/billing");
   if (!props.selected?.sentence_id) return;
-  const k = cacheKey(props.selected, mode.value);
+  const k = cacheKey(props.selected);
   const hit = k ? cache.get(k) : undefined;
   if (hit?.length) { variations.value = hit; return; }
   busy.value = true; error.value = ""; variations.value = [];
   try {
-    const res = (await chatService.paraphrase(props.selected.sentence_id, mode.value)).variations;
+    const res = (await chatService.paraphrase(props.selected.sentence_id, "SENTENCE")).variations;
     if (k && res.length) cache.set(k, res);
     variations.value = res;
     void authStore.fetchProfile();
@@ -93,8 +73,8 @@ async function apply(text: string, selectedHtml?: string, optionId: string | num
   if (!props.selected?.sentence_id || !text.trim()) return;
   applyingId.value = optionId; error.value = ""; recheckStatus.value = null;
   try {
-    const res = await chatService.applyParaphrase(props.selected.sentence_id, text, mode.value, selectedHtml);
-    const k = cacheKey(props.selected, mode.value);
+    const res = await chatService.applyParaphrase(props.selected.sentence_id, text, "SENTENCE", selectedHtml);
+    const k = cacheKey(props.selected);
     if (k) cache.delete(k);
     recheckStatus.value = { plagiarismPassed: res.plagiarism_passed ?? true, aiWarning: res.ai_warning ?? false, aiReason: res.ai_reason };
     emit("applied", { appliedText: res.current_text || text, newCompositeScore: res.new_composite_score });
@@ -138,11 +118,8 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
         </li>
       </ul>
 
-      <div class="sticky -bottom-6 z-10 -mb-6 mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.06] bg-white pb-6 pt-3 sm:-bottom-8 sm:-mb-8 sm:pb-8">
-        <div class="inline-grid shrink-0 grid-cols-2 rounded-lg bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
-          <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-3.5 text-[12.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
-        </div>
-        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-10 min-w-[160px] flex-1 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x)` : activeCta }}</button>
+      <div class="sticky -bottom-6 z-10 -mb-6 mt-3 border-t border-black/[0.06] bg-white pb-6 pt-3 sm:-bottom-8 sm:-mb-8 sm:pb-8">
+        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `Buat 3 pilihan kalimat (${trialRemaining}x)` : "Buat 3 pilihan kalimat" }}</button>
       </div>
     </template>
   </div>
