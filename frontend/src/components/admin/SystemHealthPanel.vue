@@ -59,10 +59,9 @@ const cards = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-xl border border-black/[0.06] bg-white p-7 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-9" aria-labelledby="sehat-judul" :aria-busy="loading">
-    <h2 id="sehat-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Kondisi sistem</h2>
-    <dl class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <div v-for="c in cards" :key="c.label" class="rounded-xl border border-black/[0.06] bg-white p-5">
+  <section aria-label="Kondisi sistem" :aria-busy="loading">
+    <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div v-for="c in cards" :key="c.label" class="rounded-xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]">
         <dt class="text-[13px] font-medium text-[#354B60]">{{ c.label }}</dt>
         <template v-if="loading">
           <dd class="mt-2 h-7 w-28 animate-pulse rounded bg-[#EAECEF]" />
