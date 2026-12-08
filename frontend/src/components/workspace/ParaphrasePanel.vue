@@ -138,7 +138,7 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
         </li>
       </ul>
 
-      <div class="sticky bottom-0 z-10 mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.06] bg-white pt-3">
+      <div class="sticky -bottom-6 z-10 -mb-6 mt-3 flex flex-wrap items-center gap-2 border-t border-black/[0.06] bg-white pb-6 pt-3 sm:-bottom-8 sm:-mb-8 sm:pb-8">
         <div class="inline-grid shrink-0 grid-cols-2 rounded-lg bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
           <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-3.5 text-[12.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
         </div>
