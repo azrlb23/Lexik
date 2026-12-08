@@ -37,9 +37,16 @@ const scoreTone = (s: number) => (s <= 20 ? "text-[#047857]" : s <= 40 ? "text-[
         <button
           v-if="isActiveStatus(task.status)"
           type="button"
-          class="inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          aria-label="Batalkan pemeriksaan"
+          title="Batalkan pemeriksaan"
+          class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#B91C1C] transition-colors hover:bg-[#FEE2E2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
           @click="$emit('cancel', task.id)"
-        >Batalkan</button>
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <rect x="9" y="9" width="6" height="6" rx="1" />
+          </svg>
+        </button>
         <button
           v-else-if="task.status === 'SUCCESS'"
           type="button"

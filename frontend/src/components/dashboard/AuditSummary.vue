@@ -73,7 +73,7 @@ const words = () => (props.estimate ? props.estimate.word_count.toLocaleString("
       <button
         type="button"
         :disabled="!isReady"
-        class="mt-5 flex h-[54px] w-full cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[15px] font-semibold text-[#F0F5F7] shadow-[0_12px_28px_-8px_rgba(16,24,32,0.28)] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F4F5F7] disabled:text-[#354B60] disabled:shadow-none"
+        class="mt-5 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#101820] text-[14.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#F4F5F7] disabled:text-[#354B60]"
         @click="emit('start')"
       >
         {{ isUploading ? "Mengunggah ke antrean..." : "Mulai periksa" }}
