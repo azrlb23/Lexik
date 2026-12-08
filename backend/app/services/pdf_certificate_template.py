@@ -84,7 +84,7 @@ def build_matched_sources_table(
                 Paragraph(tier_label, cell_reg),
             ])
 
-        table = Table(table_rows, colWidths=[28, 314, 90, 90])
+        table = Table(table_rows, colWidths=[28, 314, 90, 90], repeatRows=1)
         table.setStyle(TableStyle([
             ("LINEBELOW", (0, 0), (-1, 0), 0.8, TEXT_MAIN),
             ("LINEBELOW", (0, 1), (-1, -1), 0.5, BORDER_HAIRLINE),
@@ -108,9 +108,10 @@ def build_matched_sources_table(
     )
 
 
-def _short_pdf_text(text: str | None, limit: int = 160) -> str:
+def _short_pdf_text(text: str | None, limit: int = 0) -> str:
+    del limit
     cleaned = " ".join(str(text or "").split())
-    return "-" if not cleaned else (cleaned if len(cleaned) <= limit else cleaned[: limit - 3].rstrip() + "...")
+    return cleaned if cleaned else "-"
 
 
 def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, body_style: Any, body_bold: Any) -> Table | None:
@@ -118,20 +119,23 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
     if not findings:
         return None
     findings.sort(key=lambda x: float(x.get("similarity", 0) or 0), reverse=True)
-    cell_reg = ParagraphStyle("QReg", parent=body_style, fontSize=8, leading=11, textColor=TEXT_SLATE)
-    cell_bld = ParagraphStyle("QBld", parent=body_bold, fontSize=8, leading=11, textColor=TEXT_MAIN)
-    th_style = ParagraphStyle("QTh", parent=cell_bld, fontSize=7.5, textColor=TEXT_MUTED)
-    rows = [[Paragraph(h, th_style) for h in ["NO", "KALIMAT NASKAH", "KUTIPAN SUMBER", "SUMBER & SKOR"]]]
+    cell_reg = ParagraphStyle("QReg", parent=body_style, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)
+    cell_bld = ParagraphStyle("QBld", parent=body_bold, fontSize=8.5, leading=12.5, textColor=TEXT_MAIN)
+    rows = []
     for idx, item in enumerate(findings[:5], 1):
         sim = float(item.get("similarity", 0) or 0)
         sim_str = f"{sim * 100:.1f}%" if sim <= 1.0 else f"{sim:.1f}%"
-        src_title = html.escape(_short_pdf_text(item.get("source_title") or "Sumber Pembanding", 70))
+        src_title = html.escape(_short_pdf_text(item.get("source_title") or "Sumber Pembanding"))
         quote = item.get("matched_source_text") or "Kecocokan berbasis judul atau cuplikan indeks."
-        rows.append([
-            Paragraph(f"{idx}.", cell_reg), Paragraph(html.escape(_short_pdf_text(item.get("text_snippet"))), cell_reg),
-            Paragraph(html.escape(_short_pdf_text(quote)), cell_reg), Paragraph(f"<b>{src_title}</b><br/>{sim_str}", cell_reg),
-        ])
-    table = Table(rows, colWidths=[24, 178, 180, 140])
+        snippet = html.escape(_short_pdf_text(item.get("text_snippet")))
+        quote_text = html.escape(_short_pdf_text(quote))
+        block = [
+            Paragraph(f"<b>{idx}. {src_title}</b> &nbsp; <font color='#64748B'>({sim_str})</font>", cell_bld),
+            Paragraph(f"<b>Kalimat Naskah:</b> {snippet}", cell_reg),
+            Paragraph(f"<b>Kutipan Sumber:</b> {quote_text}", cell_reg),
+        ]
+        rows.append([block])
+    table = Table(rows, colWidths=[522])
     table.setStyle(TableStyle([
         ("LINEBELOW", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 1), (-1, -1), 0.5, BORDER_HAIRLINE),
         ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),

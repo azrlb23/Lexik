@@ -136,5 +136,5 @@ async def export_audit_history_csv(
         ])
     return Response(
         content=output.getvalue(), media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="veritext_audit_history.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="lexik_audit_history.csv"'},
     )

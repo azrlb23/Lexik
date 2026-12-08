@@ -18,10 +18,7 @@ TEXT_MUTED = colors.HexColor("#64748B")
 def build_certificate_header_table(
     verification_uuid: str, brand_style: Any, brand_sub: Any, badge_style: Any, styles: Any
 ) -> list[Any]:
-    brand_text = [
-        Paragraph("lexik", brand_style),
-        Paragraph("SISTEM AUDIT ORISINALITAS &amp; INTEGRITAS NASKAH", brand_sub),
-    ]
+    brand_text = [Paragraph("lexik", brand_style)]
     left_header = Table([[LexikMarkFlowable(22), brand_text]], colWidths=[30, 294], style=TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),

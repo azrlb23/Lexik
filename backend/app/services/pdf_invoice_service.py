@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import html
 import io
-import re
 from typing import Any
 from urllib.parse import quote
 
@@ -19,10 +18,8 @@ from app.services.pdf_invoice_template import (
 )
 
 
-def clean_invoice_filename(order_id: str) -> str:
-    name = re.sub(r"[^a-zA-Z0-9_\-]", "_", str(order_id))
-    name = re.sub(r"_+", "_", name).strip("_")
-    return f"Invoice_Lexik_{name or 'INV'}.pdf"
+def clean_invoice_filename(_order_id: str = "") -> str:
+    return "Invoice_Lexik.pdf"
 
 
 def generate_invoice_pdf(

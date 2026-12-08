@@ -24,7 +24,7 @@ def build_header_table(
     date_sub = ParagraphStyle("InvDate", parent=styles["Normal"], fontName=FONT_REG, fontSize=8.5, leading=12, textColor=TEXT_SLATE)
     left = [Paragraph("INVOICE", big_inv), Spacer(1, 2), Paragraph(created_at_str, date_sub)]
 
-    brand_block = [Paragraph("lexik", brand_style), Paragraph("Sistem Audit Orisinalitas", brand_sub)]
+    brand_block = [Paragraph("lexik", brand_style)]
     right_inner = Table([[LexikMarkFlowable(20), brand_block]], colWidths=[26, 144], style=TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
