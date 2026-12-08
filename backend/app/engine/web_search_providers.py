@@ -9,7 +9,8 @@ from typing import Any
 import httpx
 
 from app.core.prompt_safety import wrap_untrusted
-from app.engine.preprocessor import SentenceSpan, TextPreprocessor
+from app.engine.preprocessor import SentenceSpan
+from app.engine.web_query_utils import build_smart_query, clean_snippet, clean_source_title, is_noise_url
 
 logger = logging.getLogger(__name__)
 
@@ -85,10 +86,7 @@ def call_ddg_search_api(
 
     req_timeout = max(1, min(timeout_s, 6))
     future_timeout = max(8, min(timeout_s, 15))
-    queries = [
-        (s, " ".join([w for w in TextPreprocessor.tokenize_words(s.text) if len(w) > 3][:8]))
-        for s in batch_sentences
-    ]
+    queries = [(s, build_smart_query(s.text)) for s in batch_sentences]
     queries = [(s, q) for s, q in queries if q]
     if not queries:
         return []
@@ -100,15 +98,18 @@ def call_ddg_search_api(
             client = DDGS()
         items: list[dict[str, Any]] = []
         for r in list(client.text(query, max_results=3)):
-            snippet = r.get("body", "") or r.get("snippet", "")
-            url = r.get("href", "") or r.get("link", "")
-            if snippet and url:
-                items.append({
-                    "sentence_index": span.index,
-                    "source_url": url,
-                    "source_title": r.get("title", ""),
-                    "snippet": snippet,
-                })
+            url = (r.get("href", "") or r.get("link", "")).strip()
+            if is_noise_url(url):
+                continue
+            snippet = clean_snippet(r.get("body", "") or r.get("snippet", ""))
+            if not snippet:
+                continue
+            items.append({
+                "sentence_index": span.index,
+                "source_url": url,
+                "source_title": clean_source_title(r.get("title", "")),
+                "snippet": snippet,
+            })
         return items
 
     results_list: list[dict[str, Any]] = []
