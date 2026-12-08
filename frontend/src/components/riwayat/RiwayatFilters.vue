@@ -39,7 +39,7 @@ onUnmounted(() => {
       :aria-expanded="open"
       aria-label="Filter status pemeriksaan"
       title="Filter status pemeriksaan"
-      class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#101820] shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-colors duration-200 hover:bg-[#FAFAFB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+      class="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors duration-200 hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
       :class="open ? 'text-[#101820]' : ''"
       @click="open = !open"
     >
@@ -60,7 +60,7 @@ onUnmounted(() => {
       v-if="open"
       role="dialog"
       aria-label="Filter status pemeriksaan"
-      class="absolute right-0 top-full z-30 mt-2 w-[172px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]"
+      class="absolute right-0 top-full z-30 mt-2 w-[172px] rounded-xl bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]"
     >
       <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">Status pemeriksaan</p>
       <div class="space-y-0.5" role="radiogroup" aria-label="Status pemeriksaan">

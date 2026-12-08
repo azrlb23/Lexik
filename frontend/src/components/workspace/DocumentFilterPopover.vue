@@ -21,6 +21,13 @@ const TABS = [
   { key: "pdf", label: "Pratinjau PDF Asli" },
 ] as const;
 
+const DOT_COLORS: Record<Kind, string> = {
+  RED: "bg-[#EF4444]",
+  ORANGE: "bg-[#F97316]",
+  YELLOW: "bg-[#EAB308]",
+  RESOLVED_GREEN: "bg-[#10B981]",
+};
+
 function onPointerDown(e: PointerEvent) {
   if (open.value && rootRef.value && !rootRef.value.contains(e.target as Node)) open.value = false;
 }
@@ -66,19 +73,19 @@ onUnmounted(() => {
       v-if="open"
       role="dialog"
       aria-label="Pengaturan tampilan dan saringan sorotan"
-      class="absolute left-0 top-full z-30 mt-2 w-[280px] rounded-xl border border-black/[0.06] bg-white p-3.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)] sm:w-[300px]"
+      class="absolute left-0 top-full z-30 mt-2 w-[236px] rounded-xl bg-white p-3 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.14)]"
     >
-      <div class="space-y-3">
-        <div>
-          <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">Mode tampilan</p>
-          <div class="grid grid-cols-2 rounded-lg bg-[#F4F5F7] p-1" role="tablist" aria-label="Mode tampilan naskah">
+      <div class="space-y-2.5">
+        <div class="border-b border-black/[0.06] pb-2.5">
+          <p class="mb-1.5 px-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#7394AC]">Mode tampilan</p>
+          <div class="grid grid-cols-2 gap-1" role="tablist" aria-label="Mode tampilan naskah">
             <button
               v-for="t in TABS"
               :key="t.key"
               type="button"
               role="tab"
               :aria-selected="mode === t.key"
-              class="h-8 cursor-pointer rounded-md px-2.5 text-[12px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+              class="h-7 cursor-pointer rounded-md px-2 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
               :class="mode === t.key ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:text-[#101820]'"
               @click="emit('update:mode', t.key)"
             >
@@ -88,36 +95,42 @@ onUnmounted(() => {
         </div>
 
         <div>
-          <div class="mb-1.5 flex items-center justify-between gap-2">
-            <p class="text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">Jenis sorotan</p>
-            <span v-if="mode === 'pdf'" class="text-[11px] text-[#354B60]">Berlaku di Dokumen &amp; Sunting</span>
+          <div class="mb-1 flex items-center justify-between gap-2 px-1">
+            <p class="text-[10.5px] font-semibold uppercase tracking-wide text-[#7394AC]">Sorotan</p>
+            <span v-if="mode === 'pdf'" class="text-[10px] text-[#7394AC]">Mode Sunting</span>
           </div>
-          <div class="grid grid-cols-2 gap-1.5" role="group" aria-label="Saring sorotan">
+          <div class="space-y-0.5" role="group" aria-label="Saring sorotan">
             <button
               v-for="k in kinds"
               :key="k.key"
               type="button"
               :aria-pressed="layers[k.key]"
-              class="inline-flex h-8 cursor-pointer items-center justify-center rounded-lg px-2.5 text-[12.5px] font-medium text-[#101820] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-              :class="[k.bg, layers[k.key] ? 'ring-1 ring-[#101820]/20' : 'opacity-45']"
+              class="flex h-7 w-full cursor-pointer items-center justify-between rounded-md px-1.5 text-[12.5px] font-medium text-[#101820] transition-opacity duration-150 hover:bg-black/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+              :class="layers[k.key] ? 'opacity-100' : 'opacity-40'"
               @click="emit('toggle-layer', k.key)"
             >
-              {{ k.label }}
+              <span class="flex items-center gap-2">
+                <span class="h-2 w-2 shrink-0 rounded-full" :class="DOT_COLORS[k.key]" aria-hidden="true" />
+                <span>{{ k.label }}</span>
+              </span>
+              <svg v-if="layers[k.key]" class="h-3.5 w-3.5 text-[#101820]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
             </button>
           </div>
         </div>
 
-        <div>
-          <p class="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">Fokus</p>
+        <div class="border-t border-black/[0.06] pt-2">
           <button
             type="button"
             :aria-pressed="onlyHighlighted"
-            class="inline-flex h-9 w-full cursor-pointer items-center justify-between rounded-lg px-3 text-[13px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-            :class="onlyHighlighted ? 'bg-[#101820] text-white' : 'bg-[#F4F5F7] text-[#354B60] hover:bg-[#E4EEF3] hover:text-[#101820]'"
+            class="flex h-7 w-full cursor-pointer items-center justify-between rounded-md px-1.5 text-[12.5px] font-medium text-[#101820] transition-colors duration-150 hover:bg-black/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
             @click="emit('update:onlyHighlighted', !onlyHighlighted)"
           >
             <span>Hanya bagian tersorot</span>
-            <span class="text-[12px] font-medium">{{ onlyHighlighted ? 'Aktif' : 'Nonaktif' }}</span>
+            <span class="text-[11.5px]" :class="onlyHighlighted ? 'font-semibold text-[#101820]' : 'text-[#7394AC]'">
+              {{ onlyHighlighted ? "Aktif" : "Off" }}
+            </span>
           </button>
         </div>
       </div>
