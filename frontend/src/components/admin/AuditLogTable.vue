@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AuditLogItem } from "../../types/admin";
+import AdminFilterPopover from "./AdminFilterPopover.vue";
 
 defineProps<{
   logs: AuditLogItem[];
@@ -46,18 +47,25 @@ const detail = (l: AuditLogItem): string => {
   if (typeof m.token_cost === "number") parts.push(`${m.token_cost} token`);
   return parts.join(" - ");
 };
-const activeChip = "bg-[#101820] text-white";
-const idleChip = "border border-black/[0.08] bg-white text-[#354B60] hover:border-black/[0.2] hover:text-[#101820]";
 const nav = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
 <template>
   <section class="h-full rounded-xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-6" aria-labelledby="log-judul" :aria-busy="loading">
-    <h2 id="log-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Catatan aktivitas</h2>
-    <p class="mt-0.5 text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} catatan</p>
-    <div class="mt-3.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Saring aktivitas">
-      <button v-for="f in FILTERS" :key="f.key" type="button" :aria-pressed="(selectedAction || '') === f.key" class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-[12.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" :class="(selectedAction || '') === f.key ? activeChip : idleChip" @click="emit('update:selectedAction', f.key)">{{ f.label }}</button>
-      <button type="button" :aria-pressed="selectedResult === 'FAILED'" class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-[12.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" :class="selectedResult === 'FAILED' ? activeChip : idleChip" @click="emit('update:selectedResult', selectedResult === 'FAILED' ? '' : 'FAILED')">Gagal saja</button>
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h2 id="log-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Catatan aktivitas</h2>
+        <p class="mt-0.5 text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} catatan</p>
+      </div>
+      <AdminFilterPopover
+        label="Jenis aktivitas"
+        :options="FILTERS"
+        :model-value="selectedAction || ''"
+        secondary-label="Gagal saja"
+        :secondary-active="selectedResult === 'FAILED'"
+        @update:model-value="emit('update:selectedAction', $event)"
+        @toggle-secondary="emit('update:selectedResult', selectedResult === 'FAILED' ? '' : 'FAILED')"
+      />
     </div>
     <ul v-if="loading" class="mt-3 divide-y divide-black/[0.06] animate-pulse" role="status" aria-label="Memuat catatan aktivitas">
       <li v-for="n in 5" :key="n" class="flex items-center justify-between gap-4 py-4">

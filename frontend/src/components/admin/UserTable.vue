@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AdminUserItem } from "../../types/admin";
+import AdminFilterPopover from "./AdminFilterPopover.vue";
 
 defineProps<{
   users: AdminUserItem[];
@@ -34,8 +35,6 @@ const rolePill = (role: string) => {
 const statusLabel = (u: AdminUserItem) => (u.is_locked ? "Terkunci" : u.is_active ? "Aktif" : "Nonaktif");
 const statusTone = (u: AdminUserItem) => (u.is_locked ? "text-[#B91C1C]" : u.is_active ? "text-[#047857]" : "text-[#354B60]");
 const formatDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-");
-const activeChip = "bg-[#101820] text-white";
-const idleChip = "border border-black/[0.08] bg-white text-[#354B60] hover:border-black/[0.2] hover:text-[#101820]";
 const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
@@ -46,28 +45,22 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
         <h2 id="users-table-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#101820]">Daftar pengguna</h2>
         <p class="mt-1 text-[14px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} pengguna terdaftar</p>
       </div>
-      <input
-        type="search"
-        :value="search || ''"
-        placeholder="Cari nama atau email..."
-        aria-label="Cari nama atau email pengguna"
-        class="w-full border-0 border-b-[3px] border-black/[0.06] bg-transparent py-2 text-[15px] text-[#101820] placeholder-[#354B60]/70 transition-colors duration-150 focus:border-[#354B60] focus:outline-none sm:max-w-xs"
-        @input="emit('update:search', ($event.target as HTMLInputElement).value)"
-      />
-    </div>
-
-    <div class="mt-3.5 flex flex-wrap gap-1.5" role="group" aria-label="Saring peran pengguna">
-      <button
-        v-for="r in ROLES"
-        :key="r.key"
-        type="button"
-        :aria-pressed="(selectedRole || '') === r.key"
-        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-[12.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-        :class="(selectedRole || '') === r.key ? activeChip : idleChip"
-        @click="emit('update:selectedRole', r.key)"
-      >
-        {{ r.label }}
-      </button>
+      <div class="flex w-full items-center gap-3 sm:max-w-sm">
+        <input
+          type="search"
+          :value="search || ''"
+          placeholder="Cari nama atau email..."
+          aria-label="Cari nama atau email pengguna"
+          class="w-full border-0 border-b-[3px] border-black/[0.06] bg-transparent py-2 text-[15px] text-[#101820] placeholder-[#354B60]/70 transition-colors duration-150 focus:border-[#354B60] focus:outline-none"
+          @input="emit('update:search', ($event.target as HTMLInputElement).value)"
+        />
+        <AdminFilterPopover
+          label="Peran pengguna"
+          :options="ROLES"
+          :model-value="selectedRole || ''"
+          @update:model-value="emit('update:selectedRole', $event)"
+        />
+      </div>
     </div>
 
     <ul v-if="loading" class="mt-5 divide-y divide-black/[0.06] animate-pulse" role="status" aria-label="Memuat daftar pengguna">
