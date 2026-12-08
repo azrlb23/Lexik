@@ -56,13 +56,13 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
       />
     </div>
 
-    <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Saring peran pengguna">
+    <div class="mt-3.5 flex flex-wrap gap-1.5" role="group" aria-label="Saring peran pengguna">
       <button
         v-for="r in ROLES"
         :key="r.key"
         type="button"
         :aria-pressed="(selectedRole || '') === r.key"
-        class="inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-[12.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         :class="(selectedRole || '') === r.key ? activeChip : idleChip"
         @click="emit('update:selectedRole', r.key)"
       >
@@ -95,33 +95,33 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
       </li>
     </ul>
 
-    <div v-if="!loading && users.length > 0" class="mt-5 hidden overflow-x-auto md:block">
-      <table class="w-full border-collapse text-left text-[14px]">
+    <div v-if="!loading && users.length > 0" class="mt-4 hidden overflow-x-auto md:block">
+      <table class="w-full border-collapse text-left text-[13px]">
         <thead>
-          <tr class="border-b border-black/[0.06] text-[12px] font-semibold uppercase tracking-[0.04em] text-[#354B60]">
-            <th class="py-3 pr-4">Pengguna</th>
-            <th class="px-3 py-3">Peran</th>
-            <th class="px-3 py-3 text-right">Saldo token</th>
-            <th class="px-3 py-3 text-right">Trial AI</th>
-            <th class="px-3 py-3 text-right">Audit</th>
-            <th class="px-3 py-3">Tanggal daftar</th>
-            <th class="py-3 pl-3 text-right">Status</th>
+          <tr class="border-b border-black/[0.06] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#354B60]">
+            <th class="py-2 pr-4">Pengguna</th>
+            <th class="px-3 py-2">Peran</th>
+            <th class="px-3 py-2 text-right">Saldo token</th>
+            <th class="px-3 py-2 text-right">Trial AI</th>
+            <th class="px-3 py-2 text-right">Audit</th>
+            <th class="px-3 py-2">Tanggal daftar</th>
+            <th class="py-2 pl-3 text-right">Status</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-black/[0.06]">
           <tr v-for="u in users" :key="u.id" class="transition-colors duration-150 hover:bg-[#F4F5F7]/70">
-            <td class="py-3.5 pr-4">
+            <td class="py-2.5 pr-4">
               <p class="font-semibold text-[#101820]">{{ u.full_name }}</p>
-              <p class="text-[13px] text-[#354B60]">{{ u.email }}</p>
+              <p class="text-[12px] text-[#354B60]">{{ u.email }}</p>
             </td>
-            <td class="px-3 py-3.5">
-              <span class="inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold" :class="rolePill(u.role)">{{ u.role }}</span>
+            <td class="px-3 py-2.5">
+              <span class="inline-block rounded-full px-2 py-0.5 text-[11.5px] font-semibold" :class="rolePill(u.role)">{{ u.role }}</span>
             </td>
-            <td class="px-3 py-3.5 text-right font-semibold tabular-nums text-[#101820]">{{ u.balance.toLocaleString("id-ID") }}</td>
-            <td class="px-3 py-3.5 text-right tabular-nums text-[#354B60]">{{ u.ai_trial_remaining.toLocaleString("id-ID") }}</td>
-            <td class="px-3 py-3.5 text-right tabular-nums text-[#354B60]">{{ u.audit_count.toLocaleString("id-ID") }}</td>
-            <td class="px-3 py-3.5 text-[#354B60]">{{ formatDate(u.created_at) }}</td>
-            <td class="py-3.5 pl-3 text-right font-semibold" :class="statusTone(u)">{{ statusLabel(u) }}</td>
+            <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-[#101820]">{{ u.balance.toLocaleString("id-ID") }}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-[#354B60]">{{ u.ai_trial_remaining.toLocaleString("id-ID") }}</td>
+            <td class="px-3 py-2.5 text-right tabular-nums text-[#354B60]">{{ u.audit_count.toLocaleString("id-ID") }}</td>
+            <td class="px-3 py-2.5 text-[#354B60]">{{ formatDate(u.created_at) }}</td>
+            <td class="py-2.5 pl-3 text-right font-semibold" :class="statusTone(u)">{{ statusLabel(u) }}</td>
           </tr>
         </tbody>
       </table>

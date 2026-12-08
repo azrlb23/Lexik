@@ -50,17 +50,17 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
 </script>
 
 <template>
-  <section class="h-full rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-8" aria-labelledby="trx-judul" :aria-busy="loading">
-    <h2 id="trx-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Transaksi terbaru</h2>
-    <p v-if="typeof total === 'number'" class="mt-1 text-[14px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} transaksi</p>
+  <section class="h-full rounded-xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-6" aria-labelledby="trx-judul" :aria-busy="loading">
+    <h2 id="trx-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Transaksi terbaru</h2>
+    <p v-if="typeof total === 'number'" class="mt-0.5 text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} transaksi</p>
 
-    <div class="mt-4 flex flex-wrap gap-2" role="group" aria-label="Saring status transaksi">
+    <div class="mt-3.5 flex flex-wrap gap-1.5" role="group" aria-label="Saring status transaksi">
       <button
         v-for="f in STATUS_FILTERS"
         :key="f.key"
         type="button"
         :aria-pressed="(selectedStatus || '') === f.key"
-        class="inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-[13px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-[12.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         :class="(selectedStatus || '') === f.key ? activeChip : idleChip"
         @click="emit('update:selectedStatus', f.key)"
       >
@@ -76,14 +76,14 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
     </ul>
     <p v-else-if="transactions.length === 0" class="py-12 text-center text-[15px] text-[#354B60]">Belum ada transaksi.</p>
     <ul v-else class="mt-3 divide-y divide-black/[0.06]">
-      <li v-for="t in transactions" :key="t.order_id" class="flex items-center justify-between gap-4 py-4">
+      <li v-for="t in transactions" :key="t.order_id" class="flex items-center justify-between gap-4 py-2.5">
         <div class="min-w-0">
-          <p class="truncate text-[15px] font-semibold text-[#101820]">{{ title(t) }}</p>
-          <p class="truncate text-[13px] text-[#354B60]">{{ t.order_id }} - {{ date(t.paid_at || t.created_at) }}</p>
+          <p class="truncate text-[13.5px] font-semibold text-[#101820]">{{ title(t) }}</p>
+          <p class="truncate text-[12px] text-[#354B60]">{{ t.order_id }} - {{ date(t.paid_at || t.created_at) }}</p>
         </div>
         <div class="flex-shrink-0 text-right">
-          <p class="text-[16px] font-semibold tabular-nums text-[#101820]">{{ rupiah(t.gross_amount) }}</p>
-          <p class="text-[13px] font-medium" :class="tone(t.status)">{{ label(t.status) }}</p>
+          <p class="text-[14px] font-semibold tabular-nums text-[#101820]">{{ rupiah(t.gross_amount) }}</p>
+          <p class="text-[12px] font-medium" :class="tone(t.status)">{{ label(t.status) }}</p>
         </div>
       </li>
     </ul>
