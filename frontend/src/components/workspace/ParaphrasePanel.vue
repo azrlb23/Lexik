@@ -130,19 +130,25 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
     </div>
     <p v-if="error" class="mt-3 text-[14px] font-medium text-[#B91C1C]" role="alert">{{ error }}</p>
 
-    <ul v-if="variations.length" class="mt-5 space-y-3">
-      <li v-for="v in variations" :key="v.option_id" class="rounded-[20px] border border-[#E8ECEB] bg-white p-5">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[13px] font-medium text-[#5E5A6B]">{{ v.style }}</p>
-          <p class="text-[13px] text-[#5E5A6B]">Kemiripan teks asli <span class="font-semibold tabular-nums" :class="scoreTone(v.predicted_score)">{{ (v.predicted_score ?? 0).toFixed(1).replace(".", ",") }}%</span></p>
-        </div>
-        <p class="mt-2 text-[15.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
-        <p v-if="v.similar_to_source" class="mt-2 text-[13.5px] font-medium text-[#B45309]">Masih mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%). Tidak bisa dipakai; coba buat ulang atau tulis sendiri.</p>
-        <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
-          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center rounded-lg px-4 text-[13.5px] font-medium text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
-          <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-10 cursor-pointer items-center rounded-lg px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memeriksa sumber..." : "Pakai di naskah" }}</button>
-        </div>
-      </li>
-    </ul>
+    <div v-if="variations.length" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start">
+      <div class="rounded-xl border border-black/[0.06] bg-[#FAFAFB] p-3.5 sm:sticky sm:top-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wide text-[#7394AC]">Teks saat ini</p>
+        <p class="mt-1.5 text-[13px] leading-relaxed text-[#354B60]">{{ activeText(selected, mode) }}</p>
+      </div>
+      <ul class="space-y-2.5">
+        <li v-for="v in variations" :key="v.option_id" class="rounded-xl border border-black/[0.08] bg-white p-3.5">
+          <div class="flex items-center justify-between gap-2 text-[11.5px] text-[#5E5A6B]">
+            <span class="font-semibold text-[#101820]">{{ v.style }}</span>
+            <span class="font-semibold tabular-nums" :class="scoreTone(v.predicted_score)">{{ (v.predicted_score ?? 0).toFixed(1).replace(".", ",") }}%</span>
+          </div>
+          <p class="mt-1.5 text-[13.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
+          <p v-if="v.similar_to_source" class="mt-1.5 text-[12px] font-medium text-[#B45309]">Mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%).</p>
+          <div class="mt-2.5 flex items-center justify-end gap-1.5">
+            <button type="button" class="inline-flex h-8 cursor-pointer items-center rounded-lg border border-black/[0.08] bg-white px-3 text-[12px] font-medium text-[#14111C] hover:border-black/[0.2]" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
+            <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-8 cursor-pointer items-center rounded-lg px-3.5 text-[12px] font-semibold disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memproses..." : "Pakai" }}</button>
+          </div>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>

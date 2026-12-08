@@ -73,7 +73,7 @@ onUnmounted(() => {
       v-if="open"
       role="dialog"
       aria-label="Pengaturan tampilan dan saringan sorotan"
-      class="absolute left-0 top-full z-30 mt-2 w-[236px] rounded-xl bg-white p-3 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.14)]"
+      class="absolute left-0 top-full z-30 mt-2 w-[300px] rounded-xl bg-white p-3 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.14)] sm:w-[320px]"
     >
       <div class="space-y-2.5">
         <div class="border-b border-black/[0.06] pb-2.5">
@@ -85,7 +85,7 @@ onUnmounted(() => {
               type="button"
               role="tab"
               :aria-selected="mode === t.key"
-              class="h-7 cursor-pointer rounded-md px-2 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+              class="h-7 cursor-pointer whitespace-nowrap rounded-md px-2.5 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
               :class="mode === t.key ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:text-[#101820]'"
               @click="emit('update:mode', t.key)"
             >
