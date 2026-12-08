@@ -17,8 +17,8 @@ const router = useRouter();
 const authStore = useAuthStore();
 const trialRemaining = computed(() => authStore.user?.ai_trial_remaining ?? 0);
 const needsUpgrade = computed(() => authStore.role === "FREE" && trialRemaining.value <= 0);
-const props = defineProps<{ reportId?: string; selected?: HeatmapAnnotation | null; documentText?: string }>();
-const emit = defineEmits<{ (e: "applied", d: { appliedText: string; newCompositeScore?: number }): void }>();
+const props = defineProps<{ reportId?: string; selected?: HeatmapAnnotation | null; documentText?: string; showManual?: boolean }>();
+const emit = defineEmits<{ (e: "applied", d: { appliedText: string; newCompositeScore?: number }): void; (e: "update:showManual", v: boolean): void }>();
 
 type Mode = "SENTENCE" | "PARAGRAPH";
 const MODES: { key: Mode; label: string; cta: string }[] = [
@@ -29,8 +29,8 @@ const mode = ref<Mode>("SENTENCE");
 const activeCta = computed(() => MODES.find((m) => m.key === mode.value)?.cta || "Buat 3 pilihan kalimat");
 const busy = ref(false), applying = ref(false), error = ref("");
 const variations = ref<ParaphraseVariation[]>([]);
-const copiedId = ref<string | number | null>(null);
-const showManual = ref(false), manualText = ref(""), manualHtml = ref("");
+const copiedId = ref<string | number | null>(null), localManual = ref(false), manualText = ref(""), manualHtml = ref("");
+const manualOpen = computed({ get: () => props.showManual ?? localManual.value, set: (v: boolean) => { localManual.value = v; emit("update:showManual", v); } });
 const recheckStatus = ref<{ plagiarismPassed: boolean; aiWarning: boolean; aiReason?: string | null } | null>(null);
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -59,10 +59,10 @@ function syncState() {
   seedManual();
 }
 function selectMode(m: Mode) { mode.value = m; error.value = ""; syncState(); }
-function toggleManual() { showManual.value = !showManual.value; if (showManual.value) seedManual(); }
+watch(manualOpen, (open) => { if (open) seedManual(); });
 watch(() => props.selected?.sentence_id, () => { recheckStatus.value = null; });
 watch(() => [props.selected?.sentence_id, props.selected?.text_snippet], () => {
-  error.value = ""; showManual.value = false; syncState();
+  error.value = ""; manualOpen.value = false; syncState();
 }, { immediate: true });
 
 async function copyVariation(id: string | number, text: string) {
@@ -97,7 +97,7 @@ async function apply(text: string, selectedHtml?: string) {
     if (k) cache.delete(k);
     recheckStatus.value = { plagiarismPassed: res.plagiarism_passed ?? true, aiWarning: res.ai_warning ?? false, aiReason: res.ai_reason };
     emit("applied", { appliedText: res.current_text || text, newCompositeScore: res.new_composite_score });
-    variations.value = []; showManual.value = false;
+    variations.value = []; manualOpen.value = false;
   } catch (err: any) { error.value = friendlyChatError(err); }
   finally { applying.value = false; }
 }
@@ -107,20 +107,18 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
 
 <template>
   <div>
-    <div class="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
-      <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-8 cursor-pointer items-center justify-center rounded-full text-[13px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
-    </div>
-
     <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta bantuan parafrase.</p>
     <template v-else>
-      <div class="mt-5 flex flex-col gap-2.5">
-        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium untuk Tulis Ulang" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x trial)` : activeCta }}</button>
-        <button type="button" :aria-expanded="showManual" class="vt-btn-light ml-auto inline-flex h-9 cursor-pointer items-center rounded-lg px-4 text-[13px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="toggleManual">{{ showManual ? "Tutup edit" : "Edit sendiri" }}</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-grid shrink-0 grid-cols-2 rounded-full bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
+          <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-8 cursor-pointer items-center justify-center rounded-full px-3.5 text-[12.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
+        </div>
+        <button type="button" :disabled="needsUpgrade ? false : busy || !selected.sentence_id" class="vt-btn-dark inline-flex h-10 min-w-[160px] flex-1 cursor-pointer items-center justify-center rounded-lg px-4 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2 disabled:opacity-40" @click="generate">{{ needsUpgrade ? "Aktifkan Premium" : busy ? "Menulis ulang..." : authStore.role === "FREE" ? `${activeCta} (${trialRemaining}x)` : activeCta }}</button>
       </div>
-      <div v-if="showManual" class="mt-3 rounded-[20px] border border-[#CBE6E1] bg-white p-4">
-        <p class="mb-2 text-[12.5px] font-semibold text-[#0F766E]">Sunting teks secara manual</p>
-        <RichTextEditor v-model="manualHtml" :compact="true" min-height="130px" aria-label="Sunting teks secara manual" @update:plain-text="manualText = $event" />
-        <button type="button" :disabled="applying || !manualText.trim()" class="vt-btn-dark mt-3 ml-auto flex h-10 cursor-pointer items-center rounded-lg px-5 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] disabled:opacity-40" @click="apply(manualText, manualHtml)">{{ applying ? "Memeriksa sumber..." : "Pakai teks ini" }}</button>
+      <div v-if="manualOpen" class="mt-3 rounded-xl border border-black/[0.08] bg-white p-3.5">
+        <p class="mb-2 text-[12px] font-semibold text-[#101820]">Sunting manual</p>
+        <RichTextEditor v-model="manualHtml" :compact="true" min-height="120px" aria-label="Sunting teks secara manual" @update:plain-text="manualText = $event" />
+        <button type="button" :disabled="applying || !manualText.trim()" class="vt-btn-dark mt-2.5 ml-auto flex h-8 cursor-pointer items-center rounded-lg px-4 text-[12.5px] font-semibold disabled:opacity-40" @click="apply(manualText, manualHtml)">{{ applying ? "Memeriksa sumber..." : "Pakai teks ini" }}</button>
       </div>
     </template>
     <div v-if="recheckStatus" class="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] font-semibold">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import type { HeatmapAnnotation } from "../../types";
 import DrawerDetails from "./DrawerDetails.vue";
 import ParaphrasePanel from "./ParaphrasePanel.vue";
@@ -31,6 +31,9 @@ const currentIndex = computed(() => {
   return sel.sentence_id ? props.annotations.findIndex((a) => a.sentence_id === sel.sentence_id) : -1;
 });
 
+const showManual = ref(false);
+watch(() => props.selected?.sentence_id, () => { showManual.value = false; });
+
 function step(delta: number) {
   const len = props.annotations.length;
   if (!len) return;
@@ -43,18 +46,34 @@ function step(delta: number) {
 <template>
   <div class="flex flex-col">
     <div class="flex items-center justify-between gap-3 border-b border-[#E8ECEB] pb-4">
-      <h2 class="text-[19px] font-semibold tracking-[-0.02em] text-[#14111C]">Detail &amp; Tulis ulang</h2>
       <div class="flex items-center gap-1.5">
+        <h2 class="text-[19px] font-semibold tracking-[-0.02em] text-[#14111C]">Detail &amp; Tulis ulang</h2>
+        <button
+          v-if="selected"
+          type="button"
+          aria-label="Edit sendiri"
+          title="Edit sendiri"
+          :aria-pressed="showManual"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-black/[0.04] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          :class="showManual ? 'bg-black/[0.06] text-[#101820]' : 'text-[#354B60]'"
+          @click="showManual = !showManual"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9" /><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-1">
         <template v-if="annotations.length > 0">
           <span class="mr-1 text-[13px] font-medium tabular-nums text-[#5E5A6B]">{{ currentIndex >= 0 ? currentIndex + 1 : 0 }} / {{ annotations.length }}</span>
-          <button type="button" aria-label="Sorotan sebelumnya" title="Sorotan sebelumnya" class="vt-btn-light inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="step(-1)">
+          <button type="button" aria-label="Sorotan sebelumnya" title="Sorotan sebelumnya" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="step(-1)">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
           </button>
-          <button type="button" aria-label="Sorotan berikutnya" title="Sorotan berikutnya" class="vt-btn-light inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="step(1)">
+          <button type="button" aria-label="Sorotan berikutnya" title="Sorotan berikutnya" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="step(1)">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </button>
         </template>
-        <button v-if="showClose" type="button" aria-label="Tutup" title="Tutup" class="vt-btn-light ml-1 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="emit('close')">
+        <button v-if="showClose" type="button" aria-label="Tutup" title="Tutup" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="emit('close')">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
       </div>
@@ -65,11 +84,13 @@ function step(delta: number) {
       <button v-if="annotations.length > 0" type="button" class="vt-btn-dark mt-5 inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-6 text-[14px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="emit('select', annotations[0])">Pilih sorotan pertama</button>
     </div>
 
-    <template v-else>
-      <DrawerDetails :selected="selected" @preview-source="emit('preview-source', $event)" />
-      <div class="mt-5 flex-1">
-        <ParaphrasePanel :report-id="reportId" :selected="selected" :document-text="documentText" @applied="emit('applied', $event)" />
+    <div v-else class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+      <div class="lg:col-span-5">
+        <DrawerDetails :selected="selected" @preview-source="emit('preview-source', $event)" />
       </div>
-    </template>
+      <div class="lg:col-span-7">
+        <ParaphrasePanel v-model:show-manual="showManual" :report-id="reportId" :selected="selected" :document-text="documentText" @applied="emit('applied', $event)" />
+      </div>
+    </div>
   </div>
 </template>
