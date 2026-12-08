@@ -10,7 +10,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
-from app.services.pdf_brand_backdrop import LexikMarkFlowable
+from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG, LexikMarkFlowable
 
 TEXT_MAIN = colors.HexColor("#101820")
 TEXT_SLATE = colors.HexColor("#354B60")
@@ -20,8 +20,8 @@ TEXT_MUTED = colors.HexColor("#64748B")
 def build_header_table(
     created_at_str: str, brand_style: Any, brand_sub: Any, styles: Any,
 ) -> Table:
-    big_inv = ParagraphStyle("InvBig", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=24, leading=28, textColor=TEXT_MAIN)
-    date_sub = ParagraphStyle("InvDate", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=12, textColor=TEXT_SLATE)
+    big_inv = ParagraphStyle("InvBig", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=24, leading=28, textColor=TEXT_MAIN)
+    date_sub = ParagraphStyle("InvDate", parent=styles["Normal"], fontName=FONT_REG, fontSize=8.5, leading=12, textColor=TEXT_SLATE)
     left = [Paragraph("INVOICE", big_inv), Spacer(1, 2), Paragraph(created_at_str, date_sub)]
 
     brand_block = [Paragraph("lexik", brand_style), Paragraph("Sistem Audit Orisinalitas", brand_sub)]
@@ -49,7 +49,7 @@ def build_meta_table(
     section_title: Any, body_style: Any,
 ) -> Table:
     cap = ParagraphStyle("InvCap", parent=section_title, fontSize=8, leading=11, textColor=TEXT_MUTED)
-    val_b = ParagraphStyle("InvValB", parent=body_style, fontName="Helvetica-Bold", fontSize=9.5, leading=13, textColor=TEXT_MAIN)
+    val_b = ParagraphStyle("InvValB", parent=body_style, fontName=FONT_BOLD, fontSize=9.5, leading=13, textColor=TEXT_MAIN)
     val_s = ParagraphStyle("InvValS", parent=body_style, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)
 
     buyer_info = [
@@ -64,7 +64,7 @@ def build_meta_table(
         Spacer(1, 3),
         Paragraph(f"<font color='{status_color}'><b>{status_display}</b></font>", val_b),
         Paragraph(f"Pelunasan: {paid_at_str}", val_s),
-        Paragraph("VeriText AI · Indonesia", val_s),
+        Paragraph("Lexik · Indonesia", val_s),
     ]
     meta_table = Table([[buyer_info, tx_info]], colWidths=[312, 210])
     meta_table.setStyle(TableStyle([
@@ -96,19 +96,19 @@ def draw_invoice_footer(
         canvas.rect(0, 0, page_w, band_h, stroke=0, fill=1)
 
         canvas.setFillColor(colors.white)
-        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.setFont(FONT_BOLD, 8.5)
         canvas.drawString(42, band_h - 30, "Syarat & Ketentuan")
         canvas.setFillColor(colors.HexColor("#CBD5E1"))
-        canvas.setFont("Helvetica", 7.5)
+        canvas.setFont(FONT_REG, 7.5)
         canvas.drawString(42, band_h - 46, "Token berlaku permanen untuk seluruh layanan")
-        canvas.drawString(42, band_h - 58, "audit orisinalitas dan parafrase AI VeriText.")
+        canvas.drawString(42, band_h - 58, "audit orisinalitas dan parafrase AI Lexik.")
         canvas.drawString(42, band_h - 70, "Naskah pengguna tidak disimpan ke korpus.")
 
         canvas.setFillColor(colors.white)
-        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.setFont(FONT_BOLD, 8.5)
         canvas.drawString(290, band_h - 30, "Metode Pembayaran")
         canvas.setFillColor(colors.HexColor("#CBD5E1"))
-        canvas.setFont("Helvetica", 7.5)
+        canvas.setFont(FONT_REG, 7.5)
         canvas.drawString(290, band_h - 46, safe_payment_method[:32])
         canvas.drawString(290, band_h - 58, f"Tx ID: {safe_midtrans_id[:28]}")
         canvas.drawString(290, band_h - 70, "Pindai QR untuk verifikasi resmi")

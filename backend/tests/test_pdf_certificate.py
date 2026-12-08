@@ -8,15 +8,15 @@ class TestPdfCertificateService(unittest.TestCase):
     def test_clean_pdf_filename(self):
         self.assertEqual(
             clean_pdf_filename("LPJ FPK.docx_compressed.pdf"),
-            "Sertifikat_VeriText_LPJ_FPK_docx_compressed.pdf",
+            "Sertifikat_Lexik_LPJ_FPK_docx_compressed.pdf",
         )
         self.assertEqual(
             clean_pdf_filename("Tesis_Akhir.pdf"),
-            "Sertifikat_VeriText_Tesis_Akhir.pdf",
+            "Sertifikat_Lexik_Tesis_Akhir.pdf",
         )
         self.assertEqual(
             clean_pdf_filename("   "),
-            "Sertifikat_VeriText_Naskah.pdf",
+            "Sertifikat_Lexik_Naskah.pdf",
         )
 
     def test_generate_pdf_certificate_valid_pdf(self):

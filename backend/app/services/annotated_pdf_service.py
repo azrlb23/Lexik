@@ -18,7 +18,7 @@ from app.services.document_html_extractor import extract_initial_document_html
 from app.services.html_document_service import load_revised_html
 from app.services.libreoffice_pdf_service import convert_docx_to_pdf_cached
 from app.services.ooxml_pdf_renderer import _highlight_hex, render_ooxml_blocks_pdf
-from app.services.pdf_brand_backdrop import draw_lexik_mark_on_canvas
+from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG, draw_lexik_mark_on_canvas
 from app.services.pdf_native_highlighter import annotate_native_pdf_bytes
 from app.services.report_text_builder import build_structured_report_view
 from app.services.working_docx_store import ensure_working_docx, original_source_path, working_docx_path
@@ -74,9 +74,9 @@ def _draw_page_chrome(title: str):
         page_w, page_h = A4
         draw_lexik_mark_on_canvas(canvas, 48, page_h - 32, 10)
         canvas.setFillColor(colors.HexColor("#101820"))
-        canvas.setFont("Helvetica-Bold", 8.5)
+        canvas.setFont(FONT_BOLD, 8.5)
         canvas.drawString(62, page_h - 29, "lexik")
-        canvas.setFont("Helvetica", 8)
+        canvas.setFont(FONT_REG, 8)
         canvas.setFillColor(colors.HexColor("#64748B"))
         canvas.drawRightString(page_w - 48, page_h - 29, f"Laporan Analisis Orisinalitas  |  {clean_title}")
         canvas.setStrokeColor(colors.HexColor("#E5E7EB"))
@@ -94,7 +94,7 @@ def _draw_page_chrome(title: str):
 def _render_annotated_pdf(document_text: str, annotations: list[dict[str, Any]], title: str) -> bytes:
     buf, styles = io.BytesIO(), getSampleStyleSheet()
     doc = SimpleDocTemplate(buf, pagesize=A4, rightMargin=48, leftMargin=48, topMargin=48, bottomMargin=48)
-    body_style = ParagraphStyle("AnnotatedBody", parent=styles["Normal"], leading=16)
+    body_style = ParagraphStyle("AnnotatedBody", parent=styles["Normal"], fontName=FONT_REG, leading=16)
     story: list[Any] = []
     pos = 0
     for raw_block in document_text.split("\n\n"):

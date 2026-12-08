@@ -80,7 +80,7 @@ export function useVerifyLookup() {
   async function shareValidationLink() {
     const url = window.location.href;
     if (navigator.share) {
-      try { await navigator.share({ title: "Sertifikat VeriText AI", url }); return; }
+      try { await navigator.share({ title: "Sertifikat Lexik", url }); return; }
       catch (err) { if ((err as DOMException).name === "AbortError") return; }
     }
     try {

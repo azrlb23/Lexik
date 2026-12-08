@@ -760,7 +760,7 @@ class TestWhiteboxFeature4ReportsVerification(unittest.IsolatedAsyncioTestCase):
 
     def test_tc_rep_005_clean_pdf_filename_happy_path(self):
         """TC-REP-005 [Happy Ending]: Pembersihan nama berkas sertifikat PDF membuang karakter ilegal."""
-        self.assertEqual(clean_pdf_filename("LPJ FPK.docx_compressed.pdf"), "Sertifikat_VeriText_LPJ_FPK_docx_compressed.pdf")
+        self.assertEqual(clean_pdf_filename("LPJ FPK.docx_compressed.pdf"), "Sertifikat_Lexik_LPJ_FPK_docx_compressed.pdf")
         self.assertEqual(clean_pdf_filename("Tesis / Skripsi: Final?.pdf"), "Sertifikat_VeriText_Tesis_Skripsi_Final.pdf")
         self.assertEqual(clean_pdf_filename("   "), "Sertifikat_VeriText_Naskah.pdf")
 

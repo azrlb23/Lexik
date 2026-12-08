@@ -8,6 +8,8 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, Table, TableStyle
 
+from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG
+
 TEXT_MAIN = colors.HexColor("#101820")
 TEXT_SLATE = colors.HexColor("#354B60")
 TEXT_MUTED = colors.HexColor("#64748B")
@@ -29,11 +31,11 @@ def get_invoice_styles() -> dict[str, ParagraphStyle]:
     styles = getSampleStyleSheet()
     return {
         "styles": styles,
-        "brand_style": ParagraphStyle("InvBrand", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=TEXT_MAIN),
-        "brand_sub": ParagraphStyle("InvBrandSub", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=10, textColor=TEXT_MUTED),
-        "section_title": ParagraphStyle("InvSecTitle", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=TEXT_MUTED),
-        "body_style": ParagraphStyle("InvBody", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=12, textColor=TEXT_SLATE),
-        "body_bold": ParagraphStyle("InvBodyBold", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=TEXT_MAIN),
+        "brand_style": ParagraphStyle("InvBrand", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=12, leading=15, textColor=TEXT_MAIN),
+        "brand_sub": ParagraphStyle("InvBrandSub", parent=styles["Normal"], fontName=FONT_REG, fontSize=7, leading=10, textColor=TEXT_MUTED),
+        "section_title": ParagraphStyle("InvSecTitle", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=8.5, leading=12, textColor=TEXT_MUTED),
+        "body_style": ParagraphStyle("InvBody", parent=styles["Normal"], fontName=FONT_REG, fontSize=8.5, leading=12, textColor=TEXT_SLATE),
+        "body_bold": ParagraphStyle("InvBodyBold", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=8.5, leading=12, textColor=TEXT_MAIN),
     }
 
 
@@ -62,7 +64,7 @@ def build_items_table(
         [Paragraph("DESKRIPSI ITEM", th), Paragraph("HARGA SATUAN", th_r), Paragraph("JUMLAH", th_r), Paragraph("TOTAL", th_r)],
         [
             Paragraph(
-                f"<b>{safe_package_name}</b><br/><font size='7.5' color='#64748B'>Kuota token audit orisinalitas &amp; parafrase AI VeriText.</font>",
+                f"<b>{safe_package_name}</b><br/><font size='7.5' color='#64748B'>Kuota token audit orisinalitas &amp; parafrase AI Lexik.</font>",
                 body_style,
             ),
             Paragraph(formatted_unit, val_r),

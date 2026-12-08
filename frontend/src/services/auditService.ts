@@ -86,7 +86,7 @@ export const auditService = {
     const res = await apiClient.get(`/reports/${reportId}/export-pdf`, {
       responseType: "blob",
     });
-    const filename = `Sertifikat_VeriText_${sanitizeTitle(documentTitle)}.pdf`;
+    const filename = `Sertifikat_Lexik_${sanitizeTitle(documentTitle)}.pdf`;
     triggerBlobDownload(res.data, "application/pdf", filename);
     return filename;
   },
@@ -103,7 +103,7 @@ export const auditService = {
       params: { format },
       responseType: "blob",
     });
-    const filename = `Revisi_VeriText_${sanitizeTitle(documentTitle)}.${format}`;
+    const filename = `Revisi_Lexik_${sanitizeTitle(documentTitle)}.${format}`;
     triggerBlobDownload(res.data, MIME_TYPES[format], filename);
     return filename;
   },

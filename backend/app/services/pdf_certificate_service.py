@@ -13,7 +13,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from app.core.config import settings
-from app.services.pdf_brand_backdrop import draw_certificate_backdrop
+from app.services.pdf_brand_backdrop import FONT_REG, draw_certificate_backdrop
 from app.services.pdf_certificate_draw import (
     build_certificate_header_table,
     build_certificate_meta_table,
@@ -46,7 +46,7 @@ def clean_pdf_filename(document_title: str) -> str:
     name = re.sub(r"\.(pdf|docx?|txt)$", "", document_title, flags=re.IGNORECASE)
     name = re.sub(r"[^a-zA-Z0-9_\-]", "_", name)
     name = re.sub(r"_+", "_", name).strip("_")
-    return f"Sertifikat_VeriText_{name or 'Naskah'}.pdf"
+    return f"Sertifikat_Lexik_{name or 'Naskah'}.pdf"
 
 
 def generate_pdf_certificate(
@@ -92,7 +92,7 @@ def generate_pdf_certificate(
         Spacer(1, 12),
         Paragraph(
             "Sertifikat ini diterbitkan secara otomatis oleh Lexik. Naskah pengguna tidak dimasukkan ke basis korpus pembanding.",
-            ParagraphStyle("Foot", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=9.5, textColor=colors.HexColor("#94A3B8"), alignment=1),
+            ParagraphStyle("Foot", parent=styles["Normal"], fontName=FONT_REG, fontSize=7, leading=9.5, textColor=colors.HexColor("#94A3B8"), alignment=1),
         ),
     ]
 

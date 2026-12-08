@@ -33,7 +33,7 @@ export const billingService = {
       responseType: "blob",
     });
     const safeOrder = orderId.replace(/[^a-zA-Z0-9_\-]/g, "_") || "transaksi";
-    const filename = `Kuitansi_VeriText_${safeOrder}.pdf`;
+    const filename = `Kuitansi_Lexik_${safeOrder}.pdf`;
     const blob = new Blob([res.data], { type: "application/pdf" });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement("a");

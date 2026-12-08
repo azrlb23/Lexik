@@ -22,7 +22,7 @@ from app.services.pdf_invoice_template import (
 def clean_invoice_filename(order_id: str) -> str:
     name = re.sub(r"[^a-zA-Z0-9_\-]", "_", str(order_id))
     name = re.sub(r"_+", "_", name).strip("_")
-    return f"Invoice_{name or 'INV'}.pdf"
+    return f"Invoice_Lexik_{name or 'INV'}.pdf"
 
 
 def generate_invoice_pdf(

@@ -140,7 +140,7 @@ class TestRemediationPhase6(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(alt_pdf.startswith(b"%PDF-"))
 
         # Test filename sanitation
-        self.assertEqual(clean_invoice_filename("VT-INV/123@#45"), "Invoice_VT-INV_123_45.pdf")
+        self.assertEqual(clean_invoice_filename("VT-INV/123@#45"), "Invoice_Lexik_VT-INV_123_45.pdf")
 
         # 2. Endpoint authorization & delivery tests
         owner_id = uuid.uuid4()
@@ -196,7 +196,7 @@ class TestRemediationPhase6(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(resp_owner.media_type, "application/pdf")
         self.assertTrue(resp_owner.body.startswith(b"%PDF-"))
-        self.assertIn(f"Invoice_{order_id}.pdf", resp_owner.headers.get("content-disposition", ""))
+        self.assertIn(f"Invoice_Lexik_{order_id}.pdf", resp_owner.headers.get("content-disposition", ""))
 
         # Case B: Owner downloads own invoice via Order ID -> HTTP 200 PDF
         resp_order_id = await billing_router.get_invoice_pdf(

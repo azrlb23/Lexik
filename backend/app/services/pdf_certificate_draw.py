@@ -8,7 +8,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Image, Paragraph, Spacer, Table, TableStyle
 
-from app.services.pdf_brand_backdrop import LexikMarkFlowable
+from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG, LexikMarkFlowable
 
 TEXT_MAIN = colors.HexColor("#101820")
 TEXT_SLATE = colors.HexColor("#354B60")
@@ -29,8 +29,8 @@ def build_certificate_header_table(
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
-    title_right = ParagraphStyle("CertBig", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=20, leading=23, alignment=2, textColor=TEXT_MAIN)
-    ref_right = ParagraphStyle("CertRef", parent=styles["Normal"], fontName="Helvetica", fontSize=7.5, leading=10, alignment=2, textColor=TEXT_MUTED)
+    title_right = ParagraphStyle("CertBig", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=20, leading=23, alignment=2, textColor=TEXT_MAIN)
+    ref_right = ParagraphStyle("CertRef", parent=styles["Normal"], fontName=FONT_REG, fontSize=7.5, leading=10, alignment=2, textColor=TEXT_MUTED)
     right_header = [
         Paragraph("SERTIFIKAT", title_right),
         Spacer(1, 2),
@@ -60,9 +60,9 @@ def build_certificate_meta_table(
     date_str: str, body_style: Any, body_bold: Any, score_composite: float = 0.0
 ) -> Table:
     verdict, tone = certificate_verdict(score_composite)
-    cap = ParagraphStyle("MetaCap", parent=body_bold, fontSize=7.5, leading=10, textColor=TEXT_MUTED)
-    val_b = ParagraphStyle("MetaValB", parent=body_bold, fontSize=9.5, leading=13, textColor=TEXT_MAIN)
-    val_s = ParagraphStyle("MetaValS", parent=body_style, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)
+    cap = ParagraphStyle("MetaCap", parent=body_bold, fontName=FONT_BOLD, fontSize=7.5, leading=10, textColor=TEXT_MUTED)
+    val_b = ParagraphStyle("MetaValB", parent=body_bold, fontName=FONT_BOLD, fontSize=9.5, leading=13, textColor=TEXT_MAIN)
+    val_s = ParagraphStyle("MetaValS", parent=body_style, fontName=FONT_REG, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)
 
     left_col = [
         Paragraph("NASKAH DIAUDIT", cap),
@@ -94,31 +94,31 @@ def build_certificate_meta_table(
 def build_certificate_qr_table(
     verify_url: str, verification_uuid: str, body_style: Any, body_bold: Any, styles: Any
 ) -> Table:
-    qr = qrcode.QRCode(version=1, box_size=3, border=1)
+    qr = qrcode.QRCode(version=1, box_size=4, border=1)
     qr.add_data(verify_url)
     qr.make(fit=True)
     qr_buf = io.BytesIO()
     qr.make_image(fill_color="#101820", back_color="white").save(qr_buf, format="PNG")
     qr_buf.seek(0)
-    qr_flowable = Image(qr_buf, width=64, height=64)
+    qr_flowable = Image(qr_buf, width=96, height=96)
 
-    qr_head = ParagraphStyle("QrHead", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8, leading=11, textColor=TEXT_MAIN)
-    qr_note = ParagraphStyle("QrNote", parent=styles["Normal"], fontName="Helvetica", fontSize=7.5, leading=11, textColor=TEXT_SLATE)
-    qr_url = ParagraphStyle("QrUrl", parent=body_bold, fontSize=8, leading=11, textColor=TEXT_MAIN)
+    qr_head = ParagraphStyle("QrHead", parent=styles["Normal"], fontName=FONT_BOLD, fontSize=8.5, leading=12, textColor=TEXT_MAIN)
+    qr_note = ParagraphStyle("QrNote", parent=styles["Normal"], fontName=FONT_REG, fontSize=8, leading=11.5, textColor=TEXT_SLATE)
+    qr_url = ParagraphStyle("QrUrl", parent=body_bold, fontName=FONT_BOLD, fontSize=8, leading=11.5, textColor=TEXT_MAIN)
     qr_text = [
         Paragraph("VERIFIKASI KEASLIAN DIGITAL", qr_head),
-        Spacer(1, 2),
-        Paragraph("Sertifikat ini diterbitkan otomatis oleh Lexik dan sah tanpa tanda tangan basah. Pindai kode QR atau buka tautan berikut untuk memverifikasi keabsahan laporan:", qr_note),
         Spacer(1, 3),
+        Paragraph("Sertifikat ini diterbitkan otomatis oleh Lexik dan sah tanpa tanda tangan basah. Pindai kode QR di samping atau buka tautan berikut:", qr_note),
+        Spacer(1, 4),
         Paragraph(f"<u>{verify_url}</u>", qr_url),
-        Spacer(1, 2),
-        Paragraph(f"No. Ref: {verification_uuid}", ParagraphStyle("QrUid", parent=qr_note, fontSize=7, textColor=TEXT_MUTED)),
+        Spacer(1, 3),
+        Paragraph(f"No. Ref: {verification_uuid}", ParagraphStyle("QrUid", parent=qr_note, fontSize=7.5, textColor=TEXT_MUTED)),
     ]
 
-    qr_table = Table([[qr_flowable, qr_text]], colWidths=[76, 446])
+    qr_table = Table([["", qr_flowable, qr_text]], colWidths=[18, 112, 392])
     qr_table.setStyle(TableStyle([
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),

@@ -7,6 +7,8 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
+from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG
+
 TEXT_MAIN = colors.HexColor("#101820")
 TEXT_SLATE = colors.HexColor("#354B60")
 TEXT_MUTED = colors.HexColor("#64748B")
@@ -18,18 +20,18 @@ def get_certificate_styles() -> dict[str, Any]:
     base = styles["Normal"]
     return {
         "styles": styles,
-        "brand_style": ParagraphStyle("Brand", parent=base, fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=TEXT_MAIN),
-        "brand_sub": ParagraphStyle("BrandSub", parent=base, fontName="Helvetica", fontSize=7, leading=10, textColor=TEXT_MUTED),
-        "badge_style": ParagraphStyle("Badge", parent=base, fontName="Helvetica-Bold", fontSize=8, leading=11, textColor=TEXT_SLATE),
-        "title_style": ParagraphStyle("Title", parent=base, fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=TEXT_MAIN),
-        "body_style": ParagraphStyle("Body", parent=base, fontName="Helvetica", fontSize=8.5, leading=12.5, textColor=TEXT_SLATE),
-        "body_bold": ParagraphStyle("BodyBold", parent=base, fontName="Helvetica-Bold", fontSize=8.5, leading=12.5, textColor=TEXT_MAIN),
-        "score_num_comp": ParagraphStyle("ScoreComp", parent=base, fontName="Helvetica-Bold", fontSize=24, leading=28, textColor=TEXT_MAIN),
-        "score_num_lex": ParagraphStyle("ScoreLex", parent=base, fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=TEXT_MAIN),
-        "score_num_sem": ParagraphStyle("ScoreSem", parent=base, fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=TEXT_MAIN),
-        "score_num_sty": ParagraphStyle("ScoreSty", parent=base, fontName="Helvetica-Bold", fontSize=15, leading=19, textColor=TEXT_MAIN),
-        "score_sub": ParagraphStyle("ScoreSub", parent=base, fontName="Helvetica", fontSize=7, leading=10, textColor=TEXT_MUTED),
-        "sec_title": ParagraphStyle("SecTitle", parent=base, fontName="Helvetica-Bold", fontSize=8, leading=11, textColor=TEXT_MUTED),
+        "brand_style": ParagraphStyle("Brand", parent=base, fontName=FONT_BOLD, fontSize=15, leading=18, textColor=TEXT_MAIN),
+        "brand_sub": ParagraphStyle("BrandSub", parent=base, fontName=FONT_REG, fontSize=7, leading=10, textColor=TEXT_MUTED),
+        "badge_style": ParagraphStyle("Badge", parent=base, fontName=FONT_BOLD, fontSize=8, leading=11, textColor=TEXT_SLATE),
+        "title_style": ParagraphStyle("Title", parent=base, fontName=FONT_BOLD, fontSize=11, leading=15, textColor=TEXT_MAIN),
+        "body_style": ParagraphStyle("Body", parent=base, fontName=FONT_REG, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE),
+        "body_bold": ParagraphStyle("BodyBold", parent=base, fontName=FONT_BOLD, fontSize=8.5, leading=12.5, textColor=TEXT_MAIN),
+        "score_num_comp": ParagraphStyle("ScoreComp", parent=base, fontName=FONT_BOLD, fontSize=24, leading=28, textColor=TEXT_MAIN),
+        "score_num_lex": ParagraphStyle("ScoreLex", parent=base, fontName=FONT_BOLD, fontSize=15, leading=19, textColor=TEXT_MAIN),
+        "score_num_sem": ParagraphStyle("ScoreSem", parent=base, fontName=FONT_BOLD, fontSize=15, leading=19, textColor=TEXT_MAIN),
+        "score_num_sty": ParagraphStyle("ScoreSty", parent=base, fontName=FONT_BOLD, fontSize=15, leading=19, textColor=TEXT_MAIN),
+        "score_sub": ParagraphStyle("ScoreSub", parent=base, fontName=FONT_REG, fontSize=7, leading=10, textColor=TEXT_MUTED),
+        "sec_title": ParagraphStyle("SecTitle", parent=base, fontName=FONT_BOLD, fontSize=8, leading=11, textColor=TEXT_MUTED),
     }
 
 
