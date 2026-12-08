@@ -103,7 +103,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Harvest multi-source open-access academic corpus into pgvector")
     parser.add_argument("--target", type=int, default=15000, help="Total new documents to harvest in this run")
     parser.add_argument("--source", choices=["all", "openalex", "doaj", "arxiv", "crossref", "wikipedia", "oai", "epmc"], default="all")
-    parser.add_argument("--years", default="2025,2024,2023,2022,2021,2020", help="Comma-separated OpenAlex years")
+    parser.add_argument("--years", default="2025,2024,2023,2022,2021,2020,2019,2018,2017,2016,2015", help="Comma-separated OpenAlex years")
     args = parser.parse_args()
     years = [y.strip() for y in args.years.split(",") if y.strip()]
 
@@ -111,7 +111,7 @@ def main() -> None:
     Session = sessionmaker(bind=engine)
     lexical, semantic = WinnowingLexicalEngine(), SemanticEngine()
 
-    with Session() as session, httpx.Client(timeout=30.0, headers={"User-Agent": USER_AGENT}) as client:
+    with Session() as session, httpx.Client(timeout=30.0, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as client:
         seen_hashes = set(session.execute(text("SELECT sha256_hash FROM corpus_documents")).scalars().all())
         print(f"Existing corpus_documents={len(seen_hashes)}, target_new={args.target}, source={args.source}", flush=True)
         added = 0
@@ -122,7 +122,7 @@ def main() -> None:
             return harvest_groups(session, lexical, semantic, seen_hashes, groups, rem, tag) if rem > 0 else 0
 
         if args.source in ("all", "openalex"):
-            q_id = slot if args.source == "all" else max(1, args.target // 2)
+            q_id = max(slot, args.target // 4) if args.source == "all" else max(1, args.target // 2)
             added += run("OA-ID", [[(f"y={y} p={p}", partial(fetch_openalex_sliced, client, "id", y, p)) for p in range(1, 51)] for y in years], q_id)
         if args.source in ("all", "doaj"):
             added += run("DOAJ", [[(f"q={q} p={p}", partial(fetch_doaj_batch, client, q, p)) for p in range(1, 26)] for q in DOAJ_QUERIES], slot)
