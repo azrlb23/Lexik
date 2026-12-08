@@ -24,7 +24,7 @@ defineProps<{
         >Periksa naskah</router-link>
         <router-link
           to="/billing"
-          class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border-0 bg-[#F4F5F7] px-4 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+          class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg border border-black/[0.1] bg-white px-4 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:border-black/[0.22] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         >Tambah token</router-link>
       </div>
     </div>
