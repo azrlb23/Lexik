@@ -20,12 +20,12 @@ from app.engine.tier1_lexical import WinnowingLexicalEngine
 from app.engine.tier2_semantic import SemanticEngine
 from app.models.corpus import CorpusDocument, DocumentChunk, LexicalFingerprint
 from scripts.harvest_sources import fetch_arxiv_batch, fetch_doaj_batch, fetch_openalex_sliced
-
-DOAJ_QUERIES = (
-    "indonesia", "pendidikan", "kesehatan", "ekonomi", "hukum",
-    "teknologi", "machine learning", "education", "public health", "computer science",
+from scripts.harvest_sources_extra import (
+    ARXIV_CATEGORIES, CROSSREF_QUERIES, DOAJ_QUERIES, EPMC_QUERIES, OAI_ENDPOINTS,
+    WIKI_EN_QUERIES, WIKI_ID_QUERIES, fetch_crossref_batch, fetch_europe_pmc_batch,
+    fetch_oai_pmh_batch, fetch_wikipedia_batch,
 )
-ARXIV_CATEGORIES = ("cs.AI", "cs.CL", "cs.LG", "cs.CV", "cs.SE", "stat.ML", "math.OC", "physics.soc-ph")
+
 USER_AGENT = "VeriTextAI/1.0 (mailto:admin@veritext.ai)"
 
 
@@ -38,10 +38,7 @@ def flush_pending(session, lexical: WinnowingLexicalEngine, semantic: SemanticEn
     for doc_row, abstract, sents in pending:
         session.add(doc_row)
         for idx, sent in enumerate(sents):
-            session.add(DocumentChunk(
-                corpus_doc_id=doc_row.id, chunk_index=idx,
-                chunk_text=sent.text, embedding=embs[emb_idx],
-            ))
+            session.add(DocumentChunk(corpus_doc_id=doc_row.id, chunk_index=idx, chunk_text=sent.text, embedding=embs[emb_idx]))
             emb_idx += 1
         for h_val, pos in lexical.extract_fingerprints(abstract):
             session.add(LexicalFingerprint(corpus_doc_id=doc_row.id, fingerprint_hash=h_val, position_start=pos))
@@ -68,14 +65,11 @@ def queue_items(items: list[dict[str, str]], seen_hashes: set[str], pending: lis
         seen_hashes.add(sha)
         doc_id = uuid.uuid4()
         stored_name = f"{item['source_key']}_{str(doc_id)[:8]}"[:500]
-        pending.append((
-            CorpusDocument(
-                id=doc_id, title=title, category=(item.get("category") or "Academic")[:255],
-                academic_year=(item.get("year") or "")[:20], stored_filename=stored_name,
-                sha256_hash=sha, status="INDEXED", total_chunks=len(sents),
-            ),
-            abstract, sents,
-        ))
+        pending.append((CorpusDocument(
+            id=doc_id, title=title, category=(item.get("category") or "Academic")[:255],
+            academic_year=(item.get("year") or "")[:20], stored_filename=stored_name,
+            sha256_hash=sha, status="INDEXED", total_chunks=len(sents),
+        ), abstract, sents))
         remaining_cap -= 1
 
 
@@ -108,7 +102,7 @@ def harvest_groups(session, lexical, semantic, seen_hashes: set[str], groups, qu
 def main() -> None:
     parser = argparse.ArgumentParser(description="Harvest multi-source open-access academic corpus into pgvector")
     parser.add_argument("--target", type=int, default=15000, help="Total new documents to harvest in this run")
-    parser.add_argument("--source", choices=["all", "openalex", "doaj", "arxiv"], default="all")
+    parser.add_argument("--source", choices=["all", "openalex", "doaj", "arxiv", "crossref", "wikipedia", "oai", "epmc"], default="all")
     parser.add_argument("--years", default="2025,2024,2023,2022,2021,2020", help="Comma-separated OpenAlex years")
     args = parser.parse_args()
     years = [y.strip() for y in args.years.split(",") if y.strip()]
@@ -121,21 +115,30 @@ def main() -> None:
         seen_hashes = set(session.execute(text("SELECT sha256_hash FROM corpus_documents")).scalars().all())
         print(f"Existing corpus_documents={len(seen_hashes)}, target_new={args.target}, source={args.source}", flush=True)
         added = 0
+        slot = max(1, args.target // 8) if args.source == "all" else args.target
+
+        def run(tag: str, groups: list, quota: int) -> int:
+            rem = min(quota, args.target - added)
+            return harvest_groups(session, lexical, semantic, seen_hashes, groups, rem, tag) if rem > 0 else 0
+
         if args.source in ("all", "openalex"):
-            q_id = args.target // 4 if args.source == "all" else args.target // 2
-            oa_id = [[(f"y={y} p={p}", partial(fetch_openalex_sliced, client, "id", y, p)) for p in range(1, 51)] for y in years]
-            added += harvest_groups(session, lexical, semantic, seen_hashes, oa_id, q_id, "OA-ID")
+            q_id = slot if args.source == "all" else max(1, args.target // 2)
+            added += run("OA-ID", [[(f"y={y} p={p}", partial(fetch_openalex_sliced, client, "id", y, p)) for p in range(1, 51)] for y in years], q_id)
         if args.source in ("all", "doaj"):
-            q_doaj = args.target // 4 if args.source == "all" else args.target
-            doaj_g = [[(f"q={q} p={p}", partial(fetch_doaj_batch, client, q, p)) for p in range(1, 26)] for q in DOAJ_QUERIES]
-            added += harvest_groups(session, lexical, semantic, seen_hashes, doaj_g, q_doaj, "DOAJ")
+            added += run("DOAJ", [[(f"q={q} p={p}", partial(fetch_doaj_batch, client, q, p)) for p in range(1, 26)] for q in DOAJ_QUERIES], slot)
         if args.source in ("all", "arxiv"):
-            q_arxiv = args.target // 4 if args.source == "all" else args.target
-            arxiv_g = [[(f"cat={c} s={s}", partial(fetch_arxiv_batch, client, c, s)) for s in range(0, 2000, 200)] for c in ARXIV_CATEGORIES]
-            added += harvest_groups(session, lexical, semantic, seen_hashes, arxiv_g, q_arxiv, "ARXIV")
+            added += run("ARXIV", [[(f"cat={c} s={s}", partial(fetch_arxiv_batch, client, c, s)) for s in range(0, 2000, 200)] for c in ARXIV_CATEGORIES], slot)
+        if args.source in ("all", "crossref"):
+            added += run("CROSSREF", [[(f"q={q} o={o}", partial(fetch_crossref_batch, client, q, o)) for o in range(0, 1000, 100)] for q in CROSSREF_QUERIES], slot)
+        if args.source in ("all", "wikipedia"):
+            added += (w_id := run("WIKI-ID", [[(f"id:{q}", partial(fetch_wikipedia_batch, client, "id", q))] for q in WIKI_ID_QUERIES], max(1, slot // 2)))
+            added += run("WIKI-EN", [[(f"en:{q}", partial(fetch_wikipedia_batch, client, "en", q))] for q in WIKI_EN_QUERIES], max(1, slot - w_id))
+        if args.source in ("all", "oai"):
+            added += run("OAI", [[(tag, partial(fetch_oai_pmh_batch, client, url, tag))] for tag, url in OAI_ENDPOINTS], slot)
+        if args.source in ("all", "epmc"):
+            added += run("EPMC", [[(f"epmc:{q}", partial(fetch_europe_pmc_batch, client, q))] for q in EPMC_QUERIES], slot)
         if args.source in ("all", "openalex") and added < args.target:
-            oa_en = [[(f"y={y} p={p}", partial(fetch_openalex_sliced, client, "en", y, p)) for p in range(1, 51)] for y in years]
-            added += harvest_groups(session, lexical, semantic, seen_hashes, oa_en, args.target - added, "OA-EN")
+            added += run("OA-EN", [[(f"y={y} p={p}", partial(fetch_openalex_sliced, client, "en", y, p)) for p in range(1, 51)] for y in years], args.target - added)
         total = session.execute(text("SELECT count(*) FROM corpus_documents")).scalar()
         print(f"DONE added_new={added} total_corpus_documents={total}", flush=True)
 
