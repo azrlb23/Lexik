@@ -22,6 +22,11 @@ CROSSREF_QUERIES = (
 WIKI_ID_QUERIES = (
     "kecerdasan buatan", "pembelajaran mesin", "sistem informasi", "rekayasa perangkat lunak",
     "ilmu komputer", "ekonomi", "hukum", "kesehatan", "pendidikan", "fisika", "biologi", "kimia",
+    "psikologi", "sosiologi", "manajemen", "akuntansi", "pertanian", "sejarah",
+)
+ID_ACADEMIC_QUERIES = (
+    "manajemen pemasaran", "akuntansi keuangan", "keperawatan", "pendidikan guru", "hukum pidana",
+    "teknik informatika", "psikologi", "pertanian", "sistem informasi", "kesehatan masyarakat",
 )
 WIKI_EN_QUERIES = (
     "artificial intelligence", "machine learning", "natural language processing",
