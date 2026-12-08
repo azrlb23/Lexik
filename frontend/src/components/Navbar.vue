@@ -7,6 +7,7 @@ import { getAccountMenuLinks, getSegmentedNavLinks } from "../utils/navigation";
 import NavAuthActions from "./navbar/NavAuthActions.vue";
 import NavLinks from "./navbar/NavLinks.vue";
 import NavMobileMenu from "./navbar/NavMobileMenu.vue";
+import VeriTextLogo from "./common/VeriTextLogo.vue";
 
 const router = useRouter();
 const route = useRoute();
@@ -80,11 +81,10 @@ onBeforeUnmount(() => {
         <div class="flex items-center gap-6 lg:gap-8">
           <router-link
             :to="isGuest ? '/' : isAdmin ? '/admin' : '/dashboard'"
-            class="inline-flex h-10 flex-shrink-0 items-center rounded-full text-[19px] font-semibold tracking-[-0.03em] focus:outline-none focus-visible:ring-2"
-            :class="isNordic ? 'text-[#101820] focus-visible:ring-[#354B60]' : 'text-[#14111C] focus-visible:ring-[#0F766E]'"
+            class="inline-flex h-10 flex-shrink-0 items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
             @click="closeMenu"
           >
-            VeriText <span class="ml-1" :class="isNordic ? 'text-[#354B60]' : 'text-[#0F766E]'">AI</span>
+            <VeriTextLogo :size="26" />
           </router-link>
 
           <div class="hidden lg:flex items-center">

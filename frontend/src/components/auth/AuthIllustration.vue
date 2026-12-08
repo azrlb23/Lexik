@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { VtIcon, type VtIconName } from "../common";
+import VeriTextLogo from "../common/VeriTextLogo.vue";
 
 // Isi panel kanan halaman masuk dan daftar. Ubin kaca ada di latar halaman (LandingBackdrop).
 const chips: Array<{ title: string; pos: string; icon: VtIconName }> = [
@@ -12,6 +13,7 @@ const chips: Array<{ title: string; pos: string; icon: VtIconName }> = [
 <template>
   <div class="pointer-events-none relative flex h-full w-full items-center justify-center overflow-hidden" aria-hidden="true">
     <div class="text-center">
+      <VeriTextLogo :size="44" :show-wordmark="false" class="mb-4 justify-center" />
       <div class="text-[clamp(44px,5vw,72px)] font-semibold leading-none tracking-[-0.05em] text-[#101820]">
         VeriText <span class="text-[#354B60]">AI</span>
       </div>
