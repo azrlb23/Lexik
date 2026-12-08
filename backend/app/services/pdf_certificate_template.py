@@ -130,12 +130,12 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
         snippet = html.escape(_short_pdf_text(item.get("text_snippet")))
         quote_text = html.escape(_short_pdf_text(quote))
         block = [
-            Paragraph(f"<b>{idx}. {src_title}</b> &nbsp; <font color='#64748B'>({sim_str})</font>", cell_bld),
+            Paragraph(f"<b>{src_title}</b> &nbsp; <font color='#64748B'>({sim_str})</font>", cell_bld),
             Paragraph(f"<b>Kalimat Naskah:</b> {snippet}", cell_reg),
             Paragraph(f"<b>Kutipan Sumber:</b> {quote_text}", cell_reg),
         ]
-        rows.append([block])
-    table = Table(rows, colWidths=[522])
+        rows.append([Paragraph(f"<b>{idx}.</b>", cell_bld), block])
+    table = Table(rows, colWidths=[26, 496])
     table.setStyle(TableStyle([
         ("LINEBELOW", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 1), (-1, -1), 0.5, BORDER_HAIRLINE),
         ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
