@@ -8,6 +8,11 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, Table, TableStyle
 
+TEXT_MAIN = colors.HexColor("#101820")
+TEXT_SLATE = colors.HexColor("#354B60")
+TEXT_MUTED = colors.HexColor("#64748B")
+BORDER_HAIRLINE = colors.HexColor("#CBD5E1")
+
 
 def format_dt(dt_val: Any) -> str:
     if isinstance(dt_val, (datetime.datetime, datetime.date)):
@@ -24,60 +29,64 @@ def get_invoice_styles() -> dict[str, ParagraphStyle]:
     styles = getSampleStyleSheet()
     return {
         "styles": styles,
-        "brand_style": ParagraphStyle("InvBrand", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=18, leading=22, textColor=colors.HexColor("#171717")),
-        "brand_sub": ParagraphStyle("InvBrandSub", parent=styles["Normal"], fontName="Helvetica", fontSize=8, leading=11, textColor=colors.HexColor("#737373")),
-        "section_title": ParagraphStyle("InvSecTitle", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=10, leading=13, textColor=colors.HexColor("#171717")),
-        "body_style": ParagraphStyle("InvBody", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=12, textColor=colors.HexColor("#404040")),
-        "body_bold": ParagraphStyle("InvBodyBold", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=colors.HexColor("#171717")),
+        "brand_style": ParagraphStyle("InvBrand", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=TEXT_MAIN),
+        "brand_sub": ParagraphStyle("InvBrandSub", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=10, textColor=TEXT_MUTED),
+        "section_title": ParagraphStyle("InvSecTitle", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=TEXT_MUTED),
+        "body_style": ParagraphStyle("InvBody", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=12, textColor=TEXT_SLATE),
+        "body_bold": ParagraphStyle("InvBodyBold", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=12, textColor=TEXT_MAIN),
     }
 
 
-def resolve_invoice_status_styling(safe_status: str, styles: Any) -> tuple[colors.Color, colors.Color, str, ParagraphStyle]:
+def resolve_invoice_status_styling(safe_status: str, styles: Any) -> tuple[str, str]:
     if safe_status == "PAID":
-        bg, border, text_col, display = colors.HexColor("#ECFDF5"), colors.HexColor("#10B981"), colors.HexColor("#065F46"), "LUNAS / TERBAYAR"
-    elif safe_status == "PENDING":
-        bg, border, text_col, display = colors.HexColor("#FEF3C7"), colors.HexColor("#F59E0B"), colors.HexColor("#92400E"), "MENUNGGU PEMBAYARAN"
-    elif safe_status in ("CANCEL", "EXPIRED"):
-        bg, border, text_col, display = colors.HexColor("#F3F4F6"), colors.HexColor("#9CA3AF"), colors.HexColor("#4B5563"), "DIBATALKAN / KEDALUWARSA"
-    else:
-        bg, border, text_col, display = colors.HexColor("#FEE2E2"), colors.HexColor("#EF4444"), colors.HexColor("#991B1B"), "TRANSAKSI GAGAL"
-
-    badge_style = ParagraphStyle("InvBadge", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8.5, leading=11, alignment=1, textColor=text_col)
-    return bg, border, display, badge_style
+        return "LUNAS / TERBAYAR", "#047857"
+    if safe_status == "PENDING":
+        return "MENUNGGU PEMBAYARAN", "#354B60"
+    if safe_status in ("CANCEL", "EXPIRED"):
+        return "DIBATALKAN / KEDALUWARSA", "#64748B"
+    return "TRANSAKSI GAGAL", "#B91C1C"
 
 
-def build_items_table(safe_package_name: str, token_amount: int, status_display: str, gross_amount: float, body_style: Any, body_bold: Any) -> Table:
+def build_items_table(
+    safe_package_name: str, token_amount: int, gross_amount: float, body_style: Any, body_bold: Any
+) -> Table:
     formatted_gross = f"Rp {gross_amount:,.0f}".replace(",", ".")
+    unit_rate = int(round(gross_amount / max(1, token_amount)))
+    formatted_unit = f"Rp {unit_rate:,.0f}".replace(",", ".")
+    th = ParagraphStyle("InvTh", parent=body_bold, fontSize=7.5, textColor=TEXT_MAIN)
+    th_r = ParagraphStyle("InvThR", parent=th, alignment=2)
+    val_r = ParagraphStyle("InvValR", parent=body_style, alignment=2, textColor=TEXT_MAIN)
+    val_rb = ParagraphStyle("InvValRB", parent=body_bold, alignment=2, textColor=TEXT_MAIN)
+
     items_data = [
-        [Paragraph("<b>No</b>", body_bold), Paragraph("<b>Deskripsi Paket</b>", body_bold), Paragraph("<b>Jumlah Token</b>", body_bold), Paragraph("<b>Status</b>", body_bold), Paragraph("<b>Total Harga</b>", body_bold)],
+        [Paragraph("DESKRIPSI ITEM", th), Paragraph("HARGA SATUAN", th_r), Paragraph("JUMLAH", th_r), Paragraph("TOTAL", th_r)],
         [
-            Paragraph("1", body_style),
-            Paragraph(f"<b>{safe_package_name}</b><br/><font color='#737373'>Kuota token audit naskah VeriText AI</font>", body_style),
-            Paragraph(f"<b>{token_amount} Token</b>", body_style),
-            Paragraph(f"<b>{status_display}</b>", body_style),
-            Paragraph(f"<b>{formatted_gross}</b>", body_bold),
+            Paragraph(
+                f"<b>{safe_package_name}</b><br/><font size='7.5' color='#64748B'>Kuota token audit orisinalitas &amp; parafrase AI VeriText.</font>",
+                body_style,
+            ),
+            Paragraph(formatted_unit, val_r),
+            Paragraph(f"{token_amount} Token", val_r),
+            Paragraph(formatted_gross, val_rb),
         ],
-        ["", "", "", Paragraph("<b>SUBTOTAL:</b>", body_bold), Paragraph(f"<b>{formatted_gross}</b>", body_bold)],
-        ["", "", "", Paragraph("PPN (0%):", body_style), Paragraph("Rp 0", body_style)],
-        ["", "", "", Paragraph("<b>TOTAL TAGIHAN:</b>", body_bold), Paragraph(f"<font color='#065F46'><b>{formatted_gross}</b></font>", body_bold)],
+        ["", "", Paragraph("SUBTOTAL", val_rb), Paragraph(formatted_gross, val_rb)],
+        ["", "", Paragraph("Biaya Layanan", val_r), Paragraph("Rp 0", val_r)],
+        ["", "", Paragraph("TOTAL TAGIHAN", val_rb), Paragraph(f"<b>{formatted_gross}</b>", val_rb)],
     ]
 
-    table = Table(items_data, colWidths=[30, 222, 90, 80, 100])
-    table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#171717")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ("LEFTPADDING", (0, 0), (-1, -1), 6),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 6),
-            ("GRID", (0, 0), (-1, 1), 1, colors.HexColor("#E2E8F0")),
-            ("BACKGROUND", (0, 1), (-1, 1), colors.white),
-            ("LINEABOVE", (3, 2), (-1, -1), 1, colors.HexColor("#CBD5E1")),
-            ("BACKGROUND", (3, 4), (-1, 4), colors.HexColor("#ECFDF5")),
-        ])
-    )
-    for c in range(5):
-        table.setStyle(TableStyle([("TEXTCOLOR", (c, 0), (c, 0), colors.white)]))
+    table = Table(items_data, colWidths=[252, 95, 80, 95])
+    table.setStyle(TableStyle([
+        ("LINEABOVE", (0, 0), (-1, 0), 0.9, TEXT_MAIN),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.9, TEXT_MAIN),
+        ("LINEBELOW", (0, 1), (-1, 1), 0.9, TEXT_MAIN),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("TOPPADDING", (0, 0), (-1, 0), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+        ("TOPPADDING", (0, 1), (-1, 1), 14),
+        ("BOTTOMPADDING", (0, 1), (-1, 1), 14),
+        ("TOPPADDING", (0, 2), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 2), (-1, -1), 5),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+    ]))
     return table

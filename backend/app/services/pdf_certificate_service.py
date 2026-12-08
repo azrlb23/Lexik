@@ -76,26 +76,22 @@ def generate_pdf_certificate(
 
     story = [
         *build_certificate_header_table(verification_uuid, s["brand_style"], s["brand_sub"], s["badge_style"], styles),
-        Paragraph("SERTIFIKAT HASIL AUDIT ORISINALITAS", s["title_style"]),
-        Paragraph("Dokumen resmi bukti pengujian orisinalitas naskah yang memeriksa kesamaan kata, kesamaan makna, dan pola tulisan mesin.", s["body_style"]),
-        Spacer(1, 8),
         build_certificate_meta_table(safe_doc_title, report_id, safe_user_name, date_str, s["body_style"], s["body_bold"], score_composite),
-        Spacer(1, 10),
+        Spacer(1, 12),
         build_scores_table(score_composite, score_lexical, score_semantic, score_stylometric, s),
-        Spacer(1, 10),
+        Spacer(1, 12),
         *build_coverage_notes(kwargs, s["body_style"], s["sec_title"]),
-        Paragraph("<b>RUJUKAN KORPUS DOKUMEN YANG COCOK</b>", s["sec_title"]),
-        Spacer(1, 3),
+        Paragraph("<b>RUJUKAN SUMBER PEMBANDING</b>", s["sec_title"]),
+        Spacer(1, 4),
         build_matched_sources_table(matched_sources, s["body_style"], s["body_bold"]),
         *quote_section,
-        Spacer(1, 10),
+        Spacer(1, 14),
         build_certificate_qr_table(f"{base_url}/verify/{verification_uuid}", verification_uuid, s["body_style"], s["body_bold"], styles),
-        Spacer(1, 8),
-        HRFlowable(width="100%", thickness=1, color=colors.HexColor("#E4DDF0"), spaceAfter=5),
+        Spacer(1, 10),
+        HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#E5E7EB"), spaceAfter=6),
         Paragraph(
-            "Sertifikat ini diterbitkan secara otomatis oleh sistem VeriText AI dan menjaga data pribadi pengguna: naskah tidak ditambahkan ke basis pembanding. "
-            "Keaslian sertifikat dapat diperiksa melalui portal verifikasi publik. Hak Cipta VeriText AI.",
-            ParagraphStyle("Foot", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=9.5, textColor=colors.HexColor("#A3A3A3"), alignment=1),
+            "Sertifikat ini diterbitkan secara otomatis oleh sistem VeriText AI. Naskah pengguna tidak dimasukkan ke basis korpus pembanding.",
+            ParagraphStyle("Foot", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=9.5, textColor=colors.HexColor("#94A3B8"), alignment=1),
         ),
     ]
 

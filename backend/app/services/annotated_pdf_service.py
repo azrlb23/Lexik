@@ -66,15 +66,25 @@ def _markup_paragraph(text_slice: str, start_offset: int, annotations: list[dict
 
 
 def _draw_page_chrome(title: str):
-    clean_title = (title or "Naskah").strip()[:72]
+    clean_title = (title or "Naskah").strip()[:64]
 
     def _draw(canvas: Any, doc: Any) -> None:
         canvas.saveState()
+        page_w, page_h = A4
+        canvas.setFillColor(colors.HexColor("#101820"))
+        canvas.rect(48, page_h - 30, 8, 8, stroke=0, fill=1)
+        canvas.setFont("Helvetica-Bold", 8)
+        canvas.drawString(60, page_h - 29, "VERITEXT AI")
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.HexColor("#64748B"))
-        page_w, page_h = A4
-        canvas.drawString(48, page_h - 30, f"VeriText AI - Pratinjau PDF Teranotasi | {clean_title}")
-        canvas.drawRightString(page_w - 48, 26, f"Halaman {doc.page}")
+        canvas.drawRightString(page_w - 48, page_h - 29, f"Laporan Analisis Orisinalitas  |  {clean_title}")
+        canvas.setStrokeColor(colors.HexColor("#E5E7EB"))
+        canvas.setLineWidth(0.5)
+        canvas.line(48, page_h - 36, page_w - 48, page_h - 36)
+        canvas.line(48, 34, page_w - 48, 34)
+        canvas.drawString(48, 22, "VeriText AI  ·  Dokumen Teranotasi")
+        canvas.setFillColor(colors.HexColor("#101820"))
+        canvas.drawRightString(page_w - 48, 22, f"Halaman {doc.page}")
         canvas.restoreState()
 
     return _draw
