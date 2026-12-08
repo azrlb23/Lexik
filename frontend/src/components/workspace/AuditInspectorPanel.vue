@@ -22,13 +22,13 @@ const emit = defineEmits<{
 const currentIndex = computed(() => {
   const sel = props.selected;
   if (!sel || !props.annotations.length) return -1;
-  const bySpanAndId = props.annotations.findIndex(
-    (a) => a.start === sel.start && a.end === sel.end && (!sel.sentence_id || a.sentence_id === sel.sentence_id)
-  );
-  if (bySpanAndId >= 0) return bySpanAndId;
-  const bySpan = props.annotations.findIndex((a) => a.start === sel.start && a.end === sel.end);
-  if (bySpan >= 0) return bySpan;
-  return sel.sentence_id ? props.annotations.findIndex((a) => a.sentence_id === sel.sentence_id) : -1;
+  const byRef = props.annotations.indexOf(sel);
+  if (byRef >= 0) return byRef;
+  if (sel.sentence_id) {
+    const byId = props.annotations.findIndex((a) => a.sentence_id === sel.sentence_id);
+    if (byId >= 0) return byId;
+  }
+  return props.annotations.findIndex((a) => a.start != null && a.start === sel.start && a.end === sel.end);
 });
 
 const showManual = ref(false);
