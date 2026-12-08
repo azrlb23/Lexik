@@ -30,7 +30,7 @@ const forensicTag = computed(() => {
 </script>
 
 <template>
-  <div class="mt-4 space-y-4 border-b border-[#E8ECEB] pb-5">
+  <div class="space-y-4">
     <div>
       <div class="flex items-center justify-between gap-2">
         <p class="text-[13px] font-medium text-[#5E5A6B]">Kalimat di naskah Anda</p>
@@ -56,7 +56,7 @@ const forensicTag = computed(() => {
           <p class="text-[13px] font-medium text-[#5E5A6B]">
             {{ isAiView ? "Indikasi Pola Tulisan AI" : `${matchKindLabel} • ${selected.source_category || "Sumber Pembanding"}` }}
           </p>
-          <p class="mt-0.5 text-[14px] font-semibold text-[#14111C]">{{ isAiView ? (selected.source_title || "Analisis Gaya Penulisan AI") : (selected.source_title || "Sumber pembanding") }}</p>
+          <p class="mt-0.5 line-clamp-3 text-[14px] font-semibold text-[#14111C]">{{ isAiView ? (selected.source_title || "Analisis Gaya Penulisan AI") : (selected.source_title || "Sumber pembanding") }}</p>
         </div>
         <p class="flex-shrink-0 text-[24px] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#14111C]">{{ pct(isAiView ? (selected.ai_score ?? selected.similarity ?? 0) : (selected.similarity ?? 0)) }}%</p>
       </div>
@@ -69,7 +69,7 @@ const forensicTag = computed(() => {
       </div>
       <div v-else class="rounded-2xl border border-[#E8ECEB] bg-[#F8FAFC] p-3.5">
         <p class="text-[12.5px] font-medium text-[#5E5A6B]">Kutipan pada sumber pembanding</p>
-        <p v-if="selected.matched_source_text" class="mt-1.5 text-[13.5px] leading-relaxed text-[#14111C]">
+        <p v-if="selected.matched_source_text" class="mt-1.5 max-h-36 overflow-y-auto pr-1 text-[13.5px] leading-relaxed text-[#14111C]">
           <template v-for="(tok, idx) in quoteTokens" :key="idx">
             <span v-if="tok.match" class="rounded bg-[#FEE2E2]/80 px-0.5 text-[#14111C]">{{ tok.text }}</span>
             <template v-else>{{ tok.text }}</template>

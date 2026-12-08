@@ -141,7 +141,7 @@ watch(() => route.params.id, (id) => {
 
     <Teleport to="body">
       <div v-if="drawerOpen && selected && report" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#101820]/35 p-4 backdrop-blur-[2px] sm:p-6" role="dialog" aria-modal="true" aria-label="Detail dan Tulis ulang" @click.self="drawerOpen = false" @keydown.esc="drawerOpen = false">
-        <div ref="drawerPanelRef" tabindex="-1" class="w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-[28px] border border-black/[0.05] bg-white p-6 shadow-float sm:p-8">
+        <div ref="drawerPanelRef" tabindex="-1" class="w-[95vw] max-w-[1140px] max-h-[88vh] overflow-y-auto rounded-[28px] border border-black/[0.05] bg-white p-6 shadow-float sm:p-8">
           <AuditInspectorPanel :report-id="report.id" :selected="selected" :annotations="annotations" :document-text="documentText" :show-close="true" @select="(a) => { selected = a; }" @close="drawerOpen = false" @preview-source="openSourcePreview" @applied="onApplied" />
         </div>
       </div>

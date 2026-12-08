@@ -85,10 +85,10 @@ function step(delta: number) {
     </div>
 
     <div v-else class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-      <div class="lg:col-span-5">
+      <div class="lg:col-span-6 lg:border-r lg:border-black/[0.06] lg:pr-6">
         <DrawerDetails :selected="selected" @preview-source="emit('preview-source', $event)" />
       </div>
-      <div class="lg:col-span-7">
+      <div class="lg:col-span-6">
         <ParaphrasePanel v-model:show-manual="showManual" :report-id="reportId" :selected="selected" :document-text="documentText" @applied="emit('applied', $event)" />
       </div>
     </div>
