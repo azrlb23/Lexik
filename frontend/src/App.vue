@@ -88,7 +88,7 @@ onMounted(() => {
         </Transition>
       </router-view>
     </main>
-    <Footer v-if="!isStandalonePage" class="relative z-10" />
+    <Footer v-if="route.path === '/'" class="relative z-10" />
     <ToastContainer />
     <WelcomeModal
       :is-open="isWelcomeOpen"
