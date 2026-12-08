@@ -44,16 +44,31 @@ onMounted(async () => {
         <h2 id="akun-paket-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Paket &amp; Token</h2>
         <p class="mt-0.5 text-[12.5px] text-[#354B60]">{{ isPremium ? "Premium Aktif Permanen" : "Paket Gratis" }}</p>
       </div>
-      <router-link
-        to="/billing"
-        aria-label="Isi Token"
-        title="Isi Token"
-        class="vt-btn-dark flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-        </svg>
-      </router-link>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="Riwayat pembelian"
+          title="Riwayat pembelian"
+          class="vt-btn-light flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#354B60]"
+          @click="openHistory = true"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+          </svg>
+        </button>
+        <router-link
+          to="/billing"
+          aria-label="Isi Token"
+          title="Isi Token"
+          class="vt-btn-dark flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </router-link>
+      </div>
     </div>
 
     <div class="mt-4 grid grid-cols-2 gap-4 border-y border-dotted border-black/[0.12] py-4">
@@ -66,17 +81,6 @@ onMounted(async () => {
         <p class="mt-0.5 text-[14.5px] font-semibold text-[#101820]">{{ aiQuotaLabel }}</p>
       </div>
     </div>
-
-    <button
-      type="button"
-      class="mt-4 flex w-full cursor-pointer items-center justify-between rounded-lg bg-[#F4F5F7] px-3.5 py-2.5 text-left text-[13px] font-medium text-[#101820] transition-colors hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-      @click="openHistory = true"
-    >
-      <span>Riwayat pembelian ({{ invoices.length }})</span>
-      <svg class="h-4 w-4 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-      </svg>
-    </button>
 
     <Teleport to="body">
       <div v-if="openHistory" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="openHistory = false">

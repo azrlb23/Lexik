@@ -11,8 +11,8 @@
       <path id="sealArc" d="M60 60 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0" />
     </defs>
     <circle cx="60" cy="60" r="56" fill="url(#sealFill)" />
-    <text font-family="'Helvetica Neue', Helvetica, Inter, system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.4" fill="#FFFFFF" fill-opacity="0.88">
-      <textPath href="#sealArc">VERITEXT AI SERTIFIKAT ASLI</textPath>
+    <text font-family="'Plus Jakarta Sans', 'Helvetica Neue', Inter, system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="3.2" fill="#FFFFFF" fill-opacity="0.88">
+      <textPath href="#sealArc">LEXIK SERTIFIKAT ASLI</textPath>
     </text>
     <circle cx="60" cy="60" r="29" fill="#FFFFFF" fill-opacity="0.16" />
     <path d="M45 61 L55 71 L76 49" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
