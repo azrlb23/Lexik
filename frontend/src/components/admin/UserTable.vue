@@ -45,15 +45,23 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
         <h2 id="users-table-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#101820]">Daftar pengguna</h2>
         <p class="mt-1 text-[14px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} pengguna terdaftar</p>
       </div>
-      <div class="flex w-full items-center gap-3 sm:max-w-sm">
-        <input
-          type="search"
-          :value="search || ''"
-          placeholder="Cari nama atau email..."
-          aria-label="Cari nama atau email pengguna"
-          class="w-full border-0 border-b-[3px] border-black/[0.06] bg-transparent py-2 text-[15px] text-[#101820] placeholder-[#354B60]/70 transition-colors duration-150 focus:border-[#354B60] focus:outline-none"
-          @input="emit('update:search', ($event.target as HTMLInputElement).value)"
-        />
+      <div class="flex items-center justify-end gap-1.5">
+        <label
+          class="relative flex h-9 w-full cursor-text items-center overflow-hidden rounded-full border border-transparent bg-transparent pl-[10px] pr-2 transition-[max-width,border-color,background-color] duration-300 ease-out focus-within:max-w-[260px] focus-within:border-black/[0.1] focus-within:bg-white"
+          :class="(search || '').trim() ? 'max-w-[260px] border-black/[0.1] bg-white' : 'max-w-[36px]'"
+        >
+          <span class="sr-only">Cari nama atau email pengguna</span>
+          <svg class="h-4 w-4 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
+          <input
+            type="search"
+            :value="search || ''"
+            placeholder="Cari nama atau email..."
+            autocomplete="off"
+            :class="(search || '').trim() ? 'ml-2 w-full opacity-100' : 'ml-0 w-0 opacity-0 focus:ml-2 focus:w-full focus:opacity-100'"
+            class="h-full min-w-0 border-0 bg-transparent text-[13.5px] text-[#101820] placeholder:text-[#354B60]/70 outline-none transition-[width,margin,opacity] duration-300"
+            @input="emit('update:search', ($event.target as HTMLInputElement).value)"
+          />
+        </label>
         <AdminFilterPopover
           label="Peran pengguna"
           :options="ROLES"
