@@ -15,13 +15,9 @@ onMounted(() => {
 
 <template>
   <div ref="sectionRef" class="vt-section mx-auto max-w-[1360px] px-4 pb-24 pt-5 text-[#101820] sm:px-6 sm:pt-7" :class="{ 'is-visible': isVisible }">
-    <div class="vt-reveal mb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-      <h1 class="text-[24px] font-semibold leading-[1.18] tracking-[-0.03em] text-[#101820] sm:text-[28px]">
-        Kondisi infrastruktur sistem.
-      </h1>
-      <button type="button" :disabled="loading" class="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-4 text-[13.5px] font-semibold text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50" @click="fetchSystem">
-        <svg class="h-4 w-4 text-[#354B60]" :class="{ 'animate-spin': loading }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
-        <span>Muat ulang</span>
+    <div class="vt-reveal mb-4 flex justify-end">
+      <button type="button" :disabled="loading" aria-label="Muat ulang" title="Muat ulang" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50" @click="fetchSystem">
+        <svg class="h-4 w-4" :class="{ 'animate-spin': loading }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
       </button>
     </div>
 
@@ -33,7 +29,7 @@ onMounted(() => {
     <div class="space-y-6">
       <div class="vt-reveal vt-d-1"><SystemHealthPanel :health="health" :loading="loading" /></div>
 
-      <section class="vt-reveal vt-d-2 rounded-xl border border-black/[0.06] bg-white p-7 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]" aria-label="Ringkasan antrean dan kesehatan 24 jam" :aria-busy="loading">
+      <section class="vt-reveal vt-d-2 border-t border-black/[0.06] pt-6" aria-label="Ringkasan antrean dan kesehatan 24 jam" :aria-busy="loading">
         <dl class="grid grid-cols-1 gap-6 divide-black/[0.06] sm:grid-cols-3 sm:gap-0 sm:divide-x">
           <div class="sm:pr-6">
             <dd v-if="loading" class="h-8 w-20 animate-pulse rounded-lg bg-[#EAECEF]" />

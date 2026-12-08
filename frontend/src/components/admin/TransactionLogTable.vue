@@ -49,7 +49,7 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
 </script>
 
 <template>
-  <section class="h-full rounded-xl border border-black/[0.06] bg-white p-5 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-6" aria-labelledby="trx-judul" :aria-busy="loading">
+  <section aria-labelledby="trx-judul" :aria-busy="loading">
     <div class="flex items-start justify-between gap-3">
       <div>
         <h2 id="trx-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Transaksi terbaru</h2>

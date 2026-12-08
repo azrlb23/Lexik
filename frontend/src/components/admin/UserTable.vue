@@ -39,7 +39,7 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
 </script>
 
 <template>
-  <section class="rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-8" aria-labelledby="users-table-title" :aria-busy="loading">
+  <section aria-labelledby="users-table-title" :aria-busy="loading">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 id="users-table-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#101820]">Daftar pengguna</h2>
