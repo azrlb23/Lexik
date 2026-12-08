@@ -108,7 +108,7 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
 <template>
   <div>
     <div class="grid grid-cols-2 gap-1 rounded-full bg-[#F4F5F6] p-1" role="tablist" aria-label="Cakupan tulis ulang">
-      <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg text-[13.5px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
+      <button v-for="m in MODES" :key="m.key" type="button" role="tab" :aria-selected="mode === m.key" class="inline-flex h-8 cursor-pointer items-center justify-center rounded-full text-[13px] font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" :class="mode === m.key ? 'bg-white text-[#14111C] shadow-lift' : 'text-[#5E5A6B] hover:text-[#14111C]'" @click="selectMode(m.key)">{{ m.label }}</button>
     </div>
 
     <p v-if="!selected" class="py-10 text-center text-[15px] text-[#5E5A6B]">Pilih kalimat yang tersorot di naskah, lalu minta bantuan parafrase.</p>
@@ -130,25 +130,19 @@ onUnmounted(() => { if (copyTimer) clearTimeout(copyTimer); });
     </div>
     <p v-if="error" class="mt-3 text-[14px] font-medium text-[#B91C1C]" role="alert">{{ error }}</p>
 
-    <div v-if="variations.length" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-start">
-      <div class="rounded-xl border border-black/[0.06] bg-[#FAFAFB] p-3.5 sm:sticky sm:top-2">
-        <p class="text-[11px] font-semibold uppercase tracking-wide text-[#7394AC]">Teks saat ini</p>
-        <p class="mt-1.5 text-[13px] leading-relaxed text-[#354B60]">{{ activeText(selected, mode) }}</p>
-      </div>
-      <ul class="space-y-2.5">
-        <li v-for="v in variations" :key="v.option_id" class="rounded-xl border border-black/[0.08] bg-white p-3.5">
-          <div class="flex items-center justify-between gap-2 text-[11.5px] text-[#5E5A6B]">
-            <span class="font-semibold text-[#101820]">{{ v.style }}</span>
-            <span class="font-semibold tabular-nums" :class="scoreTone(v.predicted_score)">{{ (v.predicted_score ?? 0).toFixed(1).replace(".", ",") }}%</span>
-          </div>
-          <p class="mt-1.5 text-[13.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
-          <p v-if="v.similar_to_source" class="mt-1.5 text-[12px] font-medium text-[#B45309]">Mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%).</p>
-          <div class="mt-2.5 flex items-center justify-end gap-1.5">
-            <button type="button" class="inline-flex h-8 cursor-pointer items-center rounded-lg border border-black/[0.08] bg-white px-3 text-[12px] font-medium text-[#14111C] hover:border-black/[0.2]" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
-            <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-8 cursor-pointer items-center rounded-lg px-3.5 text-[12px] font-semibold disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memproses..." : "Pakai" }}</button>
-          </div>
-        </li>
-      </ul>
-    </div>
+    <ul v-if="variations.length" class="mt-4 divide-y divide-black/[0.06]">
+      <li v-for="v in variations" :key="v.option_id" class="py-3.5 first:pt-1 last:pb-1">
+        <div class="flex items-center justify-between gap-2 text-[11.5px] text-[#5E5A6B]">
+          <span class="font-semibold text-[#101820]">{{ v.style }}</span>
+          <span class="font-semibold tabular-nums" :class="scoreTone(v.predicted_score)">{{ (v.predicted_score ?? 0).toFixed(1).replace(".", ",") }}%</span>
+        </div>
+        <p class="mt-1.5 text-[13.5px] leading-relaxed text-[#14111C]">{{ v.text }}</p>
+        <p v-if="v.similar_to_source" class="mt-1.5 text-[12px] font-medium text-[#B45309]">Mirip sumber ({{ Math.round(v.source_overlap_pct ?? 0) }}%).</p>
+        <div class="mt-2.5 flex items-center justify-end gap-1.5">
+          <button type="button" class="inline-flex h-7 cursor-pointer items-center rounded-lg px-2.5 text-[12px] font-medium text-[#354B60] hover:bg-black/[0.04] hover:text-[#101820]" @click="copyVariation(v.option_id, v.text)">{{ copiedId === v.option_id ? "Tersalin" : "Salin" }}</button>
+          <button type="button" :disabled="applying || v.similar_to_source" class="vt-btn-dark inline-flex h-7 cursor-pointer items-center rounded-lg px-3 text-[12px] font-semibold disabled:opacity-40" @click="apply(v.text)">{{ applying ? "Memproses..." : "Pakai" }}</button>
+        </div>
+      </li>
+    </ul>
   </div>
 </template>
