@@ -33,7 +33,7 @@ function onInput(e: Event) {
 </script>
 
 <template>
-  <section aria-labelledby="satuan-judul" class="flex flex-wrap items-center justify-between gap-4 border-t border-black/[0.06] pt-5">
+  <section aria-labelledby="satuan-judul" class="flex flex-wrap items-center justify-between gap-4 pt-2">
     <div>
       <h2 id="satuan-judul" class="text-[14px] font-semibold text-[#101820]">Token satuan</h2>
       <p class="mt-0.5 text-[12.5px] text-[#354B60]">{{ rupiah(UNIT_PRICE) }} per token, min. {{ UNIT_MIN }} token</p>

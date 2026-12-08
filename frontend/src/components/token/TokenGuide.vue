@@ -33,14 +33,7 @@ const toggle = (idx: number) => (openIndex.value = openIndex.value === idx ? nul
             :aria-controls="`token-guide-${sec.key}`"
             @click="toggle(idx)"
           >
-            <span class="flex items-center gap-3 text-[16px] font-semibold tracking-[-0.02em]" :class="openIndex === idx ? 'text-[#354B60]' : 'text-[#101820]'">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F4F5F7] text-[#354B60]" aria-hidden="true">
-                <svg v-if="sec.key === 'benefits'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <svg v-else-if="sec.key === 'usages'" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                <svg v-else class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
-              </span>
-              {{ sec.title }}
-            </span>
+            <span class="text-[16px] font-semibold tracking-[-0.02em]" :class="openIndex === idx ? 'text-[#354B60]' : 'text-[#101820]'">{{ sec.title }}</span>
             <svg
               class="h-4 w-4 shrink-0 text-[#354B60] transition-transform duration-300 ease-out"
               :class="openIndex === idx ? 'rotate-45' : ''"

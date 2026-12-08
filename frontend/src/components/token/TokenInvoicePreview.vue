@@ -57,7 +57,7 @@ const itemLabel = computed(() =>
       <span class="text-[20px] font-semibold tracking-[-0.02em] tabular-nums text-[#101820]">{{ rupiah(target.price) }}</span>
     </div>
 
-    <div class="mt-5 flex items-center justify-between gap-3 border-t border-black/[0.05] pt-4">
+    <div class="mt-6 flex items-center justify-between gap-3">
       <span class="text-[12px] text-[#354B60]">Midtrans Snap</span>
       <button
         type="button"

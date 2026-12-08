@@ -51,7 +51,7 @@ async function onPay() {
       </div>
     </div>
 
-    <div class="mt-8 border-t border-black/[0.06] pt-5">
+    <div class="mt-10">
       <button
         type="button"
         class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none"
