@@ -45,8 +45,8 @@ const tone = (s: string) => {
 const title = (t: AdminTransactionItem) =>
   t.package_name ? `${t.package_name}${t.token_amount ? ` (${t.token_amount} token)` : ""}` : t.order_id;
 const activeChip = "bg-[#101820] text-white";
-const idleChip = "border border-black/[0.06] bg-[#F4F5F7] text-[#354B60] hover:bg-[#EAECEF] hover:text-[#101820]";
-const navCls = "inline-flex h-10 cursor-pointer items-center rounded-full border border-black/[0.06] bg-[#F4F5F7] px-5 text-[14px] font-semibold text-[#101820] transition-colors hover:bg-[#EAECEF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
+const idleChip = "border border-black/[0.08] bg-white text-[#354B60] hover:border-black/[0.2] hover:text-[#101820]";
+const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
 <template>
