@@ -35,16 +35,13 @@ const rolePill = (role: string) => {
 const statusLabel = (u: AdminUserItem) => (u.is_locked ? "Terkunci" : u.is_active ? "Aktif" : "Nonaktif");
 const statusTone = (u: AdminUserItem) => (u.is_locked ? "text-[#B91C1C]" : u.is_active ? "text-[#047857]" : "text-[#354B60]");
 const formatDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString("id-ID", { dateStyle: "medium" }) : "-");
-const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
+const navCls = "inline-flex h-8 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
 <template>
   <section aria-labelledby="users-table-title" :aria-busy="loading">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h2 id="users-table-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#101820]">Daftar pengguna</h2>
-        <p class="mt-1 text-[14px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} pengguna terdaftar</p>
-      </div>
+    <div class="flex items-center justify-between gap-3">
+      <p id="users-table-title" class="text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} pengguna terdaftar</p>
       <div class="flex items-center justify-end gap-1.5">
         <label
           class="relative flex h-9 w-full cursor-text items-center overflow-hidden rounded-full border border-transparent bg-transparent pl-[10px] pr-2 transition-[max-width,border-color,background-color] duration-300 ease-out focus-within:max-w-[260px] focus-within:border-black/[0.1] focus-within:bg-white"
@@ -68,6 +65,7 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
           :model-value="selectedRole || ''"
           @update:model-value="emit('update:selectedRole', $event)"
         />
+        <slot name="actions" />
       </div>
     </div>
 
@@ -128,9 +126,9 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
       </table>
     </div>
 
-    <div v-if="pages > 1" class="mt-6 flex items-center justify-between gap-3">
+    <div v-if="pages > 1" class="mt-4 flex items-center justify-between gap-3">
       <button type="button" :class="navCls" :disabled="page <= 1" @click="emit('changePage', page - 1)">Sebelumnya</button>
-      <span class="text-[14px] tabular-nums text-[#354B60]">{{ page }} / {{ pages }}</span>
+      <span class="text-[13px] tabular-nums text-[#354B60]">{{ page }} / {{ pages }}</span>
       <button type="button" :class="navCls" :disabled="page >= pages" @click="emit('changePage', page + 1)">Berikutnya</button>
     </div>
   </section>

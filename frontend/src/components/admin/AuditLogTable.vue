@@ -47,25 +47,25 @@ const detail = (l: AuditLogItem): string => {
   if (typeof m.token_cost === "number") parts.push(`${m.token_cost} token`);
   return parts.join(" - ");
 };
-const nav = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
+const nav = "inline-flex h-8 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
 <template>
   <section aria-labelledby="log-judul" :aria-busy="loading">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h2 id="log-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Catatan aktivitas</h2>
-        <p class="mt-0.5 text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} catatan</p>
+    <div class="flex items-center justify-between gap-3">
+      <p id="log-judul" class="text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} catatan aktivitas</p>
+      <div class="flex items-center gap-1.5">
+        <AdminFilterPopover
+          label="Jenis aktivitas"
+          :options="FILTERS"
+          :model-value="selectedAction || ''"
+          secondary-label="Gagal saja"
+          :secondary-active="selectedResult === 'FAILED'"
+          @update:model-value="emit('update:selectedAction', $event)"
+          @toggle-secondary="emit('update:selectedResult', selectedResult === 'FAILED' ? '' : 'FAILED')"
+        />
+        <slot name="actions" />
       </div>
-      <AdminFilterPopover
-        label="Jenis aktivitas"
-        :options="FILTERS"
-        :model-value="selectedAction || ''"
-        secondary-label="Gagal saja"
-        :secondary-active="selectedResult === 'FAILED'"
-        @update:model-value="emit('update:selectedAction', $event)"
-        @toggle-secondary="emit('update:selectedResult', selectedResult === 'FAILED' ? '' : 'FAILED')"
-      />
     </div>
     <ul v-if="loading" class="mt-3 divide-y divide-black/[0.06] animate-pulse" role="status" aria-label="Memuat catatan aktivitas">
       <li v-for="n in 5" :key="n" class="flex items-center justify-between gap-4 py-4">
@@ -85,9 +85,9 @@ const nav = "inline-flex h-9 cursor-pointer items-center rounded-full border bor
         <p class="flex-shrink-0 text-[13px] font-medium" :class="failed(l.action_result) ? 'text-[#B91C1C]' : 'text-[#354B60]'">{{ failed(l.action_result) ? "Gagal" : "Berhasil" }}</p>
       </li>
     </ul>
-    <div v-if="pages > 1" class="mt-5 flex items-center justify-between gap-3">
+    <div v-if="pages > 1" class="mt-4 flex items-center justify-between gap-3">
       <button type="button" :class="nav" :disabled="page <= 1" @click="emit('changePage', page - 1)">Sebelumnya</button>
-      <span class="text-[14px] tabular-nums text-[#354B60]">{{ page }} / {{ pages }}</span>
+      <span class="text-[13px] tabular-nums text-[#354B60]">{{ page }} / {{ pages }}</span>
       <button type="button" :class="nav" :disabled="page >= pages" @click="emit('changePage', page + 1)">Berikutnya</button>
     </div>
   </section>

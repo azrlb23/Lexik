@@ -13,7 +13,7 @@ import type {
   SystemHealthMetrics,
 } from "../types/admin";
 
-const emptyMeta = (): AdminPaginationMeta => ({ total: 0, page: 1, limit: 15, pages: 1 });
+const emptyMeta = (): AdminPaginationMeta => ({ total: 0, page: 1, limit: 10, pages: 1 });
 
 export function useAdminData() {
   const { showNotification } = useNotification();
@@ -67,12 +67,12 @@ export function useAdminData() {
   async function fetchUsers(params: { q?: string; role?: string; page?: number } = {}) {
     await runFetch("Gagal memuat daftar pengguna.", async () => {
       const res = await apiClient.get("/admin/users", {
-        params: { q: params.q?.trim() || undefined, role: params.role || undefined, page: params.page ?? 1, limit: 15 },
+        params: { q: params.q?.trim() || undefined, role: params.role || undefined, page: params.page ?? 1, limit: 10 },
       });
       const d = res.data?.data;
       if (d) {
         users.value = d.items || [];
-        usersMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 15, pages: d.pages || 1 };
+        usersMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 10, pages: d.pages || 1 };
       }
     });
   }
@@ -80,13 +80,13 @@ export function useAdminData() {
   async function fetchInvoices(params: { status?: string; page?: number } = {}) {
     await runFetch("Gagal memuat data transaksi.", async () => {
       const res = await apiClient.get("/admin/invoices", {
-        params: { status: params.status || undefined, page: params.page ?? 1, limit: 15 },
+        params: { status: params.status || undefined, page: params.page ?? 1, limit: 10 },
       });
       const d = res.data?.data;
       if (d) {
         invoices.value = d.items || [];
         if (d.summary) invoiceSummary.value = d.summary;
-        invoicesMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 15, pages: d.pages || 1 };
+        invoicesMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 10, pages: d.pages || 1 };
       }
     });
   }
@@ -94,12 +94,12 @@ export function useAdminData() {
   async function fetchLogs(params: { action_type?: string; result?: string; page?: number } = {}) {
     await runFetch("Gagal memuat catatan aktivitas.", async () => {
       const res = await apiClient.get("/admin/audit-logs", {
-        params: { action_type: params.action_type || undefined, result: params.result || undefined, page: params.page ?? 1, limit: 15 },
+        params: { action_type: params.action_type || undefined, result: params.result || undefined, page: params.page ?? 1, limit: 10 },
       });
       const d = res.data?.data;
       if (d) {
         logs.value = d.items || [];
-        logsMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 15, pages: d.pages || 1 };
+        logsMeta.value = { total: d.total || 0, page: d.page || 1, limit: d.limit || 10, pages: d.pages || 1 };
       }
     });
   }

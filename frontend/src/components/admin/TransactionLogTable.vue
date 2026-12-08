@@ -45,22 +45,22 @@ const tone = (s: string) => {
 };
 const title = (t: AdminTransactionItem) =>
   t.package_name ? `${t.package_name}${t.token_amount ? ` (${t.token_amount} token)` : ""}` : t.order_id;
-const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-4 text-[13px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
+const navCls = "inline-flex h-8 cursor-pointer items-center rounded-full border border-black/[0.08] bg-white px-3.5 text-[12.5px] font-semibold text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
 </script>
 
 <template>
   <section aria-labelledby="trx-judul" :aria-busy="loading">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h2 id="trx-judul" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Transaksi terbaru</h2>
-        <p v-if="typeof total === 'number'" class="mt-0.5 text-[13px] tabular-nums text-[#354B60]">{{ total.toLocaleString("id-ID") }} transaksi</p>
+    <div class="flex items-center justify-between gap-3">
+      <p id="trx-judul" class="text-[13px] tabular-nums text-[#354B60]">{{ (total ?? transactions.length).toLocaleString("id-ID") }} transaksi</p>
+      <div class="flex items-center gap-1.5">
+        <AdminFilterPopover
+          label="Status transaksi"
+          :options="STATUS_FILTERS"
+          :model-value="selectedStatus || ''"
+          @update:model-value="emit('update:selectedStatus', $event)"
+        />
+        <slot name="actions" />
       </div>
-      <AdminFilterPopover
-        label="Status transaksi"
-        :options="STATUS_FILTERS"
-        :model-value="selectedStatus || ''"
-        @update:model-value="emit('update:selectedStatus', $event)"
-      />
     </div>
 
     <ul v-if="loading" class="mt-3 divide-y divide-black/[0.06] animate-pulse" role="status" aria-label="Memuat daftar transaksi">
@@ -83,9 +83,9 @@ const navCls = "inline-flex h-9 cursor-pointer items-center rounded-full border 
       </li>
     </ul>
 
-    <div v-if="(pages || 1) > 1" class="mt-5 flex items-center justify-between gap-3">
+    <div v-if="(pages || 1) > 1" class="mt-4 flex items-center justify-between gap-3">
       <button type="button" :class="navCls" :disabled="(page || 1) <= 1" @click="emit('changePage', (page || 1) - 1)">Sebelumnya</button>
-      <span class="text-[14px] tabular-nums text-[#354B60]">{{ page || 1 }} / {{ pages }}</span>
+      <span class="text-[13px] tabular-nums text-[#354B60]">{{ page || 1 }} / {{ pages }}</span>
       <button type="button" :class="navCls" :disabled="(page || 1) >= (pages || 1)" @click="emit('changePage', (page || 1) + 1)">Berikutnya</button>
     </div>
   </section>

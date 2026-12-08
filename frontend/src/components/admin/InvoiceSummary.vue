@@ -8,9 +8,8 @@ const rupiah = (n: number) => `Rp ${(n || 0).toLocaleString("id-ID")}`;
 </script>
 
 <template>
-  <section class="rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-8" aria-labelledby="inv-summary-title" :aria-busy="loading">
-    <h2 id="inv-summary-title" class="text-[20px] font-semibold tracking-[-0.03em] text-[#101820]">Ringkasan transaksi</h2>
-    <dl class="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 divide-black/[0.06] sm:grid-cols-3 lg:grid-cols-5 lg:gap-0 lg:divide-x">
+  <section class="border-b border-black/[0.06] pb-5" aria-label="Ringkasan transaksi" :aria-busy="loading">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-4 divide-black/[0.06] sm:grid-cols-3 lg:grid-cols-5 lg:gap-0 lg:divide-x">
       <div class="lg:pr-6">
         <dt class="text-[13px] font-medium text-[#354B60]">Total pendapatan</dt>
         <dd v-if="loading" class="mt-2 h-7 w-28 animate-pulse rounded-lg bg-[#EAECEF]" />

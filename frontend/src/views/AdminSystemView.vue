@@ -15,7 +15,8 @@ onMounted(() => {
 
 <template>
   <div ref="sectionRef" class="vt-section mx-auto max-w-[1360px] px-4 pb-24 pt-5 text-[#101820] sm:px-6 sm:pt-7" :class="{ 'is-visible': isVisible }">
-    <div class="vt-reveal mb-4 flex justify-end">
+    <div class="vt-reveal mb-4 flex items-center justify-between">
+      <p class="text-[13px] text-[#354B60]">Infrastruktur sistem</p>
       <button type="button" :disabled="loading" aria-label="Muat ulang" title="Muat ulang" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50" @click="fetchSystem">
         <svg class="h-4 w-4" :class="{ 'animate-spin': loading }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
       </button>
