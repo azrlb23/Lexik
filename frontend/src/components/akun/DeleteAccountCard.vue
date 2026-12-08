@@ -44,9 +44,15 @@ async function removeAccount() {
       </div>
       <button
         type="button"
-        class="inline-flex h-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#FEE2E2] px-4 text-[13.5px] font-semibold text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        aria-label="Hapus akun saya"
+        title="Hapus akun saya"
+        class="flex h-9 w-9 flex-shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#FEE2E2] text-[#B91C1C] transition-colors hover:bg-[#FECACA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         @click="open = true"
-      >Hapus akun saya</button>
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6h12Z" />
+        </svg>
+      </button>
     </div>
 
     <div v-if="open" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">

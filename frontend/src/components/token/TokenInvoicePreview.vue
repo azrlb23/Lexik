@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { rupiah, UNIT_PRICE, type PurchaseTarget } from "../../composables/useTokenPurchase";
+import VeriTextLogo from "../common/VeriTextLogo.vue";
 
 const props = defineProps<{
   target: PurchaseTarget;
@@ -24,8 +25,11 @@ const itemLabel = computed(() =>
 
 <template>
   <aside aria-label="Ringkasan faktur" class="rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)]">
-    <div class="flex items-baseline justify-between gap-4">
-      <h2 class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Invoice</h2>
+    <div class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <VeriTextLogo :size="18" :show-wordmark="false" />
+        <h2 class="text-[17px] font-semibold tracking-[-0.02em] text-[#101820]">Invoice</h2>
+      </div>
       <span class="text-[12px] text-[#354B60]">{{ todayLabel }}</span>
     </div>
 
@@ -53,13 +57,16 @@ const itemLabel = computed(() =>
       <span class="text-[20px] font-semibold tracking-[-0.02em] tabular-nums text-[#101820]">{{ rupiah(target.price) }}</span>
     </div>
 
-    <button
-      type="button"
-      :disabled="processing"
-      class="vt-btn-dark mt-5 inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
-      @click="emit('pay')"
-    >
-      {{ processing ? "Menyiapkan..." : waitingConfirmation ? "Menunggu konfirmasi..." : `Bayar ${rupiah(target.price)}` }}
-    </button>
+    <div class="mt-5 flex items-center justify-between gap-3 border-t border-black/[0.05] pt-4">
+      <span class="text-[12px] text-[#354B60]">Midtrans Snap</span>
+      <button
+        type="button"
+        :disabled="processing"
+        class="vt-btn-dark inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-5 text-[13px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+        @click="emit('pay')"
+      >
+        {{ processing ? "Menyiapkan..." : waitingConfirmation ? "Menunggu..." : "Bayar Sekarang" }}
+      </button>
+    </div>
   </aside>
 </template>

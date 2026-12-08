@@ -46,8 +46,14 @@ onMounted(async () => {
       </div>
       <router-link
         to="/billing"
-        class="vt-btn-dark inline-flex h-8 shrink-0 items-center rounded-lg px-3.5 text-[12.5px] font-semibold"
-      >Isi Token</router-link>
+        aria-label="Isi Token"
+        title="Isi Token"
+        class="vt-btn-dark flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+        </svg>
+      </router-link>
     </div>
 
     <div class="mt-4 grid grid-cols-2 gap-4 border-y border-dotted border-black/[0.12] py-4">

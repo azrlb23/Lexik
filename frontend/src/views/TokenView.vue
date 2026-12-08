@@ -37,14 +37,6 @@ async function onPay() {
       <div class="space-y-6 lg:col-span-7">
         <PackageCards :selected-id="selected.id" @choose="onChoose" />
         <UnitPurchase :active="selected.id === 'pkg_tokens'" @choose="onChoose" />
-        <div class="pt-1">
-          <button
-            type="button"
-            class="cursor-pointer text-[13px] font-medium text-[#354B60] hover:text-[#101820] hover:underline"
-            @click="showGuide = !showGuide"
-          >{{ showGuide ? "Sembunyikan cara kerja token" : "Pelajari cara kerja & keuntungan token" }}</button>
-        </div>
-        <TokenGuide v-if="showGuide" class="border-t border-black/[0.06] pt-6" />
       </div>
 
       <div class="lg:col-span-5">
@@ -56,6 +48,33 @@ async function onPay() {
           :waiting-confirmation="p.waitingConfirmation.value"
           @pay="onPay"
         />
+      </div>
+    </div>
+
+    <div class="mt-8 border-t border-black/[0.06] pt-5">
+      <button
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-2 text-[13px] font-medium text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none"
+        :aria-expanded="showGuide"
+        @click="showGuide = !showGuide"
+      >
+        <span>Cara kerja &amp; keuntungan token</span>
+        <svg
+          class="h-4 w-4 transition-transform duration-300 ease-out"
+          :class="showGuide ? 'rotate-180' : ''"
+          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div
+        class="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+        :class="showGuide ? 'mt-5 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
+      >
+        <div class="overflow-hidden">
+          <TokenGuide />
+        </div>
       </div>
     </div>
   </main>
