@@ -57,22 +57,6 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
               <svg v-else class="h-3.5 w-3.5 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" /></svg>
               <span>{{ l.name }}</span>
             </router-link>
-
-            <router-link
-              v-if="!isAdmin"
-              to="/billing"
-              role="menuitem"
-              class="flex h-8 cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] font-medium text-[#101820] transition-colors hover:bg-[#F4F5F7] focus:outline-none"
-              @click="open = false"
-            >
-              <span class="flex items-center gap-2">
-                <svg class="h-3.5 w-3.5 shrink-0 text-[#354B60]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" /></svg>
-                <span>Paket &amp; Token</span>
-              </span>
-              <span class="text-[11.5px] font-semibold" :class="(role || '').toUpperCase() === 'PREMIUM' ? 'text-[#101820]' : 'text-[#354B60]'">
-                {{ (role || '').toUpperCase() === 'PREMIUM' ? "Premium" : "Gratis" }}
-              </span>
-            </router-link>
           </div>
 
           <div class="border-t border-black/[0.06] pt-1">

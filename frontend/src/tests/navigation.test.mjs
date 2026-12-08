@@ -42,8 +42,8 @@ assert.ok(!guestLinks.some((l) => ["Ringkasan", "Dashboard", "Periksa naskah", "
 for (const role of ["FREE", "PREMIUM"]) {
   const links = getSegmentedNavLinks(true, role);
   const names = links.map((l) => l.name);
-  assert.deepEqual(names, ["Ringkasan", "Periksa naskah", "Riwayat", "Token"]);
-  assert.deepEqual(getAccountMenuLinks(role).map((l) => l.name), ["Akun", "Verifikasi QR"]);
+  assert.deepEqual(names, ["Ringkasan", "Periksa naskah", "Riwayat", "Token", "Verifikasi QR"]);
+  assert.deepEqual(getAccountMenuLinks(role).map((l) => l.name), ["Akun"]);
   assert.ok(!names.includes("Bank Korpus") && !names.includes("Admin"));
 
   // Sesi belum terverifikasi email tidak boleh melihat link internal

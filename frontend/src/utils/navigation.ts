@@ -67,6 +67,7 @@ export function getSegmentedNavLinks(isAuthenticated: boolean, role: string, isV
     { name: "Periksa naskah", to: "/periksa" },
     { name: "Riwayat", to: "/riwayat" },
     { name: "Token", to: "/billing" },
+    { name: "Verifikasi QR", to: "/verify" },
   ];
 }
 
@@ -79,10 +80,7 @@ export function getAccountMenuLinks(role: string, isVerified = true): NavLinkIte
     ];
   }
   if (String(role || "").toUpperCase() === "ADMIN") return [{ name: "Verifikasi QR", to: "/verify" }];
-  return [
-    { name: "Akun", to: "/akun" },
-    { name: "Verifikasi QR", to: "/verify" },
-  ];
+  return [{ name: "Akun", to: "/akun" }];
 }
 
 /**
