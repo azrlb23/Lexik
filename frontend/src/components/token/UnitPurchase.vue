@@ -43,7 +43,7 @@ function onInput(e: Event) {
         type="button"
         :disabled="count <= UNIT_MIN"
         aria-label="Kurangi lima token"
-        class="vt-btn-light flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40"
         @click="step(-5)"
       >
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -63,7 +63,7 @@ function onInput(e: Event) {
         type="button"
         :disabled="count >= UNIT_MAX"
         aria-label="Tambah lima token"
-        class="vt-btn-light flex h-8 w-8 cursor-pointer items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40"
+        class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#101820] transition-colors hover:border-black/[0.2] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40"
         @click="step(5)"
       >
         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -73,7 +73,7 @@ function onInput(e: Event) {
       <button
         type="button"
         class="ml-1 h-8 cursor-pointer rounded-lg px-3.5 text-[12.5px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-        :class="active ? 'vt-btn-dark' : 'vt-btn-light'"
+        :class="active ? 'vt-btn-dark' : 'border border-black/[0.08] bg-white text-[#101820] hover:border-black/[0.2]'"
         @click="selectCurrent"
       >{{ active ? "Dipilih" : "Pilih" }}</button>
     </div>

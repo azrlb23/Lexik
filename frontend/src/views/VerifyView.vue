@@ -37,8 +37,17 @@ watch(() => route.params.uuid, (n) => {
     </div>
 
     <div class="mt-14 animate-fade-up [animation-delay:300ms]">
-      <div
-        v-if="isChecking"
+      <Transition
+        mode="out-in"
+        enter-active-class="transition duration-300 ease-out"
+        enter-from-class="opacity-0 translate-y-2"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-1"
+      >
+        <div
+          v-if="isChecking"
         class="mx-auto max-w-[980px] animate-pulse rounded-xl border border-black/[0.06] bg-white p-7 pt-10 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:p-12"
         role="status"
         aria-label="Memeriksa sertifikat"
@@ -100,6 +109,7 @@ watch(() => route.params.uuid, (n) => {
       </div>
 
       <VerifyHowItWorks v-else />
+      </Transition>
     </div>
   </div>
 </template>

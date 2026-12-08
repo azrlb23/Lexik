@@ -26,7 +26,7 @@ async function onPay() {
   <main class="mx-auto max-w-[1360px] px-4 pb-24 pt-5 font-['Helvetica_Neue',Helvetica,Inter,system-ui,sans-serif] text-[#101820] sm:px-6 sm:pt-7">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-4">
       <h1 class="text-[20px] font-semibold tracking-[-0.02em] text-[#101820]">Token &amp; Paket</h1>
-      <div class="inline-flex items-center gap-3 rounded-lg bg-[#F4F5F7] px-3 py-1.5 text-[12.5px] font-medium text-[#101820]">
+      <div class="inline-flex items-center gap-3 rounded-lg border border-black/[0.08] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#101820]">
         <span>Saldo: <strong class="font-semibold tabular-nums">{{ authStore.tokenBalance }} token</strong></span>
         <span class="h-3 w-px bg-black/[0.1]" aria-hidden="true"></span>
         <span class="text-[#354B60]">{{ authStore.role === "PREMIUM" ? "Paket Premium" : "Paket Gratis" }}</span>
