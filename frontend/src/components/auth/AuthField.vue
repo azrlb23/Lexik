@@ -28,16 +28,33 @@ const lineActive = computed(() => focused.value || props.invalid || props.modelV
 
 <template>
   <div class="relative w-full cursor-text" @click="input?.focus()">
-    <div class="flex items-center justify-between">
-      <label
-        :for="id"
-        class="select-none text-[13px] font-medium transition-colors duration-200"
-        :class="invalid ? 'text-[#B91C1C]' : focused ? 'text-[#101820]' : 'text-[#354B60]'"
-      >{{ label }}</label>
+    <label
+      :for="id"
+      class="block select-none text-[12px] font-medium transition-colors duration-150"
+      :class="invalid ? 'text-[#B91C1C]' : focused ? 'text-[#101820]' : 'text-[#354B60]'"
+    >{{ label }}</label>
+
+    <div class="relative mt-1">
+      <input
+        :id="id"
+        ref="input"
+        :value="modelValue"
+        :type="inputType"
+        :required="required"
+        :autocomplete="autocomplete"
+        :inputmode="inputmode"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        class="block h-9 w-full border-0 border-b border-black/[0.14] bg-transparent px-0 text-[14px] text-[#101820] placeholder:text-[#7394AC]/70 focus:outline-none disabled:opacity-60"
+        :class="revealable ? 'pr-8' : ''"
+        @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
+        @focus="focused = true"
+        @blur="focused = false"
+      />
       <button
         v-if="revealable"
         type="button"
-        class="-my-3.5 -mr-1.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-[#101820]/[0.05] hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+        class="absolute right-0 top-1/2 -translate-y-1/2 cursor-pointer text-[#354B60] transition-colors hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] rounded-full p-1"
         :aria-label="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
         :title="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
         @click.stop="revealed = !revealed"
@@ -50,28 +67,10 @@ const lineActive = computed(() => focused.value || props.invalid || props.modelV
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
         </svg>
       </button>
+      <div
+        class="pointer-events-none absolute bottom-0 left-0 h-[1.5px] transition-[width] duration-250 ease-out motion-reduce:transition-none"
+        :class="[invalid ? 'bg-[#B91C1C]' : 'bg-[#101820]', lineActive ? 'w-full' : 'w-0']"
+      ></div>
     </div>
-
-    <input
-      :id="id"
-      ref="input"
-      :value="modelValue"
-      :type="inputType"
-      :required="required"
-      :autocomplete="autocomplete"
-      :inputmode="inputmode"
-      :placeholder="placeholder"
-      :disabled="disabled"
-      class="block w-full bg-transparent pb-3 pt-2 text-[16px] font-medium text-[#101820] placeholder:text-[#7394AC] focus:outline-none disabled:opacity-60"
-      @input="emit('update:modelValue', ($event.target as HTMLInputElement).value)"
-      @focus="focused = true"
-      @blur="focused = false"
-    />
-
-    <div class="h-[2px] w-full rounded-full bg-[#101820]/35"></div>
-    <div
-      class="absolute bottom-0 left-0 h-[3px] rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none"
-      :class="[invalid ? 'bg-[#B91C1C]' : 'bg-[#354B60]', lineActive ? 'w-full' : 'w-0']"
-    ></div>
   </div>
 </template>
