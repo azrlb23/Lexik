@@ -13,9 +13,9 @@ const chips: Array<{ title: string; pos: string; icon: VtIconName }> = [
 <template>
   <div class="pointer-events-none relative flex h-full w-full items-center justify-center overflow-hidden" aria-hidden="true">
     <div class="text-center">
-      <VeriTextLogo :size="44" :show-wordmark="false" class="mb-4 justify-center" />
-      <div class="text-[clamp(44px,5vw,72px)] font-semibold leading-none tracking-[-0.05em] text-[#101820]">
-        VeriText <span class="text-[#354B60]">AI</span>
+      <VeriTextLogo :size="52" :show-wordmark="false" class="mb-4 justify-center" />
+      <div class="text-[clamp(48px,5.5vw,76px)] font-bold leading-none tracking-[-0.05em] text-[#101820]">
+        lexik
       </div>
       <p class="pointer-events-auto select-text mx-auto mt-5 max-w-[330px] text-[14.5px] font-medium leading-[1.6] text-[#101820]">
         Periksa orisinalitas naskah, <span class="font-semibold text-[#354B60]">kalimat demi kalimat.</span>

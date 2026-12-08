@@ -17,7 +17,7 @@ function scrollToReport() {
     ref="sectionRef"
     class="vt-section relative select-none pb-24 sm:pb-44"
     :class="{ 'is-visible': isVisible }"
-    aria-label="Hero Utama VeriText AI"
+    aria-label="Hero Utama Lexik"
   >
     <div class="relative z-10 mx-auto max-w-[1320px] px-3 sm:px-5">
       <div class="vt-reveal-zoom vt-d-3">

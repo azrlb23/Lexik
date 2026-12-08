@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 110" fill="none">
+  <g transform="translate(12, 13)">
+    <rect x="0" y="4" width="22" height="52" rx="11" fill="#101820" />
+    <circle cx="11" cy="72" r="11" fill="#7394AC" />
+    <rect x="30" y="24" width="22" height="58" rx="11" fill="#354B60" />
+    <rect x="60" y="48" width="22" height="34" rx="11" fill="#101820" />
+    <text x="102" y="68" fill="#101820" font-family="Helvetica Neue, Arial, sans-serif" font-size="78" font-weight="700" letter-spacing="-3.5">lexik</text>
+  </g>
+</svg>

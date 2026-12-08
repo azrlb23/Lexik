@@ -30,7 +30,7 @@ const itemLabel = computed(() =>
     </div>
 
     <div class="mt-4 border-y border-black/[0.06] py-3.5 text-[13px]">
-      <p class="font-medium text-[#101820]">{{ userName || "Pengguna VeriText" }}</p>
+      <p class="font-medium text-[#101820]">{{ userName || "Pengguna Lexik" }}</p>
       <p class="mt-0.5 text-[12px] text-[#354B60]">{{ userEmail || "-" }}</p>
     </div>
 

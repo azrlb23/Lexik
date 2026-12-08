@@ -50,7 +50,7 @@ withDefaults(defineProps<Props>(), {
       </div>
 
       <footer class="mx-auto flex w-full max-w-[460px] items-center justify-between pt-4 text-[12.5px] text-[#354B60] lg:mx-0">
-        <span>&copy; {{ new Date().getFullYear() }} VeriText AI</span>
+        <span>&copy; {{ new Date().getFullYear() }} Lexik</span>
         <span>Audit orisinalitas naskah</span>
       </footer>
     </div>

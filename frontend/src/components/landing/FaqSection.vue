@@ -47,7 +47,7 @@ function toggle(idx: number) {
           <span class="block">sering diajukan</span>
         </h2>
         <p class="mt-4 max-w-sm text-[15px] leading-[1.65] text-[#354B60]">
-          Temukan jawaban cepat seputar pemeriksaan naskah, privasi dokumen, dan penggunaan token di VeriText AI.
+          Temukan jawaban cepat seputar pemeriksaan naskah, privasi dokumen, dan penggunaan token di Lexik.
         </p>
       </div>
 
