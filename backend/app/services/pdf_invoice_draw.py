@@ -10,6 +10,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Paragraph, Spacer, Table, TableStyle
 
+from app.services.pdf_brand_backdrop import LexikMarkFlowable
+
 TEXT_MAIN = colors.HexColor("#101820")
 TEXT_SLATE = colors.HexColor("#354B60")
 TEXT_MUTED = colors.HexColor("#64748B")
@@ -22,10 +24,9 @@ def build_header_table(
     date_sub = ParagraphStyle("InvDate", parent=styles["Normal"], fontName="Helvetica", fontSize=8.5, leading=12, textColor=TEXT_SLATE)
     left = [Paragraph("INVOICE", big_inv), Spacer(1, 2), Paragraph(created_at_str, date_sub)]
 
-    mark = Table([[""]], colWidths=[18], rowHeights=[18], style=TableStyle([("BACKGROUND", (0, 0), (-1, -1), TEXT_MAIN)]))
-    brand_block = [Paragraph("VeriText AI", brand_style), Paragraph("Sistem Audit Orisinalitas", brand_sub)]
-    right_inner = Table([[mark, brand_block]], colWidths=[24, 146], style=TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+    brand_block = [Paragraph("lexik", brand_style), Paragraph("Sistem Audit Orisinalitas", brand_sub)]
+    right_inner = Table([[LexikMarkFlowable(20), brand_block]], colWidths=[26, 144], style=TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 0),

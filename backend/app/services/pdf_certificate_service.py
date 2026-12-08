@@ -10,9 +10,10 @@ from zoneinfo import ZoneInfo
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 from app.core.config import settings
+from app.services.pdf_brand_backdrop import draw_certificate_backdrop
 from app.services.pdf_certificate_draw import (
     build_certificate_header_table,
     build_certificate_meta_table,
@@ -76,26 +77,26 @@ def generate_pdf_certificate(
 
     story = [
         *build_certificate_header_table(verification_uuid, s["brand_style"], s["brand_sub"], s["badge_style"], styles),
+        Spacer(1, 8),
         build_certificate_meta_table(safe_doc_title, report_id, safe_user_name, date_str, s["body_style"], s["body_bold"], score_composite),
-        Spacer(1, 12),
+        Spacer(1, 14),
         build_scores_table(score_composite, score_lexical, score_semantic, score_stylometric, s),
-        Spacer(1, 12),
+        Spacer(1, 14),
         *build_coverage_notes(kwargs, s["body_style"], s["sec_title"]),
         Paragraph("<b>RUJUKAN SUMBER PEMBANDING</b>", s["sec_title"]),
         Spacer(1, 4),
         build_matched_sources_table(matched_sources, s["body_style"], s["body_bold"]),
         *quote_section,
-        Spacer(1, 14),
+        Spacer(1, 16),
         build_certificate_qr_table(f"{base_url}/verify/{verification_uuid}", verification_uuid, s["body_style"], s["body_bold"], styles),
-        Spacer(1, 10),
-        HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#E5E7EB"), spaceAfter=6),
+        Spacer(1, 12),
         Paragraph(
-            "Sertifikat ini diterbitkan secara otomatis oleh sistem VeriText AI. Naskah pengguna tidak dimasukkan ke basis korpus pembanding.",
+            "Sertifikat ini diterbitkan secara otomatis oleh Lexik. Naskah pengguna tidak dimasukkan ke basis korpus pembanding.",
             ParagraphStyle("Foot", parent=styles["Normal"], fontName="Helvetica", fontSize=7, leading=9.5, textColor=colors.HexColor("#94A3B8"), alignment=1),
         ),
     ]
 
-    doc.build(story)
+    doc.build(story, onFirstPage=draw_certificate_backdrop, onLaterPages=draw_certificate_backdrop)
     return buffer.getvalue()
 
 

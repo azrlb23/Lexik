@@ -18,7 +18,7 @@ def get_certificate_styles() -> dict[str, Any]:
     base = styles["Normal"]
     return {
         "styles": styles,
-        "brand_style": ParagraphStyle("Brand", parent=base, fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=TEXT_MAIN),
+        "brand_style": ParagraphStyle("Brand", parent=base, fontName="Helvetica-Bold", fontSize=15, leading=18, textColor=TEXT_MAIN),
         "brand_sub": ParagraphStyle("BrandSub", parent=base, fontName="Helvetica", fontSize=7, leading=10, textColor=TEXT_MUTED),
         "badge_style": ParagraphStyle("Badge", parent=base, fontName="Helvetica-Bold", fontSize=8, leading=11, textColor=TEXT_SLATE),
         "title_style": ParagraphStyle("Title", parent=base, fontName="Helvetica-Bold", fontSize=11, leading=15, textColor=TEXT_MAIN),
@@ -49,11 +49,9 @@ def build_scores_table(
     ]
     table = Table([row], colWidths=[148, 124, 124, 126])
     table.setStyle(TableStyle([
-        ("LINEABOVE", (0, 0), (-1, 0), 0.6, BORDER_HAIRLINE),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.6, BORDER_HAIRLINE),
-        ("TOPPADDING", (0, 0), (-1, -1), 10),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
     ]))
