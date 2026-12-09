@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import logging
-import os
 import uuid
 from typing import Any
 
-from app.core.config import settings
 from app.core.database import SyncSessionLocal
 from app.engine.corpus_ann import PgvectorChunkSearch
 from app.engine.preprocessor import TextPreprocessor
@@ -15,6 +13,7 @@ from app.models.audit import AuditReport, AuditSentence, AuditTask
 from app.models.document import Document
 from app.services.sentence_embeddings import index_task_sentences_sync
 from app.services.text_cache import write_cached_text
+from app.workers.audit_section_map import build_and_save_section_map, extract_document_structured
 from app.workers.celery_app import celery_app
 from app.workers.task_helpers import (
     clean_zombie_tasks,
@@ -28,17 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def _extract_document_text(doc: Document, document_id: str) -> str:
-    file_path = os.path.join(settings.UPLOAD_DIR, doc.stored_filename)
-    if os.path.exists(file_path):
-        doc_text = TextPreprocessor.extract_text_from_file(file_path, doc.mime_type)
-    elif settings.ENVIRONMENT.lower() != "test" and not os.getenv("PYTEST_CURRENT_TEST"):
-        raise FileNotFoundError(f"Uploaded file missing for document {document_id}")
-    else:
-        doc_text = (
-            f"Dokumen uji {doc.original_filename}. "
-            "Sistem deteksi plagiarisme cerdas berbasis arsitektur hybrid leksikal dan semantik."
-        )
-    return doc_text.strip() or "Naskah dokumen tanpa konten teks yang dapat diekstraksi."
+    return extract_document_structured(doc, document_id, extract_fn=TextPreprocessor.extract_text_from_file)[1]
 
 
 def execute_audit_pipeline(db: Any, audit_task_id: str, document_id: str) -> dict[str, Any]:
@@ -58,8 +47,11 @@ def execute_audit_pipeline(db: Any, audit_task_id: str, document_id: str) -> dic
         return {"status": task.status, "audit_task_id": audit_task_id, "skipped": True}
 
     try:
-        doc_text = _extract_document_text(doc, document_id)
+        structured, doc_text = extract_document_structured(
+            doc, document_id, extract_fn=TextPreprocessor.extract_text_from_file
+        )
         write_cached_text(doc.id, doc_text)
+        build_and_save_section_map(doc.id, structured, doc_text, logger)
         sentences = TextPreprocessor.segment_sentences(doc_text)
         db.query(AuditSentence).filter(AuditSentence.audit_task_id == task.id).delete()
         for s in sentences:
