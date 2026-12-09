@@ -3,6 +3,12 @@ from __future__ import annotations
 LEXICAL_CANDIDATE_DOCS = 300
 
 
+def top_candidates(scores: dict[str, float], limit: int = LEXICAL_CANDIDATE_DOCS) -> set[str]:
+    """Mengambil `limit` dokumen dengan skor kelangkaan tertinggi."""
+    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+    return {doc_id for doc_id, _ in ranked[:limit]}
+
+
 def pick_candidate_docs(hash_docs: dict[int, set[str]], limit: int = LEXICAL_CANDIDATE_DOCS) -> set[str]:
     """Memilih dokumen korpus kandidat sumber salinan, diberi bobot kelangkaan sidik jari.
 
@@ -15,5 +21,4 @@ def pick_candidate_docs(hash_docs: dict[int, set[str]], limit: int = LEXICAL_CAN
         weight = 1.0 / len(docs)
         for doc_id in docs:
             scores[doc_id] = scores.get(doc_id, 0.0) + weight
-    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
-    return {doc_id for doc_id, _ in ranked[:limit]}
+    return top_candidates(scores, limit)
