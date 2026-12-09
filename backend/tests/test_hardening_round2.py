@@ -277,16 +277,10 @@ def test_recheck_rejects_corpus_copy_and_reports_level(monkeypatch):
     text = "Kalimat pengganti yang cukup panjang untuk diperiksa ulang terhadap sumber pembanding yang ada."
     with patch.object(rc.WinnowingLexicalEngine, "analyze_document", return_value=lexical_hit):
         verdict = rc.recheck_replacement(text)
-    assert not verdict.passed and "Judul Sumber" in verdict.reason
+    assert not verdict.passed and verdict.level == "LOCAL" and "Judul Sumber" in verdict.reason
 
     clean = SimpleNamespace(sentence_matches=[])
-    with patch.object(rc.WinnowingLexicalEngine, "analyze_document", return_value=clean), \
-            patch.object(rc, "GeminiWebScanner"), patch.object(rc, "scan_web_sources", return_value=([], True, None)):
-        assert rc.recheck_replacement(text).level == "FULL"
-    with patch.object(rc.WinnowingLexicalEngine, "analyze_document", return_value=clean), \
-            patch.object(rc, "GeminiWebScanner"), patch.object(rc, "scan_web_sources", return_value=([], False, "mati")):
-        assert rc.recheck_replacement(text).level == "LOCAL"
-    with patch.object(rc.WinnowingLexicalEngine, "analyze_document", return_value=clean), \
-            patch.object(rc, "GeminiWebScanner"), \
-            patch.object(rc, "scan_web_sources", return_value=([SimpleNamespace(source_title="Situs X", source_url="u")], True, None)):
-        assert not rc.recheck_replacement(text).passed
+    assert not hasattr(rc, "scan_web_sources")
+    with patch.object(rc.WinnowingLexicalEngine, "analyze_document", return_value=clean):
+        clean_verdict = rc.recheck_replacement(text)
+    assert clean_verdict.passed is True and clean_verdict.level == "LOCAL"
