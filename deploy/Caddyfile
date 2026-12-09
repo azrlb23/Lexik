@@ -1,0 +1,23 @@
+# HTTPS otomatis (Let's Encrypt) untuk lexik.tech. Backend menerima /api langsung agar IP pengguna terbaca benar.
+www.lexik.tech {
+	redir https://lexik.tech{uri} permanent
+}
+
+lexik.tech {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /api/* {
+		reverse_proxy backend:8000 {
+			transport http {
+				response_header_timeout 110s
+			}
+		}
+	}
+	handle /health {
+		reverse_proxy backend:8000
+	}
+	handle {
+		reverse_proxy frontend:80
+	}
+}

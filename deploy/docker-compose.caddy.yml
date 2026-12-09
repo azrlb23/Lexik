@@ -1,0 +1,29 @@
+# Tambahan untuk produksi: Caddy mengambil port 80/443, frontend hanya internal, backend memakai 1 worker (RAM 8 GB).
+# Jalankan: docker compose -f docker-compose.prod.yml -f deploy/docker-compose.caddy.yml up -d --build
+services:
+  frontend:
+    ports: !reset []
+
+  backend:
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"]
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: lexik_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - veritext-network
+
+volumes:
+  caddy_data:
+  caddy_config:
