@@ -83,13 +83,11 @@ const forensicTag = computed(() => {
       </div>
     </div>
 
-    <div v-if="isResolved" class="rounded-2xl border border-[#CBE6E1] bg-[#EBF8F6] p-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <p class="text-[13px] font-semibold text-[#0F766E]">Sudah diperbaiki</p>
-        <button v-if="selected.source_title || selected.matched_source_text" type="button" class="cursor-pointer text-[12.5px] font-medium text-[#0F766E] hover:underline" @click="showInitialSource = !showInitialSource">
-          {{ showInitialSource ? "Sembunyikan sumber awal" : "Lihat sumber awal" }}
-        </button>
-      </div>
+    <div v-if="isResolved" class="flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+      <p class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#047857]"><span class="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />Sudah diperbaiki</p>
+      <button v-if="selected.source_title || selected.matched_source_text" type="button" class="cursor-pointer text-[12.5px] font-medium text-[#0F766E] hover:underline" @click="showInitialSource = !showInitialSource">
+        {{ showInitialSource ? "Sembunyikan sumber awal" : "Lihat sumber awal" }}
+      </button>
     </div>
 
     <div v-if="!isResolved || showInitialSource" class="space-y-3">

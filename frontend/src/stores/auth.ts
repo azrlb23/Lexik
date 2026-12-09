@@ -4,6 +4,7 @@ import type { User } from "../types";
 import { authService, type LoginDTO, type RegisterDTO, type CompleteGoogleSignupDTO } from "../services/authService";
 import { performSilentRefresh } from "../services/api";
 import { useAuditStore } from "./audit";
+import { clearParaphraseState } from "../composables/useParaphraseState";
 import {
   getStoredToken, getStoredUser, saveStoredSession, updateStoredToken, updateStoredUser, clearStoredSession,
 } from "../utils/sessionStorage";
@@ -98,6 +99,7 @@ export const useAuthStore = defineStore("auth", () => {
     welcomeName.value = null;
     sessionStorage.removeItem("veritext_welcome");
     clearStoredSession();
+    clearParaphraseState();
     try { useAuditStore().reset(); } catch { /* Fallback */ }
   }
 
