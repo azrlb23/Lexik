@@ -81,15 +81,17 @@ async function handleSubmit() {
     </div>
 
     <form v-else class="space-y-6" @submit.prevent="handleSubmit">
-      <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
-        <span>{{ errorMessage }}</span>
-        <button
-          type="button"
-          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
-          aria-label="Tutup pesan"
-          @click="errorMessage = ''"
-        >&times;</button>
-      </p>
+      <Transition name="vt-mac-alert">
+        <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
+          <span>{{ errorMessage }}</span>
+          <button
+            type="button"
+            class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
+            aria-label="Tutup pesan"
+            @click="errorMessage = ''"
+          >&times;</button>
+        </p>
+      </Transition>
 
       <AuthField
         id="forgot-email"

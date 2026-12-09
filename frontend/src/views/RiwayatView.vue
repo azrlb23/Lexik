@@ -83,8 +83,12 @@ async function confirmDelete() {
         </li>
       </ul>
       <div v-else-if="error" class="px-5 py-16 text-center">
-        <p class="text-[16px] font-semibold text-[#B91C1C]">{{ error }}</p>
-        <button type="button" class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-lg border-0 bg-[#F0F5F7] px-5 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="refresh">Coba lagi</button>
+        <Transition name="vt-mac-alert" appear>
+          <div role="alert">
+            <p class="text-[16px] font-semibold text-[#B91C1C]">{{ error }}</p>
+            <button type="button" class="mt-4 inline-flex h-10 cursor-pointer items-center rounded-lg border-0 bg-[#F0F5F7] px-5 text-[13.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="refresh">Coba lagi</button>
+          </div>
+        </Transition>
       </div>
       <div v-else-if="shown.length === 0" class="px-5 py-16 text-center">
         <p class="text-[17px] font-semibold text-[#101820]">{{ tasks.length === 0 ? "Belum ada pemeriksaan" : "Tidak ada yang cocok" }}</p>

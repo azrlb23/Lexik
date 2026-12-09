@@ -43,10 +43,12 @@ onUnmounted(() => {
 
 <template>
   <div ref="sectionRef" class="vt-section mx-auto max-w-[1360px] px-4 pb-24 pt-5 text-[#101820] sm:px-6 sm:pt-7" :class="{ 'is-visible': isVisible }">
-    <div v-if="error && !loading" class="vt-reveal mb-6 flex flex-col gap-3 rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:flex-row sm:items-center sm:justify-between" role="alert">
-      <p class="text-[15px] font-medium text-[#B91C1C]">{{ error }}</p>
-      <button type="button" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="loadUsers">Coba lagi</button>
-    </div>
+    <Transition name="vt-mac-alert">
+      <div v-if="error && !loading" class="mb-6 flex flex-col gap-3 rounded-xl border border-black/[0.06] bg-white p-6 shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] sm:flex-row sm:items-center sm:justify-between" role="alert">
+        <p class="text-[15px] font-medium text-[#B91C1C]">{{ error }}</p>
+        <button type="button" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="loadUsers">Coba lagi</button>
+      </div>
+    </Transition>
 
     <div class="vt-reveal vt-d-1">
       <UserTable

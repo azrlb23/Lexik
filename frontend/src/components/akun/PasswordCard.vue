@@ -61,7 +61,9 @@ async function handleLogoutAll() {
         <AuthField id="sandi-baru" v-model="newPassword" type="password" label="Kata sandi baru" placeholder="Min. 8 karakter" autocomplete="new-password" :invalid="tooShort" revealable />
         <AuthField id="sandi-ulang" v-model="confirm" type="password" label="Ulangi kata sandi baru" autocomplete="new-password" :invalid="mismatch" />
       </div>
-      <p v-if="mismatch" class="-mt-2 text-[14px] text-[#B91C1C]">Kata sandi belum sama.</p>
+      <Transition name="vt-mac-alert">
+        <p v-if="mismatch" class="-mt-2 text-[14px] text-[#B91C1C]">Kata sandi belum sama.</p>
+      </Transition>
       <div class="flex flex-wrap items-center gap-3">
         <button
           type="submit"

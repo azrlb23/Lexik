@@ -66,7 +66,9 @@ onUnmounted(() => { if (timer) clearInterval(timer); });
       Email belum terverifikasi. Masukkan kode 6 digit di bawah, atau klik <strong>"Ganti email / Daftar ulang"</strong> jika alamat email salah.
     </div>
     <form class="space-y-6" @submit.prevent="submit">
-      <p v-if="errorMessage" role="alert" class="text-[14px] leading-[1.6] text-[#B91C1C]">{{ errorMessage }}</p>
+      <Transition name="vt-mac-alert">
+        <p v-if="errorMessage" role="alert" class="text-[14px] leading-[1.6] text-[#B91C1C]">{{ errorMessage }}</p>
+      </Transition>
       <AuthField id="verify-code" v-model="code" label="Kode verifikasi" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" :disabled="busy" />
       <button type="submit" :disabled="busy" class="vt-btn-dark inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-50">
         {{ busy ? "Memeriksa..." : "Verifikasi" }}

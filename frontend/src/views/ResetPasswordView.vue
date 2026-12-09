@@ -98,15 +98,17 @@ async function handleSubmit() {
     </div>
 
     <form v-else class="space-y-6" @submit.prevent="handleSubmit">
-      <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
-        <span>{{ errorMessage }}</span>
-        <button
-          type="button"
-          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
-          aria-label="Tutup pesan"
-          @click="errorMessage = ''"
-        >&times;</button>
-      </p>
+      <Transition name="vt-mac-alert">
+        <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
+          <span>{{ errorMessage }}</span>
+          <button
+            type="button"
+            class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
+            aria-label="Tutup pesan"
+            @click="errorMessage = ''"
+          >&times;</button>
+        </p>
+      </Transition>
 
       <div v-if="!isTokenMode" class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <AuthField id="reset-email" v-model="email" label="Alamat email" type="email" autocomplete="email" placeholder="nama@email.com" :disabled="isLoading" />
@@ -117,7 +119,9 @@ async function handleSubmit() {
         <AuthField id="reset-pass" v-model="newPassword" label="Kata sandi baru" type="password" revealable autocomplete="new-password" placeholder="Min. 8 karakter" :disabled="isLoading" />
         <AuthField id="reset-conf" v-model="confirmPassword" label="Konfirmasi sandi" type="password" revealable autocomplete="new-password" placeholder="Ulangi sandi baru" :disabled="isLoading" :invalid="isPasswordMismatch" />
       </div>
-      <p v-if="isPasswordMismatch" class="-mt-3 text-[13px] font-medium text-[#B91C1C]">Konfirmasi kata sandi tidak cocok.</p>
+      <Transition name="vt-mac-alert">
+        <p v-if="isPasswordMismatch" class="-mt-3 text-[13px] font-medium text-[#B91C1C]">Konfirmasi kata sandi tidak cocok.</p>
+      </Transition>
 
       <button
         type="submit"

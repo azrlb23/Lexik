@@ -91,7 +91,8 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
           </div>
         </div>
 
-        <div v-if="loading" class="mt-4 grid min-h-[260px] flex-1 grid-cols-1 gap-4 md:grid-cols-2 animate-pulse" role="status" aria-label="Memuat perbandingan">
+        <Transition name="vt-mac-alert" mode="out-in">
+        <div v-if="loading" key="loading" class="mt-4 grid min-h-[260px] flex-1 grid-cols-1 gap-4 md:grid-cols-2 animate-pulse" role="status" aria-label="Memuat perbandingan">
           <div class="space-y-3 pt-1 md:border-r md:border-black/[0.05] md:pr-5">
             <div class="h-4 w-36 rounded bg-[#EAECEF]" />
             <div v-for="n in 3" :key="n" class="space-y-2 border-t border-black/[0.05] pt-3">
@@ -103,8 +104,8 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
             <div v-for="(w, i) in ['w-full', 'w-11/12', 'w-full', 'w-4/5', 'w-full', 'w-10/12', 'w-2/3']" :key="i" class="h-3.5 rounded bg-[#F4F5F7]" :class="w" />
           </div>
         </div>
-        <p v-else-if="error" class="py-16 text-center text-[15px] text-[#B91C1C]">{{ error }}</p>
-        <div v-else-if="data" class="mt-3 grid min-h-[260px] flex-1 grid-cols-1 gap-4 overflow-hidden md:grid-cols-2">
+        <p v-else-if="error" key="error" role="alert" class="py-16 text-center text-[15px] text-[#B91C1C]">{{ error }}</p>
+        <div v-else-if="data" key="data" class="mt-3 grid min-h-[260px] flex-1 grid-cols-1 gap-4 overflow-hidden md:grid-cols-2">
           <div class="flex min-h-0 flex-col pt-1 md:border-r md:border-black/[0.05] md:pr-5">
             <p class="mb-2 shrink-0 text-[13px] font-semibold text-[#354B60]">Naskah Anda ({{ data.matched_highlights.length }})</p>
             <div class="flex-1 divide-y divide-black/[0.05] overflow-y-auto pr-1">
@@ -137,6 +138,7 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
             </div>
           </div>
         </div>
+        </Transition>
 
         <div v-if="safeHttpUrl(data?.source_url)" class="mt-3 flex shrink-0 justify-end border-t border-black/[0.05] pt-3">
           <a :href="safeHttpUrl(data?.source_url)!" target="_blank" rel="noopener noreferrer" class="vt-btn-dark inline-flex h-10 items-center rounded-lg px-5 text-[13.5px] font-semibold">Buka sumber asli</a>

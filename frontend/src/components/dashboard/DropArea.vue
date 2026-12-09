@@ -109,6 +109,8 @@ defineExpose({ clear, pick });
       </div>
     </Transition>
 
-    <p v-if="error" role="alert" class="mt-3 text-[13.5px] font-medium text-[#B91C1C]">{{ error }}</p>
+    <Transition name="vt-mac-alert">
+      <p v-if="error" role="alert" class="mt-3 text-[13.5px] font-medium text-[#B91C1C]">{{ error }}</p>
+    </Transition>
   </div>
 </template>

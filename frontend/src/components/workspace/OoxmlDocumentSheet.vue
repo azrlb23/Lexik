@@ -99,7 +99,7 @@ watch([page, () => props.refreshKey], () => { confirmReset.value = false; void l
 
 <template>
   <div class="mt-6">
-    <p v-if="errMsg" role="alert" class="mb-4 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] text-[#991B1B]">{{ errMsg }}</p>
+    <Transition name="vt-mac-alert"><p v-if="errMsg" role="alert" class="mb-4 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] text-[#991B1B]">{{ errMsg }}</p></Transition>
     <div class="rounded-[24px] border border-[#E8ECEB] bg-[#EEF2F1] p-4 sm:p-8">
       <article class="ooxml-paper mx-auto flex min-h-[1056px] max-w-[816px] flex-col rounded-[6px] border border-[#DCE3E1] bg-white px-6 py-8 shadow-[0_6px_24px_rgba(20,17,28,0.08)] sm:px-[96px] sm:py-[80px]" :style="docFont ? { fontFamily: docFont } : undefined" aria-label="Lembar dokumen terstruktur">
         <div v-if="loading && !blocks.length" class="space-y-4 py-6 animate-pulse" role="status" aria-label="Memuat tata letak dokumen">
