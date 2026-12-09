@@ -139,7 +139,7 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
         rows.append([Paragraph(f"<b>{idx}.</b>", cell_bld), block])
     table = Table(rows, colWidths=[26, 496])
     table.setStyle(TableStyle([
-        ("LINEBELOW", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 1), (-1, -1), 0.5, BORDER_HAIRLINE),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 0), (-1, -1), 0.5, BORDER_HAIRLINE),
         ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4), ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))

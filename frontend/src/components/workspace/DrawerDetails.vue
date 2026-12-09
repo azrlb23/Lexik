@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import type { HeatmapAnnotation } from "../../types";
 import { safeHttpUrl } from "../../utils/safeUrl";
 import { splitOverlapTokens } from "../../utils/textOverlap";
@@ -8,12 +8,41 @@ const props = defineProps<{ selected: HeatmapAnnotation }>();
 const emit = defineEmits<{ (e: "preview-source", p: { title?: string; corpus_doc_id?: string; source_url?: string }): void }>();
 const showInitialSource = ref(false);
 const expandOriginal = ref(false);
+const origBodyRef = ref<HTMLElement | null>(null);
+const expandedHeight = ref(0);
 const isLongOriginal = computed(() => (props.selected.text_snippet || "").length > 220);
-watch(() => props.selected, () => { showInitialSource.value = false; expandOriginal.value = false; });
 
-const pct = (v: number) => (v > 1 ? v : v * 100).toFixed(1).replace(".", ",");
 const isAiView = computed(() => props.selected.active_view === "AI" || props.selected.tier === "T3" || props.selected.color === "YELLOW");
 const isResolved = computed(() => props.selected.color === "RESOLVED_GREEN" || (props.selected as any).match_type === "RESOLVED_GREEN");
+const indicatorTheme = computed(() => {
+  if (isResolved.value) return { border: "border-[#16A34A]", highlight: "bg-[#DCFCE7]/80" };
+  if (isAiView.value) return { border: "border-[#EAB308]", highlight: "bg-[#FEF9C3]/85" };
+  if (props.selected.color === "RED" || props.selected.tier === "T1") return { border: "border-[#EF4444]", highlight: "bg-[#FEE2E2]/80" };
+  return { border: "border-[#F97316]", highlight: "bg-[#FFEDD5]/85" };
+});
+const originalTokens = computed(() =>
+  !isAiView.value && !isResolved.value && props.selected.matched_source_text
+    ? splitOverlapTokens(props.selected.text_snippet || "", props.selected.matched_source_text)
+    : null
+);
+const originalWrapStyle = computed(() => {
+  if (!isLongOriginal.value) return {};
+  if (expandOriginal.value) return { maxHeight: `${Math.max(expandedHeight.value, 160)}px` };
+  return { maxHeight: "4.875em" };
+});
+
+async function syncOrigHeight() {
+  await nextTick();
+  expandedHeight.value = origBodyRef.value?.scrollHeight || 0;
+}
+async function toggleOriginal() {
+  if (!expandOriginal.value) await syncOrigHeight();
+  expandOriginal.value = !expandOriginal.value;
+}
+watch(() => props.selected, () => { showInitialSource.value = false; expandOriginal.value = false; });
+watch(() => [props.selected, expandOriginal.value], () => { void syncOrigHeight(); }, { immediate: true });
+
+const pct = (v: number) => (v > 1 ? v : v * 100).toFixed(1).replace(".", ",");
 const matchKindLabel = computed(() => (props.selected.tier === "T1" ? "Kata sama" : props.selected.tier === "T2" ? "Makna sama" : "Pola AI"));
 const quoteTokens = computed(() => splitOverlapTokens(props.selected.matched_source_text || "", props.selected.text_snippet || ""));
 const extraSources = computed(() => props.selected.secondary_sources || []);
@@ -34,11 +63,24 @@ const forensicTag = computed(() => {
     <div>
       <div class="flex items-center justify-between gap-2">
         <p class="text-[13px] font-medium text-[#5E5A6B]">Kalimat di naskah Anda</p>
-        <button v-if="isLongOriginal" type="button" class="cursor-pointer rounded text-[12.5px] font-medium text-[#0F766E] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="expandOriginal = !expandOriginal">
+        <button v-if="isLongOriginal" type="button" class="cursor-pointer rounded text-[12.5px] font-medium text-[#0F766E] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]" @click="toggleOriginal">
           {{ expandOriginal ? "Ringkas" : "Selengkapnya" }}
         </button>
       </div>
-      <p class="mt-1.5 rounded-2xl border border-[#E8ECEB] bg-[#F8FAFC] p-3 text-[14px] leading-relaxed text-[#14111C]" :class="isLongOriginal && !expandOriginal ? 'line-clamp-3' : ''">{{ selected.text_snippet || "Kalimat terpilih" }}</p>
+      <div class="mt-2 border-l-2 pl-3" :class="indicatorTheme.border">
+        <div :style="originalWrapStyle" class="relative overflow-hidden transition-[max-height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
+          <p ref="origBodyRef" class="text-[13.5px] leading-[1.625] text-[#101820]">
+            <template v-if="originalTokens">
+              <template v-for="(tok, idx) in originalTokens" :key="idx">
+                <span v-if="tok.match" class="rounded px-0.5 text-[#101820]" :class="indicatorTheme.highlight">{{ tok.text }}</span>
+                <template v-else>{{ tok.text }}</template>
+              </template>
+            </template>
+            <template v-else>{{ selected.text_snippet || "Kalimat terpilih" }}</template>
+          </p>
+          <div v-if="isLongOriginal" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white via-white/80 to-transparent transition-opacity duration-200" :class="expandOriginal ? 'opacity-0' : 'opacity-100'" />
+        </div>
+      </div>
     </div>
 
     <div v-if="isResolved" class="rounded-2xl border border-[#CBE6E1] bg-[#EBF8F6] p-3.5">

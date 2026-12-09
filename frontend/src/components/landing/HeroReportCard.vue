@@ -96,8 +96,8 @@ onMounted(() => {
     </div>
 
     <a
-      href="/Laporan-Sampel-VeriText-AI.pdf"
-      download="Laporan-Sampel-VeriText-AI.pdf"
+      href="/Laporan-Sampel-Lexik.pdf"
+      download="Laporan-Sampel-Lexik.pdf"
       class="mt-5 flex h-10 w-full cursor-pointer items-center justify-center rounded-full bg-[#101820] text-[12.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#354B60]"
       @click.stop
     >
