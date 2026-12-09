@@ -106,6 +106,11 @@ export function evaluateNavigationGuard(
     return { allowed: false, redirect: { path: getHomeRouteForRole(userRole) } };
   }
 
+  // 1b. Verified logged-in users cannot land on `/`
+  if (cleanPath === "/" && authStore.isAuthenticated && authStore.user?.email_verified !== false) {
+    return { allowed: false, redirect: { path: getHomeRouteForRole(userRole) } };
+  }
+
   // 2. Protected Authenticated Routes: meta: { requiresAuth: true } atau memiliki pembatasan role
   const needsAuth = Boolean(to.meta.requiresAuth || hasRoleRestriction);
   if (needsAuth && !authStore.isAuthenticated) {

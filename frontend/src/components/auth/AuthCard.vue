@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import AuthIllustration from "./AuthIllustration.vue";
+import { useAuthStore } from "../../stores/auth";
+import { getHomeRouteForRole } from "../../utils/navigation";
 
 interface Props {
   eyebrow?: string;
@@ -13,6 +16,10 @@ withDefaults(defineProps<Props>(), {
   titleAccent: "",
   subtitle: "",
 });
+
+const authStore = useAuthStore();
+const backPath = computed(() => (authStore.isAuthenticated ? getHomeRouteForRole(authStore.role) : "/"));
+const backLabel = computed(() => (authStore.isAuthenticated ? "Kembali ke ringkasan" : "Kembali ke beranda"));
 </script>
 
 <template>
@@ -20,9 +27,9 @@ withDefaults(defineProps<Props>(), {
     <div class="relative z-10 flex min-h-screen w-full flex-col justify-between px-5 py-6 sm:px-12 lg:w-[50%] lg:px-16 lg:py-10 xl:w-[48%] xl:px-24">
       <header class="mx-auto flex w-full max-w-[460px] items-center justify-start gap-6 lg:mx-0">
         <router-link
-          to="/"
-          aria-label="Kembali ke beranda"
-          title="Kembali ke beranda"
+          :to="backPath"
+          :aria-label="backLabel"
+          :title="backLabel"
           class="group inline-flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.06] bg-white text-[#354B60] shadow-[0_2px_12px_-4px_rgba(16,24,32,0.06)] transition-all duration-200 hover:text-[#101820] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
         >
           <svg class="h-4 w-4 text-[#354B60] transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-[#101820]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">

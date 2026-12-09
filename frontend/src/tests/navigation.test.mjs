@@ -104,9 +104,12 @@ assert.deepEqual(evaluateNavigationGuard(mockRoutes.login, adminAuth, n.fn).redi
 assert.deepEqual(evaluateNavigationGuard(mockRoutes.register, adminAuth, n.fn).redirect, { path: "/admin" });
 assert.deepEqual(evaluateNavigationGuard(mockRoutes.onboarding, adminAuth, n.fn).redirect, { path: "/admin" });
 
-// FREE and PREMIUM user allowed & denied admin routes
+// FREE and PREMIUM user allowed & denied admin routes (+ landing redirect)
 for (const auth of [freeAuth, premiumAuth]) {
-  for (const key of ["landing", "verify", "dashboard", "billing", "auditDetail"]) {
+  const resLanding = evaluateNavigationGuard(mockRoutes.landing, auth, n.fn);
+  assert.equal(resLanding.allowed, false);
+  assert.deepEqual(resLanding.redirect, { path: "/dashboard" });
+  for (const key of ["verify", "dashboard", "billing", "auditDetail"]) {
     assert.equal(evaluateNavigationGuard(mockRoutes[key], auth, n.fn).allowed, true);
   }
   for (const key of ["admin", "adminUsers"]) {
@@ -118,8 +121,11 @@ for (const auth of [freeAuth, premiumAuth]) {
   }
 }
 
-// ADMIN allowed routes: /admin, /admin/*, /, /verify
-for (const key of ["admin", "adminUsers", "adminTransactions", "adminActivity", "adminSystem", "landing", "verify"]) {
+// ADMIN allowed routes: /admin, /admin/*, /verify (and / redirects to /admin)
+const resAdminLanding = evaluateNavigationGuard(mockRoutes.landing, adminAuth, n.fn);
+assert.equal(resAdminLanding.allowed, false);
+assert.deepEqual(resAdminLanding.redirect, { path: "/admin" });
+for (const key of ["admin", "adminUsers", "adminTransactions", "adminActivity", "adminSystem", "verify"]) {
   assert.equal(evaluateNavigationGuard(mockRoutes[key], adminAuth, n.fn).allowed, true);
 }
 
