@@ -65,6 +65,15 @@ export const auditService = {
     triggerBlobDownload(res.data, "application/pdf", "Riwayat_Audit_Lexik.pdf");
   },
 
+  async exportHistoryXlsx() {
+    const res = await apiClient.get("/audits/history/export-xlsx", { responseType: "blob" });
+    triggerBlobDownload(
+      res.data,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Riwayat_Audit_Lexik.xlsx",
+    );
+  },
+
   async getSourcePreview(reportId: string, params: { title?: string; corpus_doc_id?: string; source_url?: string }) {
     const res = await apiClient.get<{ data: SourcePreviewData }>(`/reports/${reportId}/source-preview`, { params });
     return res.data.data;
