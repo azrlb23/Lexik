@@ -11,11 +11,15 @@ const fmtDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-";
 
 export function toInvoiceRow(i: any): InvoiceRow {
+  let status = i.status || "PENDING";
+  if (status === "PENDING" && i.expires_at && new Date(i.expires_at).getTime() <= Date.now()) {
+    status = "FAILED";
+  }
   return {
     orderId: i.order_id || i.id || "-",
     name: i.package_name || "Top-up token",
     amount: Number(i.gross_amount) || 0,
-    status: i.status || "PENDING",
+    status,
     date: fmtDate(i.created_at),
     expiresAt: i.expires_at || null,
   };

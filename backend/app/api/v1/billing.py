@@ -20,6 +20,7 @@ from app.schemas.billing import (
     TopupResponse,
 )
 from app.schemas.common import APIResponse
+from app.services.billing_resume import expire_overdue_pending_invoices
 from app.services.billing_service import BillingService
 from app.services.midtrans_snap import client_key, snap_enabled
 from app.services.pdf_invoice_service import clean_invoice_filename, generate_invoice_pdf
@@ -84,6 +85,7 @@ async def list_invoices(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    await expire_overdue_pending_invoices(db, user_id=current_user.id)
     stmt = select(Invoice).where(Invoice.user_id == current_user.id).order_by(Invoice.created_at.desc()).limit(100)
     items = (await db.execute(stmt)).scalars().all()
     return APIResponse(

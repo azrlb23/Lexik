@@ -8,24 +8,26 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from app.services.billing_resume import get_resumable_invoice
+from app.services.billing_resume import expire_overdue_pending_invoices, get_resumable_invoice
 
 
 class _Result:
-    def __init__(self, value):
+    def __init__(self, value, rowcount=0):
         self._value = value
+        self.rowcount = rowcount
 
     def scalar_one_or_none(self):
         return self._value
 
 
 class _FakeDb:
-    def __init__(self, invoice):
+    def __init__(self, invoice, rowcount=0):
         self.invoice = invoice
+        self.rowcount = rowcount
         self.commits = 0
 
     async def execute(self, _stmt):
-        return _Result(self.invoice)
+        return _Result(self.invoice, rowcount=self.rowcount)
 
     async def commit(self):
         self.commits += 1
@@ -75,3 +77,13 @@ def test_invoice_without_snap_token_is_rejected():
     with pytest.raises(HTTPException) as exc:
         _run(_FakeDb(_invoice(token=None)))
     assert exc.value.status_code == 409
+
+
+def test_expire_overdue_pending_invoices_marks_failed():
+    db_hit = _FakeDb(None, rowcount=2)
+    assert asyncio.run(expire_overdue_pending_invoices(db_hit, user_id=uuid.uuid4())) == 2
+    assert db_hit.commits == 1
+
+    db_miss = _FakeDb(None, rowcount=0)
+    assert asyncio.run(expire_overdue_pending_invoices(db_miss)) == 0
+    assert db_miss.commits == 0

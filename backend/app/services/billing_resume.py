@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.invoice import Invoice
@@ -41,3 +41,21 @@ async def get_resumable_invoice(db: AsyncSession, user_id: uuid.UUID, order_id: 
     if not inv.snap_token:
         raise HTTPException(status.HTTP_409_CONFLICT, "Pembayaran online untuk pesanan ini belum tersedia.")
     return inv
+
+
+async def expire_overdue_pending_invoices(
+    db: AsyncSession,
+    user_id: uuid.UUID | None = None,
+) -> int:
+    """Menandai faktur PENDING yang lewat batas waktu sebagai FAILED."""
+    stmt = update(Invoice).where(
+        Invoice.status == "PENDING",
+        Invoice.expires_at <= datetime.now(timezone.utc),
+    )
+    if user_id is not None:
+        stmt = stmt.where(Invoice.user_id == user_id)
+    res = await db.execute(stmt.values(status="FAILED"))
+    count = int(res.rowcount or 0)
+    if count > 0:
+        await db.commit()
+    return count
