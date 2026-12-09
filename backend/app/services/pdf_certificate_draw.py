@@ -8,6 +8,7 @@ from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Image, Paragraph, Spacer, Table, TableStyle
 
+from app.engine.scoring_policy import evaluate_verdict
 from app.services.pdf_brand_backdrop import FONT_BOLD, FONT_REG, LexikMarkFlowable
 
 TEXT_MAIN = colors.HexColor("#101820")
@@ -43,20 +44,22 @@ def build_certificate_header_table(
     return [header_table]
 
 
-def certificate_verdict(score: float) -> tuple[str, str]:
+def certificate_verdict(
+    score: float,
+    matched_sources: list[dict[str, Any]] | None = None,
+    heatmap_annotations: list[dict[str, Any]] | None = None,
+) -> tuple[str, str]:
     """Label dan warna status resmi berdasarkan skor kemiripan komposit."""
-    if score <= 20:
-        return "Memenuhi Standar Orisinalitas", "#047857"
-    if score <= 40:
-        return "Perlu Tinjauan Lanjutan", "#B45309"
-    return "Memerlukan Revisi", "#B91C1C"
+    return evaluate_verdict(score, matched_sources=matched_sources, heatmap_annotations=heatmap_annotations)
 
 
 def build_certificate_meta_table(
     safe_doc_title: str, report_id: str, safe_user_name: str,
-    date_str: str, body_style: Any, body_bold: Any, score_composite: float = 0.0
+    date_str: str, body_style: Any, body_bold: Any, score_composite: float = 0.0,
+    matched_sources: list[dict[str, Any]] | None = None,
+    heatmap_annotations: list[dict[str, Any]] | None = None,
 ) -> Table:
-    verdict, tone = certificate_verdict(score_composite)
+    verdict, tone = certificate_verdict(score_composite, matched_sources=matched_sources, heatmap_annotations=heatmap_annotations)
     cap = ParagraphStyle("MetaCap", parent=body_bold, fontName=FONT_BOLD, fontSize=7.5, leading=10, textColor=TEXT_MUTED)
     val_b = ParagraphStyle("MetaValB", parent=body_bold, fontName=FONT_BOLD, fontSize=9.5, leading=13, textColor=TEXT_MAIN)
     val_s = ParagraphStyle("MetaValS", parent=body_style, fontName=FONT_REG, fontSize=8.5, leading=12.5, textColor=TEXT_SLATE)

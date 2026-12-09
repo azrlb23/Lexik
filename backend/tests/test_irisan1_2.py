@@ -228,7 +228,7 @@ def test_apply_paraphrase_recomputes_composite_and_shifts_offsets():
 
     assert report.score_lexical == 0.0
     assert report.score_semantic == 70.0
-    expected_comp = round(0.50 * 0.0 + 0.35 * 70.0 + 0.15 * 20.0, 2)
+    expected_comp = round(1.0 * 0.0 + 0.85 * 70.0, 2)
     assert report.score_composite == expected_comp
     assert res["new_composite_score"] == expected_comp
     assert s2.start_char == 10 + delta

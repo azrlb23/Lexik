@@ -197,10 +197,10 @@ class TestRemediationPhase5(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(score_c, 0.0)
 
         # Kasus D: Nilai normal tetap terhitung presisi
-        # Default weight: w_lexical=0.50, w_semantic=0.35, w_stylometric=0.15
-        # 0.50 * 40.0 + 0.35 * 60.0 + 0.15 * 10.0 = 20.0 + 21.0 + 1.5 = 42.5
+        # Default Option B weights: w_lexical=1.0, w_semantic=0.85, w_stylometric=0.0
+        # min(100.0, 1.0 * 40.0 + 0.85 * 60.0) = 40.0 + 51.0 = 91.0
         score_d = aggregator.calculate_composite_score(40.0, 60.0, 10.0)
-        self.assertEqual(score_d, 42.5)
+        self.assertEqual(score_d, 91.0)
 
     def test_tc_sec_32_pytorch_inference_mode_singleton(self):
         """
