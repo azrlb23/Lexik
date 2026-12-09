@@ -1,0 +1,73 @@
+UNIVERSITAS CONTOH NUSANTARA
+ANALISIS SISTEM INFORMASI AKADEMIK
+Skripsi
+Disusun oleh Budi Santoso
+
+LEMBAR PENGESAHAN
+Skripsi ini telah disetujui oleh dosen pembimbing.
+Pembimbing Utama: Dr. Ani Wijaya
+
+ABSTRAK
+Penelitian ini membahas sistem informasi akademik di perguruan tinggi.
+Hasil menunjukkan bahwa waktu layanan menurun setelah sistem baru dipakai.
+ABSTRACT
+This study examines an academic information system at a university.
+The results show that service time decreased after the new system.
+
+KATA PENGANTAR
+Puji syukur penulis panjatkan kepada Tuhan Yang Maha Esa.
+Penulis mengucapkan terima kasih kepada seluruh pihak yang membantu.
+
+DAFTAR ISI
+Abstrak ............................................ ii
+Kata Pengantar ..................................... iii
+Bab I Pendahuluan .................................. 1
+Bab II Tinjauan Pustaka ............................ 5
+Bab III Metode Penelitian .......................... 9
+
+DAFTAR TABEL
+Tabel 2.1 Perbandingan waktu layanan ................. 7
+
+BAB I PENDAHULUAN
+1.1 Latar Belakang
+Sistem informasi akademik membantu kegiatan administrasi kampus.
+Banyak kampus masih memakai proses manual yang lambat dan rawan salah.
+1.2 Rumusan Masalah
+Bagaimana sistem baru memengaruhi waktu layanan mahasiswa?
+
+BAB II TINJAUAN PUSTAKA
+2.1 Sistem Informasi
+Sistem informasi adalah kumpulan komponen yang mengolah data.
+Tabel 2.1 menunjukkan perbandingan waktu layanan.
+Tabel 2.1 Perbandingan waktu layanan
+Layanan Lama Baru
+Registrasi 30 menit 5 menit
+Cetak kartu 20 menit 2 menit
+Lihat nilai 15 menit 1 menit
+
+BAB III METODE PENELITIAN
+3.1 Rancangan Penelitian
+Penelitian memakai pendekatan kuantitatif dengan survei.
+Responden dipilih secara acak dari seluruh mahasiswa aktif.
+
+BAB IV HASIL DAN PEMBAHASAN
+4.1 Hasil Survei
+Sebagian besar responden menilai sistem baru lebih cepat.
+Pembahasan menunjukkan penurunan keluhan layanan secara nyata.
+
+BAB V PENUTUP
+5.1 Kesimpulan
+Sistem baru terbukti mempercepat layanan akademik kampus.
+Saran bagi peneliti berikutnya adalah menambah jumlah responden.
+
+GLOSARIUM
+Sistem informasi: kumpulan komponen pengolah data.
+Responden: pihak yang menjawab pertanyaan survei.
+
+DAFTAR PUSTAKA
+Wijaya, A. (2020). Sistem Informasi Akademik. Jakarta: Penerbit Contoh.
+Santoso, B. (2019). Layanan Kampus Digital. Bandung: Pustaka Maju.
+
+LAMPIRAN 1
+Kuesioner survei kepuasan layanan akademik.
+Pertanyaan 1: Seberapa cepat layanan registrasi?
