@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_current_writer
-from app.api.v1.audits_export import export_audit_history_csv, export_audit_history_pdf
+from app.api.v1.audits_export import export_audit_history_csv, export_audit_history_pdf, export_audit_history_xlsx
 from app.core.database import get_db
 from app.core.url_guard import escape_ilike
 from app.models.audit import AuditTask
@@ -107,6 +107,7 @@ __all__ = [
     "cancel_audit",
     "export_audit_history_csv",
     "export_audit_history_pdf",
+    "export_audit_history_xlsx",
     "get_audit_status",
     "list_audit_tasks",
     "router",

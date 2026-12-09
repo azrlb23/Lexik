@@ -82,11 +82,16 @@ def _build_history_table(rows: list[dict[str, Any]], base: ParagraphStyle) -> Ta
     if rows:
         for idx, item in enumerate(rows, 1):
             fname = html.escape(str(item.get("filename") or item.get("original_filename") or item.get("document_title") or "-"))
+            v_url = str(item.get("verify_url") or "").strip()
+            if v_url.startswith(("https://", "http://")):
+                name_para = Paragraph(f'<link href="{html.escape(v_url, quote=True)}" color="#0F766E"><u>{fname}</u></link>', cell_b)
+            else:
+                name_para = Paragraph(fname, cell_b)
             dt_val = item.get("created_at") or item.get("started_at") or item.get("date")
             dt_str = html.escape(_format_wib(dt_val) if dt_val else "-")
             table_rows.append([
                 Paragraph(f"{idx}.", cell),
-                Paragraph(fname, cell_b),
+                name_para,
                 Paragraph(html.escape(_fmt_mode(item.get("audit_depth") or item.get("mode"))), cell),
                 Paragraph(html.escape(_fmt_status(item.get("status"))), cell),
                 Paragraph(html.escape(_fmt_score(item.get("score_composite") if "score_composite" in item else item.get("score"))), cell_b),
@@ -120,7 +125,7 @@ def generate_history_pdf(
         _build_meta(user_name, user_email, date_str, base),
         _build_history_table(rows, base),
         Spacer(1, 16),
-        Paragraph("Laporan riwayat pemeriksaan ini diterbitkan otomatis oleh Lexik.", foot_style),
+        Paragraph("Laporan riwayat pemeriksaan ini diterbitkan otomatis oleh Lexik. Klik nama naskah untuk membuka halaman verifikasi.", foot_style),
     ]
     doc.build(story, onFirstPage=draw_certificate_backdrop, onLaterPages=draw_certificate_backdrop)
     return buf.getvalue()
