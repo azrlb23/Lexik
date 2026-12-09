@@ -2,6 +2,7 @@
 import {
   HeroSection,
   DashboardShowcaseWindow,
+  CorpusShowcaseSection,
   PipelineTiersGrid,
   FaqSection,
   CallToActionSection,
@@ -15,6 +16,9 @@ import {
 
     <!-- 2. Laporan Diagnostik Interaktif Sesuai build_landing.py:seg_report() -->
     <DashboardShowcaseWindow />
+
+    <!-- 2b. Basis Korpus Ilmiah Terbuka & Terindeks -->
+    <CorpusShowcaseSection />
 
     <!-- 3. Tiga Lapis Pemeriksaan Sesuai build_landing.py:seg_how() -->
     <PipelineTiersGrid />
