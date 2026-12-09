@@ -68,7 +68,13 @@ def test_tier3_consecutive_label_colon_and_triad_signals():
     s0 = _span(0, "Keamanan Sistem: Seluruh jalur komunikasi data dienkripsi memakai protokol standar industri modern.")
     s1 = _span(1, "Kalimat penghubung singkat antara dua poin.")
     s2 = _span(2, "Skalabilitas Layanan: Arsitektur terdistribusi memastikan beban trafik tinggi tetap tertangani dengan stabil.")
-    res = StylometricEngine().analyze_document(" ".join(s.text for s in (s0, s1, s2)), [s0, s1, s2])
+    # Tier 3 baru menilai naskah dengan minimal 5 kalimat valid (kalibrasi M10).
+    extra = [
+        _span(3, "Peneliti menguji prototipe tersebut secara langsung di laboratorium kampus pada bulan Maret."),
+        _span(4, "Hasilnya beragam."),
+    ]
+    spans = [s0, s1, s2, *extra]
+    res = StylometricEngine().analyze_document(" ".join(s.text for s in spans), spans)
     by_idx = {a.sentence_index: a for a in res.sentence_anomalies}
     assert by_idx[0].anomaly_score >= 0.90
     assert "Rangkaian pola label-titik dua beruntun khas AI" in by_idx[0].reason

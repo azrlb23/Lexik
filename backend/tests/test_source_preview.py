@@ -32,9 +32,11 @@ class _FakeDb:
 async def test_build_source_preview_returns_builtin_corpus_full_text():
     doc = BUILTIN_REFERENCE_CORPUS[0]
     report = SimpleNamespace(
+        matched_sources=[],
         heatmap_annotations=[
             {
                 "tier": "T1",
+                "corpus_doc_id": str(doc["id"]),
                 "source_title": doc["title"],
                 "text_snippet": "Kalimat uji dari naskah.",
                 "matched_source_text": doc["text"][:100],
@@ -51,6 +53,7 @@ async def test_build_source_preview_returns_builtin_corpus_full_text():
 @pytest.mark.asyncio
 async def test_build_source_preview_collects_web_snippets_when_offline():
     report = SimpleNamespace(
+        matched_sources=[],
         heatmap_annotations=[
             {
                 "tier": "T2",
@@ -65,3 +68,13 @@ async def test_build_source_preview_collects_web_snippets_when_offline():
     res = await build_source_preview(_FakeDb(), report, title="Jurnal Uji")
     assert "Kutipan dari jurnal uji." in res["full_text"]
     assert len(res["matched_highlights"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_build_source_preview_rejects_source_not_in_report():
+    from fastapi import HTTPException
+
+    report = SimpleNamespace(matched_sources=[], heatmap_annotations=[{"tier": "T1", "source_title": "Jurnal Lain"}])
+    with pytest.raises(HTTPException) as exc:
+        await build_source_preview(_FakeDb(), report, title="Jurnal Uji")
+    assert exc.value.status_code == 404

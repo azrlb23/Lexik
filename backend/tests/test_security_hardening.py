@@ -71,7 +71,8 @@ def test_paraphrase_schema_and_paywall():
     wallet = TokenWallet(ai_trial_remaining=3, balance=0, ai_chat_allowance_remaining=0)
     with pytest.raises(HTTPException) as exc:
         AssistantService.check_ai_quota_available(user, wallet, mode="UNKNOWN")
-    assert exc.value.status_code == 403
+    assert exc.value.status_code == 422
+    assert "INVALID_PARAPHRASE_MODE" in exc.value.detail
 
 
 def test_escape_ilike():

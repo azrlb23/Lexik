@@ -67,8 +67,8 @@ def test_reads_original_file_from_disk_when_available(tmp_path):
     s1 = _sent(1, "Kalimat pertama asli.", 13, 34)
     s2 = _sent(2, "Kalimat kedua yang diperiksa.", 35, 64)
     annos = [{"start": 25, "end": 50, "tier": "T1", "color": "RED", "text_snippet": "Kalimat kedua yang diperiksa."}]
-    with patch("app.services.report_text_builder.settings.UPLOAD_DIR", str(tmp_path)), patch(
-        "app.services.report_text_builder.extract_text_limited", return_value=disk_text
+    with patch("app.services.text_cache.settings.UPLOAD_DIR", str(tmp_path)), patch(
+        "app.services.text_cache.extract_text_limited", return_value=disk_text
     ):
         text, aligned = build_structured_report_view(_report("sample.txt"), annos, [s0, s1, s2])
     assert text == disk_text
@@ -92,8 +92,8 @@ def test_replaces_paraphrased_sentence_across_pdf_line_breaks(tmp_path):
         {"start": 0, "end": 49, "tier": "T1", "color": "RESOLVED_GREEN", "sentence_id": str(s0.id), "text_snippet": "Kalimat pertama yang sudah direvisi rapi."},
         {"start": 51, "end": 76, "tier": "T2", "color": "ORANGE", "sentence_id": str(s1.id), "text_snippet": "Kalimat kedua tetap utuh."},
     ]
-    with patch("app.services.report_text_builder.settings.UPLOAD_DIR", str(tmp_path)), patch(
-        "app.services.report_text_builder.extract_text_limited", return_value=disk_text
+    with patch("app.services.text_cache.settings.UPLOAD_DIR", str(tmp_path)), patch(
+        "app.services.text_cache.extract_text_limited", return_value=disk_text
     ):
         text, aligned = build_structured_report_view(_report("draft.pdf", "application/pdf"), annos, [s0, s1])
     assert text is not None

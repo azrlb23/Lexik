@@ -28,6 +28,7 @@ from fastapi import HTTPException, status
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from thread_spy import spy_threads
 from app.main import app
 from app.core.config import Settings, settings
 from app.core.database import get_db
@@ -137,7 +138,7 @@ class TestRemediationPhase1(unittest.IsolatedAsyncioTestCase):
             await AuthService.authenticate_user(mock_db, req)
 
         self.assertEqual(ctx.exception.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertIn("Invalid email or password", ctx.exception.detail)
+        self.assertIn("AUTH_001", ctx.exception.detail)
 
         # 2. Attacker tries backdoor on azriel@kampus.ac.id -> 401
         user_azriel = User(
@@ -300,14 +301,14 @@ class TestRemediationPhase1(unittest.IsolatedAsyncioTestCase):
         mock_db = MockAsyncSession(execute_handler=lambda s: MockQueryResult([wallet]))
 
         from app.workers.celery_app import celery_app
-        with patch.object(celery_app.control, "inspect", return_value=None), \
-             patch("threading.Thread") as mock_thread:
+        thread_patch, mock_thread = spy_threads()
+        with patch.object(celery_app.control, "inspect", return_value=None), thread_patch:
             uploaded_doc, task = await DocumentService.save_uploaded_file_and_create_task(
                 db=mock_db, user_id=user_id, file=mock_file, audit_depth="FULL"
             )
 
             # Verification: threading.Thread MUST NOT be called!
-            mock_thread.assert_not_called()
+            mock_thread.assert_no_app_threads()
             self.assertEqual(task.status, "QUEUED")
 
         # Cleanup created upload file if exists
@@ -331,10 +332,11 @@ class TestRemediationPhase1(unittest.IsolatedAsyncioTestCase):
         mock_db_audit = MockAsyncSession(execute_handler=exec_handler)
         req_start = AuditStartRequest(document_id=doc_id, audit_depth="FULL")
 
+        thread_patch_audit, mock_thread_audit = spy_threads()
         with patch("app.workers.tasks.preprocess_and_audit.delay", side_effect=Exception("Redis down")), \
-             patch("threading.Thread") as mock_thread_audit:
+             thread_patch_audit:
             audit_task = await AuditService.create_audit_task(mock_db_audit, user_id, req_start)
-            mock_thread_audit.assert_not_called()
+            mock_thread_audit.assert_no_app_threads()
             self.assertEqual(audit_task.status, "QUEUED")
 
 

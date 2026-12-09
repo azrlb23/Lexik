@@ -20,6 +20,7 @@ if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
 from fastapi import HTTPException, UploadFile, status
+from thread_spy import spy_threads
 
 from app.core.config import settings
 from app.core.security import (
@@ -258,7 +259,7 @@ class TestWhiteboxFeature1Auth(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(HTTPException) as ctx:
             await AuthService.authenticate_user(mock_db, req)
         self.assertEqual(ctx.exception.status_code, status.HTTP_401_UNAUTHORIZED)
-        self.assertIn("Invalid email or password", ctx.exception.detail)
+        self.assertIn("AUTH_001", ctx.exception.detail)
 
     async def test_tc_auth_008_change_password_incorrect_old_bad_case(self):
         """TC-AUTH-008 [Bad Case]: Ganti password dengan password lama keliru ditolak HTTP 400."""
@@ -755,14 +756,15 @@ class TestWhiteboxFeature4ReportsVerification(unittest.IsolatedAsyncioTestCase):
         resp = await report_router.verify_certificate_public(verification_uuid=v_uuid, db=mock_db)
 
         self.assertTrue(resp.data.is_valid)
-        self.assertEqual(resp.data.document_title, "Skripsi_Ibnu.pdf")
+        # Verifikasi publik menyamarkan judul berkas (UU PDP): hanya awalan yang tampil.
+        self.assertEqual(resp.data.document_title, "Skri***.pdf")
         self.assertEqual(resp.data.user_name, "Ibnu D.")
 
     def test_tc_rep_005_clean_pdf_filename_happy_path(self):
         """TC-REP-005 [Happy Ending]: Pembersihan nama berkas sertifikat PDF membuang karakter ilegal."""
         self.assertEqual(clean_pdf_filename("LPJ FPK.docx_compressed.pdf"), "Sertifikat_Lexik_LPJ_FPK_docx_compressed.pdf")
-        self.assertEqual(clean_pdf_filename("Tesis / Skripsi: Final?.pdf"), "Sertifikat_VeriText_Tesis_Skripsi_Final.pdf")
-        self.assertEqual(clean_pdf_filename("   "), "Sertifikat_VeriText_Naskah.pdf")
+        self.assertEqual(clean_pdf_filename("Tesis / Skripsi: Final?.pdf"), "Sertifikat_Lexik_Tesis_Skripsi_Final.pdf")
+        self.assertEqual(clean_pdf_filename("   "), "Sertifikat_Lexik_Naskah.pdf")
 
     async def test_tc_rep_006_get_report_not_found_bad_case(self):
         """TC-REP-006 [Bad Case]: Pengambilan laporan audit ID tak terdaftar memicu HTTP 404."""
@@ -956,10 +958,12 @@ class TestWhiteboxFeature6WalletBilling(unittest.IsolatedAsyncioTestCase):
 
         mock_db = MockAsyncSession(execute_handler=lambda s: MockQueryResult([wallet]))
         from app.workers.celery_app import celery_app
-        with patch.object(celery_app.control, "inspect", return_value=None), patch("threading.Thread"):
+        thread_patch, thread_spy = spy_threads()
+        with patch.object(celery_app.control, "inspect", return_value=None), thread_patch:
             uploaded_doc, task = await DocumentService.save_uploaded_file_and_create_task(
                 db=mock_db, user_id=user_id, file=mock_file, audit_depth="FULL"
             )
+        thread_spy.assert_no_app_threads()
 
         self.assertEqual(uploaded_doc.word_count, 5100)
         self.assertEqual(wallet.balance, 7)  # 10 - 3

@@ -19,6 +19,18 @@ def _span(idx: int, text: str) -> SentenceSpan:
     )
 
 
+_FILLER = (
+    "Peneliti menguji prototipe tersebut secara langsung di laboratorium kampus pada bulan Maret.",
+    "Hasilnya beragam.",
+)
+
+
+def _with_filler(spans: list[SentenceSpan]) -> list[SentenceSpan]:
+    """Tier 3 baru menilai naskah dengan minimal 5 kalimat valid (kalibrasi M10): lengkapi sampai 5."""
+    need = max(0, 5 - len(spans))
+    return spans + [_span(len(spans) + i, _FILLER[i % len(_FILLER)]) for i in range(need)]
+
+
 def test_em_dash_and_spaced_double_hyphen_detection() -> None:
     em_text = "Pendekatan ini — meskipun terlihat sederhana — mampu meningkatkan akurasi evaluasi secara menyeluruh."
     double_hyphen_text = "Sistem ini -- sebagaimana dirancang sebelumnya -- bekerja secara otomatis untuk memvalidasi dokumen."
@@ -43,7 +55,7 @@ def test_em_dash_and_spaced_double_hyphen_detection() -> None:
     engine = StylometricEngine()
     res = engine.analyze_document(
         f"{em_text} {en_dash_range} {short_human} {long_human}",
-        [_span(0, em_text), _span(1, en_dash_range), _span(2, short_human), _span(3, long_human)],
+        _with_filler([_span(0, em_text), _span(1, en_dash_range), _span(2, short_human), _span(3, long_human)]),
     )
     flagged = {a.sentence_index: a for a in res.sentence_anomalies}
     assert 0 in flagged and flagged[0].anomaly_score >= 0.75
@@ -71,7 +83,7 @@ def test_combined_structural_signals_merge_reasons_and_elevate_score() -> None:
     s0 = "Keamanan Data: Sistem ini — tanpa kompromi — menerapkan enkripsi berlapis untuk melindungi dokumen penelitian mahasiswa."
     s1 = "Efisiensi Arsitektur: Pendekatan modular ini tidak hanya mempercepat pemrosesan teks tetapi juga menjaga konsistensi hasil."
     s2 = "Peneliti menguji prototipe tersebut secara langsung."
-    sentences = [_span(0, s0), _span(1, s1), _span(2, s2)]
+    sentences = _with_filler([_span(0, s0), _span(1, s1), _span(2, s2)])
     full_text = " ".join(s.text for s in sentences)
 
     engine = StylometricEngine()

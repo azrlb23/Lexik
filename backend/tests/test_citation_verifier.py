@@ -105,8 +105,16 @@ def test_tier4_merges_unverified_citations_and_respects_tier1_only():
     assert len(full_annos) == 1
     assert full_annos[0]["tier"] == "T3"
     assert full_annos[0]["color"] == "YELLOW"
-    assert full_annos[0]["ai_flag"] is True
+    # Kalibrasi M12: DOI yang tak ditemukan hanya diberi catatan, bukan penanda AI; hanya MISMATCHED_DOI yang menandai AI.
+    assert full_annos[0]["ai_flag"] is False
+    assert full_annos[0]["ai_reason"] == finding.reason
     assert full_annos[0]["source_title"] == "Verifikasi Sitasi Daftar Pustaka"
+    mismatched = CitationFinding(
+        raw_text=text[start:], start_char=start, end_char=len(text), doi="10.9999/fake.1",
+        status="MISMATCHED_DOI", reason="Judul tidak cocok dengan DOI", confidence_score=0.9,
+    )
+    mm_annos = build_heatmap_annotations(spans, [], {}, {}, {}, "FULL", 0.0, citation_findings=[mismatched])
+    assert mm_annos[0]["ai_flag"] is True
 
     t1_annos = build_heatmap_annotations(spans, [], {}, {}, {}, "TIER1_ONLY", 0.0, citation_findings=[finding])
     assert t1_annos == []
