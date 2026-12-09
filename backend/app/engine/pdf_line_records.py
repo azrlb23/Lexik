@@ -13,18 +13,20 @@ logger = logging.getLogger(__name__)
 
 _BOLD_FONT = re.compile(r"bold|black|heavy", re.IGNORECASE)
 _LINE_TOLERANCE = 3.0
-_WordLine = tuple[str, float, bool]  # kunci teks, ukuran, tebal
+_WordLine = tuple[str, float, bool, bool]  # kunci teks, ukuran, tebal, di dalam tabel
 
 
 def _key(text: str) -> str:
     return "".join(text.split())
 
 
-def _summarize(words: list[dict[str, Any]]) -> _WordLine:
+def _summarize(words: list[dict[str, Any]], boxes: list[tuple]) -> _WordLine:
     teks = " ".join(w["text"] for w in words)
     sizes = Counter(round(float(w.get("size") or 0), 1) for w in words)
     tebal = all(_BOLD_FONT.search(str(w.get("fontname") or "")) for w in words)
-    return _key(teks), sizes.most_common(1)[0][0], tebal
+    top = words[0]["top"]
+    di_tabel = any(b[1] - _LINE_TOLERANCE <= top <= b[3] for b in boxes)
+    return _key(teks), sizes.most_common(1)[0][0], tebal, di_tabel
 
 
 def _page_word_lines(page: Any) -> list[_WordLine]:
@@ -34,13 +36,18 @@ def _page_word_lines(page: Any) -> list[_WordLine]:
     except Exception as err:  # noqa: BLE001
         logger.debug("Word extraction skipped: %s", err)
         return []
+    # Tabel tanpa garis tidak terdeteksi find_tables, jadi barisnya tidak bertanda.
+    try:
+        boxes = [t.bbox for t in page.find_tables()]
+    except Exception:  # noqa: BLE001
+        boxes = []
     groups: list[list[dict[str, Any]]] = []
     for w in sorted(words, key=lambda w: (w["top"], w["x0"])):
         if groups and abs(w["top"] - groups[-1][0]["top"]) <= _LINE_TOLERANCE:
             groups[-1].append(w)
         else:
             groups.append([w])
-    return [_summarize(sorted(g, key=lambda w: w["x0"])) for g in groups]
+    return [_summarize(sorted(g, key=lambda w: w["x0"]), boxes) for g in groups]
 
 
 def _align_page(page_text: str, word_lines: list[_WordLine], page_no: int) -> list[LineFeatures]:
@@ -57,7 +64,8 @@ def _align_page(page_text: str, word_lines: list[_WordLine], page_no: int) -> li
             feats.append(LineFeatures(page=page_no))
             continue
         pos = hit + 1
-        feats.append(LineFeatures(word_lines[hit][1], word_lines[hit][2], False, page_no))
+        _, size, bold, di_tabel = word_lines[hit]
+        feats.append(LineFeatures(size, bold, di_tabel, page_no))
     return feats
 
 

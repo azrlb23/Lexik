@@ -28,6 +28,8 @@ def _truth(entries: list[tuple], row_sep: str) -> GroundTruth:
         if jenis == "pb":
             continue
         baris = row_sep.join(teks) if jenis == "row" else teks
+        if jenis in ("h1", "h2"):
+            label = SectionType.JUDUL_BAGIAN  # semua judul berlabel JUDUL_BAGIAN
         if kunci.setdefault(baris.strip(), label) != label:
             raise ValueError(f"Label bentrok untuk baris: {baris}")
     return kunci

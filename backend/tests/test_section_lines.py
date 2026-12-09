@@ -71,6 +71,13 @@ def test_pdf_records_have_font_size(pdf_path):
     assert heading.page is not None
 
 
+def test_pdf_ruled_table_rows_are_flagged(pdf_path):
+    by_text = {r.text: r for r in extract_structured_text(pdf_path).lines}
+    assert by_text["Registrasi 30 menit 5 menit"].is_table_row is True
+    assert by_text["Layanan Lama Baru"].is_table_row is True
+    assert by_text["Tabel 2.1 menunjukkan perbandingan waktu layanan."].is_table_row is False
+
+
 def test_pdf_alignment_matches_every_line_of_fixture(pdf_path):
     records = extract_structured_text(pdf_path).lines
     assert [r.text for r in records if r.size is None] == []
