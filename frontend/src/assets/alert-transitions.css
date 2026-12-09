@@ -1,0 +1,17 @@
+.vt-mac-alert-enter-active {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
+}
+.vt-mac-alert-leave-active {
+  transition: transform 170ms cubic-bezier(0.4, 0, 1, 1), opacity 140ms ease-in;
+}
+.vt-mac-alert-enter-from,
+.vt-mac-alert-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-mac-alert-enter-active,
+  .vt-mac-alert-leave-active {
+    transition: none !important;
+  }
+}

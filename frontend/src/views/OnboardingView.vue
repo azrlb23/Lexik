@@ -93,10 +93,12 @@ async function handleSubmit() {
     </div>
 
     <form v-else class="space-y-6" @submit.prevent="handleSubmit">
-      <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
-        <span>{{ errorMessage }}</span>
-        <button type="button" class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]" aria-label="Tutup pesan" @click="errorMessage = ''">&times;</button>
-      </p>
+      <Transition name="vt-mac-alert">
+        <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
+          <span>{{ errorMessage }}</span>
+          <button type="button" class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]" aria-label="Tutup pesan" @click="errorMessage = ''">&times;</button>
+        </p>
+      </Transition>
       <div class="border-b border-black/[0.06] pb-4">
         <p class="text-[12.5px] font-medium text-[#354B60]">Terhubung lewat Google</p>
         <p class="mt-0.5 truncate text-[15px] font-semibold text-[#101820]">{{ email || "Akun Google" }}</p>
@@ -105,7 +107,9 @@ async function handleSubmit() {
       <AuthField id="onb-name" v-model="fullName" label="Nama lengkap" autocomplete="name" placeholder="Nama lengkap resmi" />
       <AuthField id="onb-pass" v-model="password" label="Kata sandi baru" type="password" revealable autocomplete="new-password" placeholder="Minimal 8 karakter" />
       <AuthField id="onb-conf" v-model="confirmPassword" label="Konfirmasi kata sandi" type="password" revealable autocomplete="new-password" placeholder="Ulangi kata sandi" :invalid="confirmPassword.length > 0 && password !== confirmPassword" />
-      <p v-if="confirmPassword && password !== confirmPassword" class="-mt-3 text-[13px] font-medium text-[#B91C1C]">Kata sandi belum cocok.</p>
+      <Transition name="vt-mac-alert">
+        <p v-if="confirmPassword && password !== confirmPassword" class="-mt-3 text-[13px] font-medium text-[#B91C1C]">Kata sandi belum cocok.</p>
+      </Transition>
 
       <label class="flex min-h-[44px] cursor-pointer select-none items-center space-x-2.5 text-[13.5px] leading-tight text-[#354B60]">
         <input v-model="agreePDP" type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#354B60]" />

@@ -1,16 +1,14 @@
-import csv
-import io
 import uuid
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_current_writer
+from app.api.v1.audits_export import export_audit_history_csv, export_audit_history_pdf, export_audit_history_xlsx
 from app.core.database import get_db
-from app.core.security import sanitize_csv_formula
 from app.core.url_guard import escape_ilike
-from app.models.audit import AuditReport, AuditTask
+from app.models.audit import AuditTask
 from app.models.document import Document
 from app.models.user import User
 from app.schemas.audit import AuditStartRequest, AuditTaskStatusResponse
@@ -104,37 +102,14 @@ async def audit_history(
     return APIResponse(message="Audit history retrieved", data=data)
 
 
-@router.get("/history/export-csv")
-async def export_audit_history_csv(
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    stmt = (
-        select(AuditTask, Document.original_filename, AuditReport.score_composite)
-        .outerjoin(Document, AuditTask.document_id == Document.id)
-        .outerjoin(AuditReport, AuditReport.audit_task_id == AuditTask.id)
-        .where(AuditTask.user_id == current_user.id)
-        .order_by(AuditTask.created_at.desc())
-        .limit(5000)
-    )
-    rows = (await db.execute(stmt)).all()
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["Task ID", "Nama Berkas", "Kedalaman", "Status", "Skor Komposit (%)", "Progres (%)", "Waktu Mulai", "Waktu Selesai"])
-    for row in rows:
-        if isinstance(row, AuditTask):
-            task, doc_name, score = row, getattr(row, "document_title", None), getattr(row, "score_composite", None)
-        else:
-            task, doc_name, score = row[0], row[1], row[2]
-        started_at = task.started_at.isoformat() if task.started_at else ""
-        completed_at = task.completed_at.isoformat() if task.completed_at else ""
-        writer.writerow([
-            sanitize_csv_formula(str(task.id)), sanitize_csv_formula(doc_name or str(task.document_id)),
-            sanitize_csv_formula(task.audit_depth), sanitize_csv_formula(task.status),
-            sanitize_csv_formula(f"{score:.1f}" if score is not None else ""),
-            sanitize_csv_formula(task.progress_pct), sanitize_csv_formula(started_at), sanitize_csv_formula(completed_at),
-        ])
-    return Response(
-        content=output.getvalue(), media_type="text/csv",
-        headers={"Content-Disposition": 'attachment; filename="lexik_audit_history.csv"'},
-    )
+__all__ = [
+    "audit_history",
+    "cancel_audit",
+    "export_audit_history_csv",
+    "export_audit_history_pdf",
+    "export_audit_history_xlsx",
+    "get_audit_status",
+    "list_audit_tasks",
+    "router",
+    "start_audit",
+]

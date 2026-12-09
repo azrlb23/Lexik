@@ -52,8 +52,8 @@ async function handleLogoutAll() {
 
 <template>
   <div class="mt-4 border-t border-dotted border-black/[0.12] pt-4">
-    <label v-if="!editing" class="block text-[12px] font-medium text-[#354B60]">Kata sandi</label>
-    <div v-if="!editing" class="mt-1 flex flex-wrap items-center gap-3">
+    <label class="block text-[12px] font-medium text-[#354B60]">Kata sandi</label>
+    <div class="mt-1 flex flex-wrap items-center gap-3">
       <input
         type="password"
         value="••••••••••••"
@@ -61,12 +61,13 @@ async function handleLogoutAll() {
         aria-label="Kata sandi tersembunyi"
         class="h-9 flex-1 border-0 border-b border-black/[0.08] bg-transparent px-0 text-[14px] tracking-widest text-[#354B60]"
       />
-      <button type="button" class="cursor-pointer text-[12.5px] font-medium text-[#354B60] hover:text-[#101820]" @click="editing = true">
-        Ubah kata sandi
+      <button type="button" class="cursor-pointer text-[12.5px] font-medium text-[#354B60] hover:text-[#101820]" @click="editing = !editing">
+        {{ editing ? "Tutup" : "Ubah kata sandi" }}
       </button>
     </div>
 
-    <form v-else class="space-y-3.5" @submit.prevent="submitPassword">
+    <Transition name="vt-mac-expand">
+      <form v-if="editing" class="mt-4 space-y-3.5" @submit.prevent="submitPassword">
       <div>
         <label for="sandi-lama" class="block text-[12px] font-medium text-[#354B60]">Kata sandi saat ini</label>
         <div class="relative mt-1">
@@ -119,7 +120,8 @@ async function handleLogoutAll() {
         <button type="button" class="vt-btn-light h-8 cursor-pointer rounded-lg px-3.5 text-[12.5px] font-semibold" @click="editing = false">Batal</button>
         <router-link to="/forgot-password" class="ml-auto text-[12.5px] text-[#354B60] hover:underline">Lupa sandi?</router-link>
       </div>
-    </form>
+      </form>
+    </Transition>
 
     <div class="mt-3 text-[12.5px]">
       <button type="button" :disabled="loggingOutAll" class="cursor-pointer font-medium text-[#354B60] hover:text-[#101820]" @click="handleLogoutAll">

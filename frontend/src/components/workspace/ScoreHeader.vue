@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { evaluateAuditVerdict } from "../../utils/auditVerdict";
+import type { HeatmapAnnotation, MatchedSource } from "../../types";
 
 const props = defineProps<{
   title?: string | null;
@@ -8,15 +10,11 @@ const props = defineProps<{
   semantic?: number | null;
   stylometric?: number | null;
   forensicNotice?: string | null;
+  sources?: MatchedSource[];
+  annotations?: HeatmapAnnotation[];
 }>();
 
-const verdict = computed(() =>
-  props.composite <= 20
-    ? { text: "Aman", tone: "text-[#047857]" }
-    : props.composite <= 40
-      ? { text: "Perlu ditinjau", tone: "text-[#B45309]" }
-      : { text: "Perlu direvisi", tone: "text-[#B91C1C]" },
-);
+const verdict = computed(() => evaluateAuditVerdict(props.composite, props.sources, props.annotations));
 const fmt = (n?: number | null) => (n === null || n === undefined ? "-" : `${n.toFixed(0)}%`);
 const parts = computed(() => [
   { label: "Kata sama", value: fmt(props.lexical), dot: "bg-[#EF4444]" },
@@ -45,6 +43,7 @@ const parts = computed(() => [
             <span class="text-[18px] font-semibold" :class="verdict.tone">{{ verdict.text }}</span>
           </p>
           <p class="text-[14px] text-[#354B60]">kemiripan keseluruhan</p>
+          <p v-if="verdict.triggerNote" class="mt-1 text-[13px] font-medium text-[#B45309]">{{ verdict.triggerNote }}</p>
         </div>
         <dl class="grid grid-cols-3 gap-5 border-t border-black/[0.05] pb-1 pt-5 sm:gap-8 lg:border-t-0 lg:pt-0">
           <div v-for="p in parts" :key="p.label">

@@ -56,7 +56,7 @@ function onInput(e: Event) {
         :min="UNIT_MIN"
         :max="UNIT_MAX"
         aria-label="Jumlah token satuan"
-        class="h-8 w-14 rounded-lg border border-black/[0.08] bg-white text-center text-[14px] font-semibold tabular-nums text-[#101820] focus:border-[#101820] focus:outline-none"
+        class="h-8 w-14 rounded-lg border border-black/[0.08] bg-white text-center text-[14px] font-semibold tabular-nums text-[#101820] focus:border-[#101820] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         @change="onInput"
       />
       <button

@@ -138,7 +138,7 @@ async function saveEdit() {
         <label class="w-24 text-[11px] font-medium text-[#5E5A6B]">Hal.<input v-model="draftTocPage" type="text" class="mt-1 w-full rounded-xl border border-[#D5ECE8] bg-white px-3 py-1.5 text-right text-[13px] tabular-nums text-[#14111C] focus:border-[#0F766E] focus:outline-none" @keydown.enter.prevent="saveEdit" /></label>
       </div>
       <RichTextEditor v-else v-model="draftHtml" :compact="true" min-height="80px" />
-      <p v-if="errMsg" role="alert" class="mt-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12.5px] text-[#991B1B]">{{ errMsg }}</p>
+      <Transition name="vt-mac-alert"><p v-if="errMsg" role="alert" class="mt-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12.5px] text-[#991B1B]">{{ errMsg }}</p></Transition>
       <div class="mt-2.5 flex flex-wrap items-center gap-2">
         <button type="button" :disabled="saving" class="vt-btn-dark rounded-lg px-4 py-1.5 text-[12px] font-semibold disabled:opacity-50" @click="saveEdit">{{ saving ? "Memeriksa..." : "Simpan & Periksa" }}</button>
         <button type="button" :disabled="saving" class="vt-btn-light rounded-lg px-3.5 py-1.5 text-[12px] font-medium disabled:opacity-50" @click="emit('reset', block.block_id); editing = false">Kembalikan asli</button>

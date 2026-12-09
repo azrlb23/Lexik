@@ -5,14 +5,17 @@ import { AuthCard } from "../components/auth";
 import AuthField from "../components/auth/AuthField.vue";
 import GoogleAuthButton from "../components/auth/GoogleAuthButton.vue";
 import { authService } from "../services/authService";
+import { useAuthStore } from "../stores/auth";
 import { readableDetail } from "../utils/errorMessage";
 
 const router = useRouter();
+const authStore = useAuthStore();
 const email = ref("");
 const isLoading = ref(false);
 const isSuccess = ref(false);
 const errorMessage = ref("");
 
+function goBack() { router.push(authStore.isAuthenticated ? "/akun" : "/login"); }
 function validateEmail(val: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
 }
@@ -78,15 +81,17 @@ async function handleSubmit() {
     </div>
 
     <form v-else class="space-y-6" @submit.prevent="handleSubmit">
-      <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
-        <span>{{ errorMessage }}</span>
-        <button
-          type="button"
-          class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
-          aria-label="Tutup pesan"
-          @click="errorMessage = ''"
-        >&times;</button>
-      </p>
+      <Transition name="vt-mac-alert">
+        <p v-if="errorMessage" role="alert" class="flex items-start justify-between gap-2 text-[14px] leading-[1.6] text-[#B91C1C]">
+          <span>{{ errorMessage }}</span>
+          <button
+            type="button"
+            class="-mr-2 -mt-1.5 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[20px] leading-none transition-colors hover:bg-[#101820]/[0.05]"
+            aria-label="Tutup pesan"
+            @click="errorMessage = ''"
+          >&times;</button>
+        </p>
+      </Transition>
 
       <AuthField
         id="forgot-email"
@@ -102,7 +107,7 @@ async function handleSubmit() {
         <button
           type="button"
           class="vt-btn-light inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold sm:flex-1"
-          @click="router.push('/login')"
+          @click="goBack"
         >
           Kembali
         </button>

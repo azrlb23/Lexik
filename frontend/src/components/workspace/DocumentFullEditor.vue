@@ -118,13 +118,15 @@ async function save() {
 
     <RichTextEditor v-model="currentPageHtml" :paper-mode="true" min-height="560px" aria-label="Editor naskah lengkap" />
 
-    <p v-if="error" role="alert" class="mt-3 text-[13.5px] font-medium text-[#B91C1C]">{{ error }}</p>
+    <Transition name="vt-mac-alert">
+      <p v-if="error" role="alert" class="mt-3 text-[13.5px] font-medium text-[#B91C1C]">{{ error }}</p>
+    </Transition>
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECEB] pt-4">
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-3">
         <template v-if="status">
-          <span v-if="status.plagiarismPassed" class="inline-flex items-center rounded-full bg-[#EBF8F6] px-3.5 py-1.5 text-[13px] font-semibold text-[#0F766E]">Lulus Plagiarisme</span>
-          <span v-if="!status.aiWarning" class="inline-flex items-center rounded-full bg-[#EBF8F6] px-3.5 py-1.5 text-[13px] font-semibold text-[#0F766E]">Bebas Pola AI</span>
+          <span v-if="status.plagiarismPassed" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#047857]"><span class="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />Lulus Plagiarisme</span>
+          <span v-if="!status.aiWarning" class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#047857]"><span class="h-1.5 w-1.5 rounded-full bg-[#16A34A]" aria-hidden="true" />Bebas Pola AI</span>
           <span v-else class="inline-flex items-center rounded-full bg-[#FEF9C3] px-3.5 py-1.5 text-[13px] font-semibold text-[#92400E]">Peringatan Pola AI</span>
           <span v-if="status.aiWarning && status.aiReason" class="text-[13px] text-[#92400E]">{{ status.aiReason }}</span>
         </template>

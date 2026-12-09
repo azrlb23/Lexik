@@ -132,19 +132,19 @@ watch(() => route.params.id, (id) => {
       <router-link to="/riwayat" class="mt-6 inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Kembali ke Riwayat</router-link>
     </div>
     <div v-else class="space-y-4">
-      <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :forensic-notice="forensicNotice" />
+      <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :forensic-notice="forensicNotice" :sources="sources" :annotations="annotations" />
       <CoverageNotice :note="report.coverage_note" :edited="report.edited_sentences" :unverified="report.edited_unverified" />
       <DocumentHighlights :report-id="report.id" :text="documentText" :document-html="report.document_html" :annotations="annotations" :selected="selected" :refresh-key="docRefreshKey" :exporting="exporting" :exporting-doc="exportingDoc" @select="(a) => { selected = a; drawerOpen = true; }" @mutated="onDocMutated" @download="download" @download-doc="downloadDoc" />
       <SourcesPanel :sources="sources" :annotations="annotations" @select-annotation="(a) => { selected = a; drawerOpen = true; }" @preview-source="openSourcePreview" />
       <SourcePreviewModal :open="previewOpen" :report-id="report.id" :target="previewTarget" :sources="sources" @select-source="openSourcePreview" @close="previewOpen = false" />
     </div>
 
-    <Teleport to="body">
+    <Teleport to="body"><Transition name="vt-mac-modal">
       <div v-if="drawerOpen && selected && report" class="fixed inset-0 z-[100] flex items-center justify-center bg-[#101820]/35 p-4 backdrop-blur-[2px] sm:p-6" role="dialog" aria-modal="true" aria-label="Detail dan Tulis ulang" @click.self="drawerOpen = false" @keydown.esc="drawerOpen = false">
-        <div ref="drawerPanelRef" tabindex="-1" class="w-[95vw] max-w-[1140px] max-h-[88vh] overflow-y-auto rounded-[28px] border border-black/[0.05] bg-white p-6 shadow-float sm:p-8">
+        <div ref="drawerPanelRef" tabindex="-1" class="vt-mac-dialog w-[95vw] max-w-[1140px] max-h-[88vh] overflow-y-auto rounded-[28px] border border-black/[0.05] bg-white p-6 shadow-float sm:p-8">
           <AuditInspectorPanel :report-id="report.id" :selected="selected" :annotations="annotations" :document-text="documentText" :show-close="true" @select="(a) => { selected = a; }" @close="drawerOpen = false" @preview-source="openSourcePreview" @applied="onApplied" />
         </div>
       </div>
-    </Teleport>
+    </Transition></Teleport>
   </div>
 </template>

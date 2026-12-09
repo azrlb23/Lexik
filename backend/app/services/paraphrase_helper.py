@@ -4,6 +4,7 @@ from typing import Any
 
 from fastapi import HTTPException
 
+from app.engine.scoring_policy import compute_similarity_score
 from app.engine.tier3_patterns import detect_sentence_ai_signals
 from app.models.audit import AuditReport, AuditSentence
 from app.services.local_similarity_check import measure_paraphrase_similarity
@@ -70,7 +71,9 @@ def apply_paraphrase_update(
         new_sem = _recompute_tier_score(float(report.score_semantic or 0.0), "ORANGE", scope_sentences, scope_sims, scope_matches, new_sim if old_match == "ORANGE" else 0.0, all_sentences)
         new_stylo = _recompute_tier_score(float(report.score_stylometric or 0.0), "YELLOW", scope_sentences, scope_sims, scope_matches, new_sim if old_match == "YELLOW" else 0.0, all_sentences)
         report.score_lexical, report.score_semantic, report.score_stylometric = new_lex, new_sem, new_stylo
-        new_comp = round(min(100.0, max(0.0, (0.50 * new_lex) + (0.35 * new_sem) + (0.15 * new_stylo))), 2)
+        old_comp = float(report.score_composite) if report.score_composite is not None else None
+        computed_comp = compute_similarity_score(new_lex, new_sem)
+        new_comp = min(old_comp, computed_comp) if old_comp is not None else computed_comp
         report.score_composite = new_comp
     else:
         scores = [

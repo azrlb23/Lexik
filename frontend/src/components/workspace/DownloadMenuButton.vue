@@ -49,10 +49,12 @@ onUnmounted(() => document.removeEventListener("click", onDocClick));
     >
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
     </button>
-    <div v-if="menuOpen" role="menu" class="absolute left-0 z-40 mt-2 min-w-[220px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]">
-      <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('cert')">Sertifikat Audit (PDF)</button>
-      <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('docx')">Naskah Revisi (DOCX)</button>
-      <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('pdf')">Naskah Revisi (PDF)</button>
-    </div>
+    <Transition name="vt-mac-pop">
+      <div v-if="menuOpen" role="menu" class="origin-top-left absolute left-0 z-40 mt-2 min-w-[220px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]">
+        <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('cert')">Sertifikat Audit (PDF)</button>
+        <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('docx')">Naskah Revisi (DOCX)</button>
+        <button type="button" role="menuitem" class="h-9 w-full cursor-pointer rounded-lg px-3 text-left text-[13px] font-medium text-[#101820] transition-colors duration-150 hover:bg-[#F4F5F7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="pick('pdf')">Naskah Revisi (PDF)</button>
+      </div>
+    </Transition>
   </div>
 </template>

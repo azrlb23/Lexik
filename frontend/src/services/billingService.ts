@@ -28,6 +28,11 @@ export const billingService = {
     return res.data.data;
   },
 
+  async cancelInvoice(orderId: string, reason: string) {
+    const res = await apiClient.post<{ data: Invoice }>(`/billing/invoices/${encodeURIComponent(orderId)}/cancel`, { reason });
+    return res.data.data;
+  },
+
   async listInvoices() {
     const res = await apiClient.get<{ data: Invoice[] }>("/billing/invoices");
     return res.data.data;

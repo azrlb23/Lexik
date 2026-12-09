@@ -55,15 +55,17 @@ const words = () => (props.estimate ? props.estimate.word_count.toLocaleString("
         <p class="mt-2 text-[12.5px] leading-[1.5] text-[#354B60]">1 token untuk tiap 2.500 kata, maksimal 5 token per naskah.</p>
       </div>
 
-      <p v-if="estimateError" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">{{ estimateError }}</p>
-      <p v-else-if="overPlan()" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">
-        Akun FREE dibatasi {{ estimate?.max_free_words.toLocaleString("id-ID") }} kata per naskah.
-        <button type="button" class="cursor-pointer font-semibold underline" @click="emit('topup')">Lihat paket Premium</button>
-      </p>
-      <p v-else-if="insufficient()" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">
-        Saldo tidak cukup.
-        <button type="button" class="cursor-pointer font-semibold underline" @click="emit('topup')">Isi token</button>
-      </p>
+      <Transition name="vt-mac-alert" mode="out-in">
+        <p v-if="estimateError" key="estimate-error" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">{{ estimateError }}</p>
+        <p v-else-if="overPlan()" key="over-plan" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">
+          Akun FREE dibatasi {{ estimate?.max_free_words.toLocaleString("id-ID") }} kata per naskah.
+          <button type="button" class="cursor-pointer font-semibold underline" @click="emit('topup')">Lihat paket Premium</button>
+        </p>
+        <p v-else-if="insufficient()" key="insufficient" role="alert" class="mt-4 text-[14px] leading-[1.6] text-[#B91C1C]">
+          Saldo tidak cukup.
+          <button type="button" class="cursor-pointer font-semibold underline" @click="emit('topup')">Isi token</button>
+        </p>
+      </Transition>
 
       <label v-if="needsConsent" class="mt-4 flex min-h-[44px] cursor-pointer select-none items-center gap-2.5 text-[13.5px] leading-tight text-[#354B60]">
         <input type="checkbox" class="h-[18px] w-[18px] shrink-0 rounded accent-[#354B60]" :checked="consent" @change="emit('update:consent', ($event.target as HTMLInputElement).checked)" />

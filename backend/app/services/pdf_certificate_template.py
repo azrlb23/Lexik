@@ -73,8 +73,11 @@ def build_matched_sources_table(
         for idx, src in enumerate(matched_sources[:4], 1):
             raw_title = src.get("source_title") or src.get("title") or "Dokumen Korpus Terindeks"
             src_title = html.escape(str(raw_title))
-            sim_pct = float(src.get("contribution_pct", src.get("similarity", 0)) or 0)
-            sim_str = f"{sim_pct * 100:.1f}%" if sim_pct <= 1.0 else f"{sim_pct:.1f}%"
+            if "contribution_pct" in src and src.get("contribution_pct") is not None:
+                sim_str = f"{float(src['contribution_pct']):.1f}%"
+            else:
+                sim_pct = float(src.get("similarity", 0) or 0)
+                sim_str = f"{sim_pct * 100:.1f}%" if sim_pct <= 1.0 else f"{sim_pct:.1f}%"
             tier = src.get("tier", "T1")
             tier_label = "Leksikal" if tier == "T1" else ("Semantik" if tier == "T2" else "Pola AI")
             table_rows.append([
@@ -139,7 +142,7 @@ def build_source_quotes_table(heatmap_annotations: list[dict[str, Any]] | None, 
         rows.append([Paragraph(f"<b>{idx}.</b>", cell_bld), block])
     table = Table(rows, colWidths=[26, 496])
     table.setStyle(TableStyle([
-        ("LINEBELOW", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 1), (-1, -1), 0.5, BORDER_HAIRLINE),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.8, TEXT_MAIN), ("LINEBELOW", (0, 0), (-1, -1), 0.5, BORDER_HAIRLINE),
         ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4), ("VALIGN", (0, 0), (-1, -1), "TOP"),
     ]))

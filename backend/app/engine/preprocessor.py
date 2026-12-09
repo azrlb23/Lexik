@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 from typing import ClassVar
 
+from app.engine.bibliography_parser import find_bibliography_section
 from app.engine.evasion_guard import normalize_evasion
 
 
@@ -120,6 +121,12 @@ class TextPreprocessor:
             span = cls._create_span(original_text, current_start, n, len(spans))
             if span:
                 spans.append(span)
+        bib = find_bibliography_section(original_text)
+        if bib is not None:
+            bib_start = bib[0]
+            for sp in spans:
+                if sp.start_char >= bib_start:
+                    sp.is_citation = True
         return spans
 
     @staticmethod

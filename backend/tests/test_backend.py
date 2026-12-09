@@ -230,9 +230,9 @@ class TestVeriTextBackend(unittest.TestCase):
         self.assertEqual(settings.EMBEDDING_DIMENSION, 384)
         self.assertEqual(settings.WINNOWING_K_GRAM, 5)
         self.assertEqual(settings.WINNOWING_WINDOW_SIZE, 4)
-        self.assertEqual(settings.SIMILARITY_LEXICAL_WEIGHT, 0.50)
-        self.assertEqual(settings.SIMILARITY_SEMANTIC_WEIGHT, 0.35)
-        self.assertEqual(settings.SIMILARITY_STYLO_WEIGHT, 0.15)
+        self.assertEqual(settings.SIMILARITY_LEXICAL_WEIGHT, 1.0)
+        self.assertEqual(settings.SIMILARITY_SEMANTIC_WEIGHT, 0.85)
+        self.assertEqual(settings.SIMILARITY_STYLO_WEIGHT, 0.0)
 
     def test_security_password_hashing(self):
         """Validates password hashing and verification."""
@@ -467,11 +467,13 @@ class TestVeriTextBackend(unittest.TestCase):
         self.assertLessEqual(len(fingerprints), len(hashes))
 
     def test_composite_score_and_severity_classification(self):
-        """Validates composite score weights and color bands matching SDD 3.6.2."""
-        # Formula: 50% Lexical + 35% Semantic + 15% Stylometric
-        t1, t2, t3 = 20.0, 40.0, 10.0
-        expected = round(0.50 * t1 + 0.35 * t2 + 0.15 * t3, 2)
-        self.assertEqual(expected, 25.5)
+        """Validates composite score Option B union weights and severity bands."""
+        from app.engine.scoring_policy import compute_similarity_score
+
+        # Formula (Option B): min(100.0, 1.0 * T1 + 0.85 * T2)
+        t1, t2 = 20.0, 40.0
+        expected = compute_similarity_score(t1, t2)
+        self.assertEqual(expected, 54.0)
 
         def get_severity(score):
             if score <= 25.0:

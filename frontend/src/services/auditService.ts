@@ -57,7 +57,21 @@ export const auditService = {
 
   async exportHistoryCsv() {
     const res = await apiClient.get("/audits/history/export-csv", { responseType: "blob" });
-    triggerBlobDownload(res.data, "text/csv;charset=utf-8;", "veritext_audit_history.csv");
+    triggerBlobDownload(res.data, "text/csv;charset=utf-8;", "Riwayat_Audit_Lexik.csv");
+  },
+
+  async exportHistoryPdf() {
+    const res = await apiClient.get("/audits/history/export-pdf", { responseType: "blob" });
+    triggerBlobDownload(res.data, "application/pdf", "Riwayat_Audit_Lexik.pdf");
+  },
+
+  async exportHistoryXlsx() {
+    const res = await apiClient.get("/audits/history/export-xlsx", { responseType: "blob" });
+    triggerBlobDownload(
+      res.data,
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Riwayat_Audit_Lexik.xlsx",
+    );
   },
 
   async getSourcePreview(reportId: string, params: { title?: string; corpus_doc_id?: string; source_url?: string }) {

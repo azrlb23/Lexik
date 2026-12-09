@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.scoring_policy import compute_similarity_score
 from app.engine.tier3_patterns import detect_sentence_ai_signals
 from app.models.audit import AuditReport, AuditSentence
 from app.services.local_similarity_check import measure_paraphrase_similarity
@@ -102,7 +103,9 @@ def rescore_edited_block(old_text: str, new_text: str, all_sentences: list[Audit
         new_sem = _recompute_tier_score(float(report.score_semantic or 0.0), "ORANGE", matched, scope_sims, scope_matches, new_sim if any(scope_matches[s.id] == "ORANGE" for s in matched) else 0.0, all_sentences)
         new_sty = _recompute_tier_score(float(report.score_stylometric or 0.0), "YELLOW", matched, scope_sims, scope_matches, new_sim if any(scope_matches[s.id] == "YELLOW" for s in matched) else 0.0, all_sentences)
         report.score_lexical, report.score_semantic, report.score_stylometric = new_lex, new_sem, new_sty
-        new_comp = round(min(100.0, max(0.0, (0.50 * new_lex) + (0.35 * new_sem) + (0.15 * new_sty))), 2)
+        old_comp = float(report.score_composite) if report.score_composite is not None else None
+        computed_comp = compute_similarity_score(new_lex, new_sem)
+        new_comp = min(old_comp, computed_comp) if old_comp is not None else computed_comp
     else:
         scores = [new_sim if s.id == primary.id else (0.0 if s.match_type == "NONE" else float(s.similarity_score or 0.0)) for s in all_sentences] if all_sentences else [new_sim]
         new_comp = round(sum(scores) / max(len(scores), 1), 2)

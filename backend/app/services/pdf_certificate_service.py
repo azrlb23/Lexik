@@ -78,7 +78,10 @@ def generate_pdf_certificate(
     story = [
         *build_certificate_header_table(verification_uuid, s["brand_style"], s["brand_sub"], s["badge_style"], styles),
         Spacer(1, 8),
-        build_certificate_meta_table(safe_doc_title, report_id, safe_user_name, date_str, s["body_style"], s["body_bold"], score_composite),
+        build_certificate_meta_table(
+            safe_doc_title, report_id, safe_user_name, date_str, s["body_style"], s["body_bold"],
+            score_composite, matched_sources=matched_sources, heatmap_annotations=kwargs.get("heatmap_annotations"),
+        ),
         Spacer(1, 14),
         build_scores_table(score_composite, score_lexical, score_semantic, score_stylometric, s),
         Spacer(1, 14),

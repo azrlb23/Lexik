@@ -10,6 +10,7 @@ from app.schemas.common import APIResponse, PaginatedData
 from app.services.admin_invoices_service import list_invoices
 from app.services.admin_trends_service import get_overview_extras, get_system_extras
 from app.services.admin_users_service import list_users
+from app.services.billing_resume import expire_overdue_pending_invoices
 
 router = APIRouter(
     prefix="/admin",
@@ -46,6 +47,7 @@ async def get_admin_invoices(
     limit: int = Query(20, ge=1, le=100),
     db: AsyncSession = Depends(get_db),
 ):
+    await expire_overdue_pending_invoices(db)
     data = await list_invoices(db, status_filter=status, page=page, limit=limit)
     return APIResponse(message="Invoices retrieved successfully", data=data)
 

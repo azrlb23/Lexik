@@ -107,8 +107,26 @@ export function useAuditTasks(limit = 20) {
     }
   }
 
+  async function exportPdf() {
+    try {
+      await auditService.exportHistoryPdf();
+      showNotification("Riwayat pemeriksaan berhasil diunduh.", "success");
+    } catch {
+      showNotification("Gagal mengunduh riwayat PDF.", "error");
+    }
+  }
+
+  async function exportXlsx() {
+    try {
+      await auditService.exportHistoryXlsx();
+      showNotification("Riwayat pemeriksaan berhasil diunduh.", "success");
+    } catch {
+      showNotification("Gagal mengunduh riwayat Excel.", "error");
+    }
+  }
+
   onMounted(refresh);
-  return { tasks, loading, error, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv };
+  return { tasks, loading, error, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv, exportPdf, exportXlsx };
 }
 
 const STAGE_LABELS: Record<string, string> = {

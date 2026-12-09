@@ -65,34 +65,36 @@ onUnmounted(() => {
       <span v-if="modelValue || secondaryActive" class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#101820]" aria-hidden="true" />
     </button>
 
-    <div
-      v-if="open"
-      role="dialog"
-      :aria-label="`Filter ${label}`"
-      class="absolute right-0 top-full z-30 mt-2 w-[184px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]"
-    >
-      <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">{{ label }}</p>
-      <div class="space-y-0.5" role="radiogroup" :aria-label="label">
-        <button
-          v-for="o in options"
-          :key="o.key"
-          type="button"
-          role="radio"
-          :aria-checked="modelValue === o.key"
-          class="w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-          :class="modelValue === o.key ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:bg-[#F4F5F7] hover:text-[#101820]'"
-          @click="selectOption(o.key)"
-        ><span>{{ o.label }}</span></button>
+    <Transition name="vt-mac-pop">
+      <div
+        v-if="open"
+        role="dialog"
+        :aria-label="`Filter ${label}`"
+        class="origin-top-right absolute right-0 top-full z-30 mt-2 w-[184px] rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_8px_24px_-6px_rgba(16,24,32,0.12)]"
+      >
+        <p class="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#354B60]">{{ label }}</p>
+        <div class="space-y-0.5" role="radiogroup" :aria-label="label">
+          <button
+            v-for="o in options"
+            :key="o.key"
+            type="button"
+            role="radio"
+            :aria-checked="modelValue === o.key"
+            class="w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+            :class="modelValue === o.key ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:bg-[#F4F5F7] hover:text-[#101820]'"
+            @click="selectOption(o.key)"
+          ><span>{{ o.label }}</span></button>
+        </div>
+        <div v-if="secondaryLabel" class="mt-1.5 border-t border-black/[0.06] pt-1.5">
+          <button
+            type="button"
+            :aria-pressed="!!secondaryActive"
+            class="w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
+            :class="secondaryActive ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:bg-[#F4F5F7] hover:text-[#101820]'"
+            @click="toggleSec"
+          ><span>{{ secondaryLabel }}</span></button>
+        </div>
       </div>
-      <div v-if="secondaryLabel" class="mt-1.5 border-t border-black/[0.06] pt-1.5">
-        <button
-          type="button"
-          :aria-pressed="!!secondaryActive"
-          class="w-full cursor-pointer rounded-lg px-2.5 py-1.5 text-left text-[13.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
-          :class="secondaryActive ? 'bg-[#101820] text-white' : 'text-[#354B60] hover:bg-[#F4F5F7] hover:text-[#101820]'"
-          @click="toggleSec"
-        ><span>{{ secondaryLabel }}</span></button>
-      </div>
-    </div>
+    </Transition>
   </div>
 </template>

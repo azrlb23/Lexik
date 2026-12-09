@@ -38,7 +38,8 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
           </svg>
         </button>
 
-        <div v-if="open" role="menu" class="absolute right-0 top-full mt-1.5 w-56 rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,32,0.14)]">
+        <Transition name="vt-mac-pop">
+          <div v-if="open" role="menu" class="origin-top-right absolute right-0 top-full mt-1.5 w-56 rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(16,24,32,0.14)]">
           <div class="border-b border-black/[0.06] px-2.5 py-2">
             <div class="truncate text-[13.5px] font-semibold text-[#101820]">{{ name }}</div>
             <div v-if="email" class="truncate text-[11.5px] text-[#354B60]">{{ email }}</div>
@@ -70,8 +71,23 @@ onBeforeUnmount(() => { document.removeEventListener("click", onDoc); document.r
               <span>Keluar</span>
             </button>
           </div>
-        </div>
+          </div>
+        </Transition>
       </div>
     </template>
   </div>
 </template>
+
+<style scoped>
+.vt-mac-pop-enter-active {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out;
+}
+.vt-mac-pop-leave-active {
+  transition: transform 190ms cubic-bezier(0.4, 0, 1, 1), opacity 150ms ease-in;
+}
+.vt-mac-pop-enter-from,
+.vt-mac-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.15);
+}
+</style>

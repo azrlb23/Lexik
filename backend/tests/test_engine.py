@@ -309,10 +309,9 @@ class TestHybridAggregator(unittest.TestCase):
         self.aggregator = HybridAggregator()
 
     def test_composite_score_formula(self):
-        """Composite = 0.50 * T1 + 0.35 * T2 + 0.15 * T3 bounded in [0.0, 100.0]."""
-        t1, t2, t3 = 60.0, 40.0, 20.0
-        expected = round(0.50 * t1 + 0.35 * t2 + 0.15 * t3, 2)
-        self.assertEqual(expected, 47.0)
+        """Composite = min(100.0, 1.0 * T1 + 0.85 * T2) under Option B union scoring."""
+        score = self.aggregator.calculate_composite_score(60.0, 40.0, 20.0)
+        self.assertEqual(score, 94.0)
 
     def test_end_to_end_pipeline_with_exact_reference_match(self):
         """Manuscript containing exact reference sentences triggers Tier 1 (RED) heatmap annotations."""
