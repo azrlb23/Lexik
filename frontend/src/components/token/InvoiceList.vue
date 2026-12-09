@@ -5,12 +5,16 @@ import { useNotification } from "../../composables/useNotification";
 import { billingService } from "../../services/billingService";
 import { useResumePayment } from "../../composables/useResumePayment";
 import { isResumable } from "../../utils/invoiceRow";
+import { apiErrorMessage } from "../../utils/errorMessage";
+import CancelInvoiceModal from "./CancelInvoiceModal.vue";
 
 defineProps<{ invoices: InvoiceRow[] }>();
 const emit = defineEmits<{ (e: "changed"): void }>();
 const { resumingId, resume } = useResumePayment(() => emit("changed"));
 const { showNotification } = useNotification();
 const downloading = ref<string | null>(null);
+const cancelTarget = ref<string | null>(null);
+const cancelling = ref(false);
 const label = (s: string) => ({ PAID: "Lunas", PENDING: "Menunggu pembayaran", EXPIRED: "Kedaluwarsa", FAILED: "Gagal", CANCEL: "Dibatalkan" } as Record<string, string>)[s] || s;
 const tone = (s: string) => (s === "PAID" ? "text-[#047857]" : s === "PENDING" ? "text-[#354B60]" : "text-[#B91C1C]");
 
@@ -23,6 +27,21 @@ async function downloadReceipt(orderId: string) {
     showNotification("Kuitansi PDF belum bisa diunduh.", "error");
   } finally {
     downloading.value = null;
+  }
+}
+
+async function onConfirmCancel(reason: string) {
+  if (!cancelTarget.value || cancelling.value) return;
+  cancelling.value = true;
+  try {
+    await billingService.cancelInvoice(cancelTarget.value, reason);
+    showNotification("Transaksi berhasil dibatalkan.", "info");
+    cancelTarget.value = null;
+    emit("changed");
+  } catch (err) {
+    showNotification(apiErrorMessage(err, "Gagal membatalkan transaksi."), "error");
+  } finally {
+    cancelling.value = false;
   }
 }
 </script>
@@ -40,13 +59,20 @@ async function downloadReceipt(orderId: string) {
           <div class="text-right">
             <p class="text-[14px] font-semibold tabular-nums text-[#101820]">{{ rupiah(i.amount) }}</p>
             <p class="text-[12px] font-medium" :class="tone(i.status)">{{ label(i.status) }}</p>
-            <button
-              v-if="isResumable(i)"
-              type="button"
-              :disabled="resumingId !== null"
-              class="mt-1 cursor-pointer text-[12px] font-semibold text-[#101820] underline underline-offset-2 transition-colors hover:text-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
-              @click="resume(i.orderId)"
-            >{{ resumingId === i.orderId ? "Membuka..." : "Lanjutkan pembayaran" }}</button>
+            <div v-if="isResumable(i)" class="mt-1 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                :disabled="cancelling || resumingId !== null"
+                class="cursor-pointer text-[12px] font-semibold text-[#101820] underline underline-offset-2 transition-colors hover:text-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+                @click="resume(i.orderId)"
+              >{{ resumingId === i.orderId ? "Membuka..." : "Lanjutkan pembayaran" }}</button>
+              <button
+                type="button"
+                :disabled="cancelling || resumingId !== null"
+                class="cursor-pointer text-[12px] font-semibold text-[#B91C1C] underline underline-offset-2 transition-colors hover:text-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
+                @click="cancelTarget = i.orderId"
+              >Batalkan</button>
+            </div>
           </div>
           <button
             type="button"
@@ -67,5 +93,12 @@ async function downloadReceipt(orderId: string) {
         </div>
       </li>
     </ul>
+    <CancelInvoiceModal
+      :open="cancelTarget !== null"
+      :order-id="cancelTarget"
+      :submitting="cancelling"
+      @close="cancelTarget = null"
+      @confirm="onConfirmCancel"
+    />
   </section>
 </template>

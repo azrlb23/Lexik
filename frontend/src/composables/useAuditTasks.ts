@@ -107,8 +107,17 @@ export function useAuditTasks(limit = 20) {
     }
   }
 
+  async function exportPdf() {
+    try {
+      await auditService.exportHistoryPdf();
+      showNotification("Riwayat pemeriksaan berhasil diunduh.", "success");
+    } catch {
+      showNotification("Gagal mengunduh riwayat PDF.", "error");
+    }
+  }
+
   onMounted(refresh);
-  return { tasks, loading, error, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv };
+  return { tasks, loading, error, page, pages, total, activeTasks, doneTasks, refresh, changePage, cancel, removeDocument, exportCsv, exportPdf };
 }
 
 const STAGE_LABELS: Record<string, string> = {

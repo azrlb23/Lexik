@@ -2,12 +2,13 @@
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import RiwayatFilters, { type RiwayatFilter } from "../components/riwayat/RiwayatFilters.vue";
+import RiwayatExportMenu from "../components/riwayat/RiwayatExportMenu.vue";
 import RiwayatRow from "../components/riwayat/RiwayatRow.vue";
 import ConfirmDialog from "../components/common/ConfirmDialog.vue";
 import { isActiveStatus, isFailedStatus, useAuditTasks } from "../composables/useAuditTasks";
 
 const router = useRouter();
-const { tasks, loading, error, page, pages, total, refresh, changePage, cancel, removeDocument, exportCsv } = useAuditTasks();
+const { tasks, loading, error, page, pages, total, refresh, changePage, cancel, removeDocument, exportCsv, exportPdf } = useAuditTasks();
 const filter = ref<RiwayatFilter>("ALL");
 const query = ref("");
 const pendingCancel = ref<string | null>(null);
@@ -62,9 +63,7 @@ async function confirmDelete() {
           />
         </label>
         <RiwayatFilters v-model:filter="filter" />
-        <button type="button" :disabled="tasks.length === 0" aria-label="Unduh CSV" title="Unduh CSV" class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#101820] shadow-[0_1px_4px_rgba(16,24,32,0.10)] transition-colors duration-200 hover:bg-[#FAFAFB] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40" @click="exportCsv">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-        </button>
+        <RiwayatExportMenu :disabled="tasks.length === 0" @export-pdf="exportPdf" @export-csv="exportCsv" />
         <router-link to="/periksa" aria-label="Periksa naskah baru" title="Periksa naskah baru" class="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#101820] text-white transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         </router-link>
