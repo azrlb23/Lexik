@@ -13,6 +13,10 @@ def cache_path_for(doc_id: Any) -> Path:
     return Path(settings.UPLOAD_DIR) / f"{doc_id}.txt"
 
 
+def section_path_for(doc_id: Any) -> Path:
+    return Path(settings.UPLOAD_DIR) / f"{doc_id}.sections.json"
+
+
 def read_cached_text(doc_id: Any) -> str | None:
     if not doc_id:
         return None
@@ -40,6 +44,8 @@ def delete_cached_text(doc_id: Any) -> None:
         return
     with contextlib.suppress(OSError):
         cache_path_for(doc_id).unlink(missing_ok=True)
+    with contextlib.suppress(OSError):
+        section_path_for(doc_id).unlink(missing_ok=True)
 
 
 def get_or_extract_document_text(
