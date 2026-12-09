@@ -117,6 +117,10 @@
 .vt-mac-expand-enter-from, .vt-mac-expand-leave-to { max-height: 0; opacity: 0; transform: translateY(-6px); }
 .vt-mac-expand-enter-to, .vt-mac-expand-leave-from { max-height: 360px; opacity: 1; transform: translateY(0); }
 
+.vt-drop-swap-enter-active, .vt-drop-swap-leave-active { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease; }
+.vt-drop-swap-enter-from { opacity: 0; transform: translateY(6px) scale(0.985); }
+.vt-drop-swap-leave-to { opacity: 0; transform: translateY(-4px) scale(0.985); }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-a, .animate-float-b, .animate-card-left, .animate-card-right, .animate-fade-up {
     animation: none !important;
@@ -136,7 +140,9 @@
   .vt-mac-modal-leave-active,
   .vt-mac-dialog,
   .vt-mac-expand-enter-active,
-  .vt-mac-expand-leave-active {
+  .vt-mac-expand-leave-active,
+  .vt-drop-swap-enter-active,
+  .vt-drop-swap-leave-active {
     transition: none !important;
   }
 }

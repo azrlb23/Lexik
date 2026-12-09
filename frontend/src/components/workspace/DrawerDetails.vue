@@ -109,16 +109,18 @@ const forensicTag = computed(() => {
         <a v-if="safeHttpUrl(selected.source_url)" :href="safeHttpUrl(selected.source_url)!" target="_blank" rel="noopener noreferrer" class="inline-block text-[13px] font-medium text-[#0F766E] hover:underline">Periksa tautan DOI</a>
         <span v-else-if="selected.source_url" class="inline-block text-[13px] text-[#5E5A6B]">{{ selected.source_url }}</span>
       </div>
-      <div v-else class="rounded-2xl border border-[#E8ECEB] bg-[#F8FAFC] p-3.5">
-        <p class="text-[12.5px] font-medium text-[#5E5A6B]">Kutipan pada sumber pembanding</p>
-        <p v-if="selected.matched_source_text" class="mt-1.5 max-h-36 overflow-y-auto pr-1 text-[13.5px] leading-relaxed text-[#14111C]">
-          <template v-for="(tok, idx) in quoteTokens" :key="idx">
-            <span v-if="tok.match" class="rounded bg-[#FEE2E2]/80 px-0.5 text-[#14111C]">{{ tok.text }}</span>
-            <template v-else>{{ tok.text }}</template>
-          </template>
-        </p>
-        <p v-else class="mt-1.5 text-[13px] italic text-[#5E5A6B]">Kutipan teks tidak tersedia dari sumber; kecocokan berbasis judul/snippet indeks.</p>
-        <div class="mt-2.5 flex flex-wrap items-center gap-3">
+      <div v-else class="space-y-2">
+        <p class="text-[13px] font-medium text-[#5E5A6B]">Kutipan pada sumber pembanding</p>
+        <div class="mt-2 border-l-2 pl-3" :class="indicatorTheme.border">
+          <p v-if="selected.matched_source_text" class="max-h-36 overflow-y-auto pr-1 text-[13.5px] leading-[1.625] text-[#101820]">
+            <template v-for="(tok, idx) in quoteTokens" :key="idx">
+              <span v-if="tok.match" class="rounded px-0.5 text-[#101820]" :class="indicatorTheme.highlight">{{ tok.text }}</span>
+              <template v-else>{{ tok.text }}</template>
+            </template>
+          </p>
+          <p v-else class="text-[13px] italic text-[#5E5A6B]">Kutipan teks tidak tersedia dari sumber; kecocokan berbasis judul/snippet indeks.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 pt-0.5">
           <button type="button" class="cursor-pointer text-[13px] font-semibold text-[#0F766E] hover:underline" @click="emit('preview-source', { title: selected.source_title, corpus_doc_id: selected.corpus_doc_id || selected.source_chunk_id, source_url: selected.source_url })">Lihat isi teks pembanding</button>
           <a v-if="safeHttpUrl(selected.source_url)" :href="safeHttpUrl(selected.source_url)!" target="_blank" rel="noopener noreferrer" class="text-[13px] font-medium text-[#5E5A6B] hover:text-[#0F766E] hover:underline">Buka sumber</a>
         </div>
