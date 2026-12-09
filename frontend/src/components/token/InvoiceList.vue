@@ -3,8 +3,12 @@ import { ref } from "vue";
 import { rupiah, type InvoiceRow } from "../../composables/useTokenPurchase";
 import { useNotification } from "../../composables/useNotification";
 import { billingService } from "../../services/billingService";
+import { useResumePayment } from "../../composables/useResumePayment";
+import { isResumable } from "../../utils/invoiceRow";
 
 defineProps<{ invoices: InvoiceRow[] }>();
+const emit = defineEmits<{ (e: "changed"): void }>();
+const { resumingId, resume } = useResumePayment(() => emit("changed"));
 const { showNotification } = useNotification();
 const downloading = ref<string | null>(null);
 const label = (s: string) => ({ PAID: "Lunas", PENDING: "Menunggu pembayaran", EXPIRED: "Kedaluwarsa", FAILED: "Gagal", CANCEL: "Dibatalkan" } as Record<string, string>)[s] || s;
@@ -36,6 +40,13 @@ async function downloadReceipt(orderId: string) {
           <div class="text-right">
             <p class="text-[14px] font-semibold tabular-nums text-[#101820]">{{ rupiah(i.amount) }}</p>
             <p class="text-[12px] font-medium" :class="tone(i.status)">{{ label(i.status) }}</p>
+            <button
+              v-if="isResumable(i)"
+              type="button"
+              :disabled="resumingId !== null"
+              class="mt-1 cursor-pointer text-[12px] font-semibold text-[#101820] underline underline-offset-2 transition-colors hover:text-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-50"
+              @click="resume(i.orderId)"
+            >{{ resumingId === i.orderId ? "Membuka..." : "Lanjutkan pembayaran" }}</button>
           </div>
           <button
             type="button"
