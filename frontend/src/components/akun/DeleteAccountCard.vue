@@ -55,24 +55,26 @@ async function removeAccount() {
       </button>
     </div>
 
-    <div v-if="open" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">
-      <div ref="modalRef" tabindex="-1" class="w-full max-w-md rounded-2xl bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
-        <h3 id="hapus-konfirmasi" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Yakin menghapus akun?</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
-        <div class="mt-6 space-y-4">
+    <Teleport to="body">
+    <div v-if="open" class="fixed inset-0 z-[70] flex items-end justify-center bg-[#101820]/35 p-4 backdrop-blur-[2px] sm:items-center" @click.self="open = false">
+      <div ref="modalRef" tabindex="-1" class="w-full max-w-md rounded-lg border border-black/[0.06] bg-white p-5 shadow-float focus:outline-none" role="dialog" aria-modal="true" aria-labelledby="hapus-konfirmasi">
+        <h3 id="hapus-konfirmasi" class="text-[18px] font-semibold tracking-[-0.02em] text-[#101820]">Yakin menghapus akun?</h3>
+        <p class="mt-1.5 text-[14px] leading-relaxed text-[#354B60]">Tindakan ini tidak bisa dibatalkan. Ketik HAPUS untuk melanjutkan.</p>
+        <div class="mt-4 space-y-3.5">
           <AuthField id="hapus-ketik" v-model="typed" label="Ketik HAPUS" />
           <AuthField id="hapus-sandi" v-model="password" type="password" label="Kata sandi akun (kosongkan jika login Google tanpa sandi)" />
         </div>
-        <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[13.5px] font-semibold" @click="open = false">Batal</button>
+        <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button type="button" class="vt-btn-light inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold" @click="open = false">Batal</button>
           <button
             type="button"
             :disabled="!confirmed || busy"
-            class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-5 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
+            class="vt-btn-dark inline-flex h-10 cursor-pointer items-center justify-center rounded-lg px-4 text-[13.5px] font-semibold disabled:cursor-not-allowed disabled:opacity-40"
             @click="removeAccount"
           >{{ busy ? "Menghapus..." : "Hapus permanen" }}</button>
         </div>
       </div>
     </div>
+    </Teleport>
   </section>
 </template>

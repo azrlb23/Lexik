@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LegalDocument from "../components/legal/LegalDocument.vue";
+
 const sections = [
   {
     title: "1. Model 3-Role SaaS (FREE, PREMIUM, ADMIN)",
@@ -20,34 +22,11 @@ const sections = [
 </script>
 
 <template>
-  <div class="mx-auto max-w-[920px] px-4 pb-20 pt-8 font-sans sm:px-6 sm:pt-12">
-    <div class="mb-6">
-      <router-link
-        to="/"
-        class="vt-btn-light inline-flex h-10 items-center gap-2 rounded-lg px-5 text-[13.5px] font-semibold text-[#14111C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-      >
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-        Kembali ke Beranda
-      </router-link>
-    </div>
-
-    <article class="rounded-[32px] border border-[#E8ECEB] bg-white p-6 shadow-float sm:p-10">
-      <header class="border-b border-[#E8ECEB] pb-6">
-        <h1 class="text-[28px] font-semibold leading-[1.15] tracking-[-0.035em] text-[#14111C] sm:text-[34px]">
-          Ketentuan Layanan VeriText AI
-        </h1>
-        <p class="mt-3 text-[15px] leading-[1.6] text-[#4B4757]">
-          Aturan penggunaan layanan audit orisinalitas, perhitungan token, pembayaran, dan interpretasi skor deteksi.
-        </p>
-        <p class="mt-2 text-[13px] font-medium text-[#5E5A6B]">Pembaruan terakhir: November 2026</p>
-      </header>
-
-      <div class="mt-6 space-y-6">
-        <section v-for="sec in sections" :key="sec.title" class="border-t border-[#E8ECEB] pt-5 first:border-t-0 first:pt-0">
-          <h2 class="text-[17px] font-semibold tracking-[-0.02em] text-[#14111C]">{{ sec.title }}</h2>
-          <p class="mt-2 text-[14.5px] leading-[1.7] text-[#4B4757]">{{ sec.body }}</p>
-        </section>
-      </div>
-    </article>
-  </div>
+  <LegalDocument
+    title="Ketentuan Layanan Lexik"
+    intro="Aturan penggunaan layanan audit orisinalitas, perhitungan token, pembayaran, dan interpretasi skor deteksi."
+    updated="November 2026"
+    :sections="sections"
+    :related="{ to: '/privasi', label: 'Baca Kebijakan Privasi' }"
+  />
 </template>
