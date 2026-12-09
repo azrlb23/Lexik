@@ -14,6 +14,9 @@ export function registerTokenRefreshedHandler(handler: (token: string) => void) 
 }
 
 export async function performSilentRefresh(): Promise<string | null> {
+  if (import.meta.env.VITE_DEMO_MODE === "true") {
+    return "lexik-imk-demo-token";
+  }
   if (!refreshPromise) {
     refreshPromise = axios
       .post(

@@ -6,16 +6,24 @@ import { registerAuthExpiredHandler, registerTokenRefreshedHandler } from "./ser
 import { useAuthStore } from "./stores/auth";
 import "./assets/main.css";
 
-const app = createApp(App);
-const pinia = createPinia();
+async function bootstrap() {
+  const app = createApp(App);
+  const pinia = createPinia();
 
-app.use(pinia);
-app.use(router);
-registerAuthExpiredHandler(() => {
-  useAuthStore(pinia).clearLocalSession();
-});
-registerTokenRefreshedHandler((nextToken) => {
-  useAuthStore(pinia).setAccessToken(nextToken);
-});
+  app.use(pinia);
+  if (import.meta.env.VITE_DEMO_MODE === "true") {
+    const { installDemo } = await import("./demo/demoBoot");
+    installDemo(pinia);
+  }
+  app.use(router);
+  registerAuthExpiredHandler(() => {
+    useAuthStore(pinia).clearLocalSession();
+  });
+  registerTokenRefreshedHandler((nextToken) => {
+    useAuthStore(pinia).setAccessToken(nextToken);
+  });
 
-app.mount("#app");
+  app.mount("#app");
+}
+
+bootstrap();
