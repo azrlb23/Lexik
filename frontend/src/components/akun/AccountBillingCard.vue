@@ -78,24 +78,26 @@ onMounted(loadInvoices);
     </div>
 
     <Teleport to="body">
-      <div v-if="openHistory" class="fixed inset-0 z-[70] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="openHistory = false">
-        <div ref="modalRef" tabindex="-1" class="max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-lg border border-black/[0.06] bg-white p-5 shadow-float" role="dialog" aria-modal="true" aria-labelledby="riwayat-modal-judul">
-          <div class="mb-3 flex items-center justify-between gap-3 border-b border-black/[0.06] pb-3">
-            <h3 id="riwayat-modal-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Riwayat pembelian</h3>
-            <button
-              type="button"
-              aria-label="Tutup"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820]"
-              @click="openHistory = false"
-            >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+      <Transition name="vt-mac-modal">
+        <div v-if="openHistory" class="fixed inset-0 z-[70] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="openHistory = false">
+          <div ref="modalRef" tabindex="-1" class="vt-mac-dialog max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-lg border border-black/[0.06] bg-white p-5 shadow-float" role="dialog" aria-modal="true" aria-labelledby="riwayat-modal-judul">
+            <div class="mb-3 flex items-center justify-between gap-3 border-b border-black/[0.06] pb-3">
+              <h3 id="riwayat-modal-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Riwayat pembelian</h3>
+              <button
+                type="button"
+                aria-label="Tutup"
+                class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#354B60] transition-colors hover:bg-black/[0.04] hover:text-[#101820]"
+                @click="openHistory = false"
+              >
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <InvoiceList :invoices="invoices" @changed="loadInvoices" />
           </div>
-          <InvoiceList :invoices="invoices" @changed="loadInvoices" />
         </div>
-      </div>
+      </Transition>
     </Teleport>
   </section>
 </template>

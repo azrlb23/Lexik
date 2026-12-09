@@ -61,8 +61,9 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
 
 <template>
   <Teleport to="body">
-    <div v-if="open" class="fixed inset-0 z-[110] flex items-center justify-center bg-[#101820]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')">
-      <div ref="dialogRef" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="src-preview-title" class="flex max-h-[88vh] w-full max-w-5xl flex-col rounded-2xl border border-black/[0.05] bg-white p-5 shadow-float sm:p-6">
+    <Transition name="vt-mac-modal">
+      <div v-if="open" class="fixed inset-0 z-[110] flex items-center justify-center bg-[#101820]/45 p-4 backdrop-blur-[2px]" @click.self="emit('close')">
+        <div ref="dialogRef" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="src-preview-title" class="vt-mac-dialog flex max-h-[88vh] w-full max-w-5xl flex-col rounded-2xl border border-black/[0.05] bg-white p-5 shadow-float sm:p-6">
         <div class="flex shrink-0 items-start justify-between gap-4 border-b border-black/[0.05] pb-3">
           <div class="min-w-0 flex-1">
             <p class="text-[12.5px] font-medium text-[#354B60]">{{ data?.category || "Perbandingan Naskah & Sumber" }}</p>
@@ -142,5 +143,6 @@ watch(() => [props.open, props.target], async ([isOpen]) => {
         </div>
       </div>
     </div>
+    </Transition>
   </Teleport>
 </template>
