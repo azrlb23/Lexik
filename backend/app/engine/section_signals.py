@@ -21,10 +21,16 @@ _CAPTION_VERB = re.compile(
     r"\b(?:bahwa|that|menunjukkan|memperlihatkan|menyajikan|shows?|showed|presents?"
     r"|indicates?|illustrates?|depicts?)\b", re.I,
 )
-_APA_AUTHOR = re.compile(r"^[A-Z][\w'’\-]+(?: [A-Z][\w'’\-]+)*,\s+(?:[A-Z]\.\s*-?)+")
-_ORG_AUTHOR = re.compile(r"^[A-Z][^()]{2,100}?[.,]\s*\((?:19|20)\d{2}[a-z]?\)")
+_NAME = r"[A-Z][\w'’\-]+(?: [A-Z][\w'’\-]+)*"
+_PERSON = rf"{_NAME},\s+(?:[A-Z]\.\s*-?\s*)+"
+_AUTHORS = rf"{_PERSON}(?:,?\s*(?:&|dan|and)?\s*{_PERSON})*(?:,?\s*et al\.)?"
+_ORG = r"[A-Z][\w&'’\-]*,?(?: (?:[A-Z][\w&'’\-]*,?|dan|and|of|&))*\."
+# Tahun harus langsung mengikuti blok penulis lalu diikuti judul, bukan kalimat.
+_ENTRY = re.compile(
+    rf"^(?:{_AUTHORS}|{_ORG})\s*\(?(?:19|20)\d{{2}}[a-z]?\)?[.,]\s+\S+\s+\S+"
+)
 _IEEE = re.compile(r"^\[\d{1,3}\]\s+\S")
-_YEAR = re.compile(r"\(\s*(?:19|20)\d{2}[a-z]?\s*\)|\b(?:19|20)\d{2}[a-z]?[.,]")
+_YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
 
 
 def word_count(text: str) -> int:
@@ -83,7 +89,7 @@ def looks_like_reference(text: str) -> bool:
     teks = " ".join(text.split())
     if word_count(teks) < 4 or not _YEAR.search(teks):
         return False
-    return bool(_APA_AUTHOR.match(teks) or _ORG_AUTHOR.match(teks) or _IEEE.match(teks))
+    return bool(_ENTRY.match(teks) or _IEEE.match(teks))
 
 
 def is_all_caps(text: str) -> bool:

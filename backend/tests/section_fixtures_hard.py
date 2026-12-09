@@ -14,9 +14,9 @@ from tests.section_fixture_content_hard import HARD_ID
 GroundTruth = dict[str, SectionType]
 
 
-def _truth(row_sep: str, with_rows: bool = True) -> GroundTruth:
+def _truth(entries: list[tuple], row_sep: str, with_rows: bool = True) -> GroundTruth:
     kunci: GroundTruth = {}
-    for jenis, teks, label in HARD_ID:
+    for jenis, teks, label in entries:
         if jenis == "pb" or (jenis == "row" and not with_rows):
             continue
         kunci[(row_sep.join(teks) if jenis == "row" else teks).strip()] = label
@@ -33,9 +33,9 @@ def truth_of(line: str, truth: GroundTruth) -> SectionType:
     return hits.pop()
 
 
-def build_hard_docx(path: str) -> GroundTruth:
+def build_hard_docx(path: str, entries: list[tuple] = HARD_ID) -> GroundTruth:
     doc = docx.Document()
-    for jenis, kelompok in groupby(HARD_ID, key=lambda e: e[0]):
+    for jenis, kelompok in groupby(entries, key=lambda e: e[0]):
         item = list(kelompok)
         if jenis == "row":
             tabel = doc.add_table(rows=len(item), cols=len(item[0][1]))
@@ -50,20 +50,23 @@ def build_hard_docx(path: str) -> GroundTruth:
             run = doc.add_paragraph().add_run(teks)
             run.bold = jenis in ("bh", "cover")
     doc.save(path)
-    return _truth(" | ")
+    return _truth(entries, " | ")
 
 
-def build_hard_plain(path: str) -> GroundTruth:
+def build_hard_plain(path: str, entries: list[tuple] = HARD_ID) -> GroundTruth:
     """Teks polos: judul dipisah baris kosong; tabel tidak disertakan."""
-    baris = [t for j, t, _ in HARD_ID if j not in ("pb", "row")]
+    baris = [t for j, t, _ in entries if j not in ("pb", "row")]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n\n".join(baris))
-    return _truth(" ", with_rows=False)
+    return _truth(entries, " ", with_rows=False)
 
 
-def build_hard_pdf(path: str) -> GroundTruth:
-    """Judul tebal satu poin lebih besar, tabel tanpa garis, paragraf panjang terbungkus."""
-    dasar = {"fontName": "Helvetica", "fontSize": 11, "leading": 15}
+def build_hard_pdf(path: str, entries: list[tuple] = HARD_ID, narrow: bool = False) -> GroundTruth:
+    """Judul tebal satu poin lebih besar, tabel tanpa garis, paragraf panjang terbungkus.
+
+    narrow=True meniru satu kolom jurnal dua kolom: huruf 10 pt, lebar teks sekitar 230 pt.
+    """
+    dasar = {"fontName": "Helvetica", "fontSize": 10 if narrow else 11, "leading": 14}
     gaya = {
         "p": ParagraphStyle("p", **dasar),
         "caption": ParagraphStyle("c", **dasar),
@@ -71,12 +74,14 @@ def build_hard_pdf(path: str) -> GroundTruth:
         "cover": ParagraphStyle("cv", **{**dasar, "fontName": "Helvetica-Bold", "fontSize": 16}),
     }
     cerita: list = []
-    for jenis, kelompok in groupby(HARD_ID, key=lambda e: e[0]):
+    for jenis, kelompok in groupby(entries, key=lambda e: e[0]):
         item = list(kelompok)
         if jenis == "row":
             cerita += [Table([list(e[1]) for e in item]), Spacer(1, 8)]
             continue
         for _, teks, _ in item:
             cerita.append(PageBreak() if jenis == "pb" else Paragraph(teks, gaya[jenis]))
-    SimpleDocTemplate(path, pagesize=A4, title="Fixture", author="Fixture").build(cerita)
-    return _truth(" ")
+    margin = 182 if narrow else 72
+    SimpleDocTemplate(path, pagesize=A4, leftMargin=margin, rightMargin=margin,
+                      title="Fixture", author="Fixture").build(cerita)
+    return _truth(entries, " ")

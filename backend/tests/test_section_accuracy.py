@@ -17,6 +17,15 @@ from tests.section_fixtures_hard import (
     truth_of,
 )
 
+from functools import partial
+
+from tests.section_fixture_content_real import (
+    BACK_APPENDIX,
+    BACK_BIODATA,
+    BACK_RIWAYAT,
+    CHAPTER_ONLY,
+)
+
 MIN_ACCURACY = 0.97
 _CASES = {
     "thesis.docx": build_thesis_docx,
@@ -25,6 +34,18 @@ _CASES = {
     "hard.docx": build_hard_docx,
     "hard.pdf": build_hard_pdf,
     "hard.txt": build_hard_plain,
+    "chapter.docx": partial(build_hard_docx, entries=CHAPTER_ONLY),
+    "chapter.pdf": partial(build_hard_pdf, entries=CHAPTER_ONLY, narrow=True),
+    "chapter.txt": partial(build_hard_plain, entries=CHAPTER_ONLY),
+    "appendix.docx": partial(build_hard_docx, entries=BACK_APPENDIX),
+    "appendix.pdf": partial(build_hard_pdf, entries=BACK_APPENDIX),
+    "appendix.txt": partial(build_hard_plain, entries=BACK_APPENDIX),
+    "biodata.docx": partial(build_hard_docx, entries=BACK_BIODATA),
+    "biodata.pdf": partial(build_hard_pdf, entries=BACK_BIODATA),
+    "biodata.txt": partial(build_hard_plain, entries=BACK_BIODATA),
+    "riwayat.docx": partial(build_hard_docx, entries=BACK_RIWAYAT),
+    "riwayat.pdf": partial(build_hard_pdf, entries=BACK_RIWAYAT),
+    "riwayat.txt": partial(build_hard_plain, entries=BACK_RIWAYAT),
 }
 
 

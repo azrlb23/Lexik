@@ -61,7 +61,9 @@ _RAW_PATTERNS: dict[SectionType, str] = {
         r"(halaman |lembar )?(pengesahan|persetujuan)|lembar pernyataan( keaslian)?"
         r"|approval( sheet| page)?"
     ),
-    SectionType.LAMPIRAN: r"(lampiran|appendix)( [a-z0-9.]+)?|appendices",
+    SectionType.LAMPIRAN: (
+        r"(lampiran|appendix)( [a-z0-9]{1,3}[.:)]?( \S+){0,8})?|appendices"
+    ),
 }
 
 HEADING_PATTERNS: dict[SectionType, re.Pattern[str]] = {
@@ -82,6 +84,10 @@ _NUMBERING = re.compile(
 )
 
 
+# "Lampiran 1 berisi ..." adalah kalimat, bukan judul lampiran berjudul.
+_APPENDIX_SENTENCE = re.compile(r"^(?i:lampiran|appendix)\s+\S+\s+[a-z]")
+
+
 def match_heading(line_text: str) -> SectionType | None:
     """Kembalikan tipe bagian bila seluruh baris adalah judul yang dikenal."""
     teks = " ".join(line_text.split())
@@ -90,5 +96,7 @@ def match_heading(line_text: str) -> SectionType | None:
     bersih = _NUMBERING.sub("", teks.lower()).strip(" .:")
     for tipe, pola in HEADING_PATTERNS.items():
         if pola.fullmatch(bersih):
+            if tipe == SectionType.LAMPIRAN and _APPENDIX_SENTENCE.match(teks):
+                return None
             return tipe
     return None

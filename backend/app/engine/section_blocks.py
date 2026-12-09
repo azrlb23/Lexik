@@ -30,6 +30,8 @@ def _row_like(rec: LineRecord, cap: LineRecord, body: float | None, lines, i) ->
     teks = rec.text
     if rec.page != cap.page or teks.endswith(_END_PUNCT) or word_count(teks) > _MAX_ROW_WORDS:
         return False
+    if teks[:1].islower() or ", " in teks:  # ciri kalimat isi yang terbungkus
+        return False
     if is_table_caption(teks) or is_figure_caption(teks) or classify(lines, i, body):
         return False
     return rec.size is None or body is None or rec.size <= body * 1.02
@@ -43,7 +45,9 @@ def _unruled_rows(lines: list[LineRecord], c: int, body: float | None) -> list[i
         if not _row_like(lines[i], lines[c], body, lines, i):
             break
         baris.append(i)
-    return baris if len(baris) >= 2 else []
+    sel = [lines[i].text for i in baris]
+    mirip_sel = any(any(c.isdigit() for c in t) for t in sel) or all(word_count(t) <= 4 for t in sel)
+    return baris if len(baris) >= 2 and mirip_sel else []
 
 
 def _caption_text(lines: list[LineRecord], i: int) -> str:
