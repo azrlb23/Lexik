@@ -132,7 +132,7 @@ watch(() => route.params.id, (id) => {
       <router-link to="/riwayat" class="mt-6 inline-flex h-10 cursor-pointer items-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] focus-visible:ring-offset-2">Kembali ke Riwayat</router-link>
     </div>
     <div v-else class="space-y-4">
-      <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :forensic-notice="forensicNotice" />
+      <ScoreHeader :title="report.document_title" :composite="report.score_composite ?? 0" :lexical="report.score_lexical" :semantic="report.score_semantic" :stylometric="report.score_stylometric" :forensic-notice="forensicNotice" :sources="sources" :annotations="annotations" />
       <CoverageNotice :note="report.coverage_note" :edited="report.edited_sentences" :unverified="report.edited_unverified" />
       <DocumentHighlights :report-id="report.id" :text="documentText" :document-html="report.document_html" :annotations="annotations" :selected="selected" :refresh-key="docRefreshKey" :exporting="exporting" :exporting-doc="exportingDoc" @select="(a) => { selected = a; drawerOpen = true; }" @mutated="onDocMutated" @download="download" @download-doc="downloadDoc" />
       <SourcesPanel :sources="sources" :annotations="annotations" @select-annotation="(a) => { selected = a; drawerOpen = true; }" @preview-source="openSourcePreview" />

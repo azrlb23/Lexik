@@ -56,7 +56,7 @@ Baca berkas ini terlebih dahulu pada setiap sesi baru. Berkas ini adalah rujukan
 4. **Transaksi Saldo & Webhook Wajib Atomik**:
    - Setiap pemotongan token (`DEBIT_AUDIT`, `DEBIT_CHAT_PARAPHRASE`), refund (`CREDIT_REFUND`), dan top-up (`CREDIT_TOPUP`) **wajib** menggunakan row-level locking (`SELECT ... FOR UPDATE`) di dalam transaksi database aktif.
 5. **Rumus Skor Komposit & Tag Warna Semantik**:
-   - $S_{\text{Composite}} = (0.50 \times S_{\text{Lexical}}) + (0.35 \times S_{\text{Semantic}}) + (0.15 \times S_{\text{Stylometric}})$
+   - **Similarity Union (Plagiarisme Terpisah dari Pola AI)**: $S_{\text{Composite}} = \min(100.0,\; 1.00 \times S_{\text{Lexical}} + 0.85 \times S_{\text{Semantic}})$ (Leksikal `T1` dan Semantik `T2` saling eksklusif; `score_stylometric` / Pola AI ditampilkan sebagai indeks terpisah dan kalimat `Daftar Pustaka` ditandai `is_citation=True` agar tidak mengencerkan pembagi skor). Status Evaluasi wajib naik ke **Perlu Tinjauan Lanjutan** jika satu sumber $\ge 5\%$ atau ada $\ge 5$ kalimat verbatim ($\ge 95\%$) dari sumber sama, dan ke **Memerlukan Revisi** jika satu sumber $\ge 20\%$ atau $S_{\text{Composite}} > 40\%$.
    - Tag kalimat (`match_type`): `NONE`, `RED` (Leksikal $\ge 80\%$), `ORANGE` (Semantik $\ge 75\%$), `YELLOW` (Stilometri / Anomali AI), `RESOLVED_GREEN` (Kalimat yang telah diperbaiki melalui fitur *in-place paraphrase*).
 6. **Zero Auto-Ingestion & Hard-Delete Cascade (UU PDP No. 27/2022)**:
    - Naskah pengguna tidak pernah dimasukkan otomatis ke tabel `corpus_documents`.
