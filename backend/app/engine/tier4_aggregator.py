@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -9,6 +8,7 @@ from app.engine.ai_detector import GeminiAIDetector
 from app.engine.citation_verifier import CitationFinding, CitationVerifier
 from app.engine.preprocessor import SentenceSpan, TextPreprocessor
 from app.engine.reference_corpus import ReferenceCorpusBank
+from app.engine.scoring_policy import sanitize_score_value
 from app.engine.tier1_lexical import LexicalAnalysisResult, WinnowingLexicalEngine
 from app.engine.tier2_semantic import SemanticAnalysisResult, SemanticEngine
 from app.engine.tier3_stylometric import StylometricAnalysisResult, StylometricEngine
@@ -75,11 +75,7 @@ class HybridAggregator:
 
     @staticmethod
     def sanitize_score(val: Any) -> float:
-        try:
-            f = float(val)
-            return 0.0 if math.isnan(f) or math.isinf(f) else round(min(100.0, max(0.0, f)), 2)
-        except (TypeError, ValueError):
-            return 0.0
+        return sanitize_score_value(val)
 
     def calculate_composite_score(self, score_t1: float, score_t2: float, score_t3: float) -> float:
         raw = (
