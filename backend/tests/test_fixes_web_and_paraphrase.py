@@ -41,9 +41,9 @@ def test_paraphrase_prompt_locks_original_language() -> None:
     assert engine == "DeepSeek (test)"
     assert len(captured_prompts) == 1
     prompt = captured_prompts[0]
-    assert "WAJIB pertahankan bahasa yang sama persis dengan teks asli" in prompt
+    assert "BAHASA TEKS ASLI: Indonesia" in prompt
     assert "bahasa Indonesia formal baku" in prompt
-    assert "jangan diterjemahkan ke bahasa lain" in prompt
+    assert "DILARANG menerjemahkan ke bahasa lain" in prompt
 
 
 def test_gemini_ai_detector_default_aligns_with_router9() -> None:

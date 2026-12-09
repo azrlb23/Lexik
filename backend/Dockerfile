@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY . .
 
 RUN useradd --create-home --shell /bin/bash veritext \
-    && mkdir -p /app/uploads /app/logs \
+    && mkdir -p /app/uploads /app/logs /app/.cache/huggingface \
     && chown -R veritext:veritext /app
 
 USER veritext

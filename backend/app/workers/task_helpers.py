@@ -15,7 +15,8 @@ from sqlalchemy import and_, or_
 
 from app.models.audit import AuditTask
 from app.models.corpus import CorpusDocument, DocumentChunk, LexicalFingerprint
-from app.workers.corpus_candidates import LEXICAL_CANDIDATE_DOCS, pick_candidate_docs
+from app.workers.corpus_candidate_sql import fetch_candidate_rows, score_candidate_docs
+from app.workers.corpus_candidates import LEXICAL_CANDIDATE_DOCS
 from app.workers.audit_refunds import _refund_audit_debit, handle_web_scan_refund  # noqa: F401
 
 
@@ -39,15 +40,9 @@ def load_corpus_indexes(
         )
         if doc_text:
             doc_hashes = list({h for h, _ in corpus_bank.lexical_engine.extract_fingerprints(doc_text)})
-            raw_rows = []
-            for i in range(0, len(doc_hashes), 4000):
-                raw_rows.extend(q_base.filter(LexicalFingerprint.fingerprint_hash.in_(doc_hashes[i : i + 4000])).all())
-            hash_docs: dict[int, set[str]] = {}
-            for fp_hash, doc_id, *_ in raw_rows:
-                hash_docs.setdefault(fp_hash, set()).add(str(doc_id))
-            candidates = pick_candidate_docs(hash_docs, max_candidate_docs)
-            rows = [r for r in raw_rows if str(r[1]) in candidates]
-            cand_ids = list({r[1] for r in rows})
+            candidates = score_candidate_docs(db, doc_hashes, max_candidate_docs)
+            cand_ids = [uuid.UUID(c) for c in candidates]
+            rows = fetch_candidate_rows(db, doc_hashes, cand_ids)
             doc_texts: dict[Any, str] = {}
             for i in range(0, len(cand_ids), 200):
                 chunk_rows = (

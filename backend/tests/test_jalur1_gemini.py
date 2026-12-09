@@ -664,7 +664,15 @@ class TestJalur1GeminiAIAndWebScanner(unittest.TestCase):
                 sess = self
                 model = entities[0] if entities else None
                 class QueryMock:
+                    def __init__(self):
+                        self.tx_types = None
+
                     def filter(self, *conds):
+                        # Ambil literal transaction_type dari kondisi SQLAlchemy agar kueri DEBIT/REFUND dibedakan.
+                        for c in conds:
+                            if getattr(getattr(c, "left", None), "key", None) == "transaction_type":
+                                val = getattr(getattr(c, "right", None), "value", None)
+                                self.tx_types = set(val) if isinstance(val, (list, tuple, set)) else {val}
                         return self
                     def with_for_update(self):
                         return self
@@ -673,6 +681,8 @@ class TestJalur1GeminiAIAndWebScanner(unittest.TestCase):
                     def first(self):
                         for r in sess.records.values():
                             if isinstance(r, model):
+                                if self.tx_types is not None and getattr(r, "transaction_type", None) not in self.tx_types:
+                                    continue
                                 return r
                         return None
                     def delete(self):
@@ -695,6 +705,10 @@ class TestJalur1GeminiAIAndWebScanner(unittest.TestCase):
         mock_db.add(wallet)
         mock_db.add(doc)
         mock_db.add(task)
+        # Refund mengembalikan biaya audit yang benar-benar didebit; sediakan transaksi DEBIT_AUDIT awalnya.
+        mock_db.records["debit"] = TokenTransaction(
+            wallet_id=wallet.id, transaction_type="DEBIT_AUDIT", amount=-1, balance_after=5, reference_id=test_task_id
+        )
 
         # Mock HybridAggregator to simulate web_scan_available=False
         from app.engine.tier4_aggregator import HybridAuditResult

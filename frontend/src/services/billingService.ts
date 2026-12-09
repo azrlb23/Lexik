@@ -23,6 +23,11 @@ export const billingService = {
     return res.data.data;
   },
 
+  async resumeInvoice(orderId: string) {
+    const res = await apiClient.post<{ data: TopupResult }>(`/billing/invoices/${encodeURIComponent(orderId)}/resume`);
+    return res.data.data;
+  },
+
   async listInvoices() {
     const res = await apiClient.get<{ data: Invoice[] }>("/billing/invoices");
     return res.data.data;

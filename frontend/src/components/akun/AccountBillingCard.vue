@@ -4,6 +4,7 @@ import { useAuthStore } from "../../stores/auth";
 import { billingService } from "../../services/billingService";
 import { useModalA11y } from "../../composables/useModalA11y";
 import type { InvoiceRow } from "../../composables/useTokenPurchase";
+import { toInvoiceRow } from "../../utils/invoiceRow";
 import InvoiceList from "../token/InvoiceList.vue";
 
 const authStore = useAuthStore();
@@ -19,22 +20,16 @@ const aiQuotaLabel = computed(() =>
     : `${authStore.user?.ai_chat_allowance_remaining ?? 0} interaksi AI`,
 );
 
-onMounted(async () => {
+async function loadInvoices() {
   try {
     const data = await billingService.listInvoices();
-    invoices.value = (Array.isArray(data) ? data : []).map((i: any) => ({
-      orderId: i.order_id || i.id || "-",
-      name: i.package_name || "Top-up token",
-      amount: Number(i.gross_amount) || 0,
-      status: i.status || "PENDING",
-      date: i.created_at
-        ? new Date(i.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })
-        : "-",
-    }));
+    invoices.value = (Array.isArray(data) ? data : []).map(toInvoiceRow);
   } catch {
     invoices.value = [];
   }
-});
+}
+
+onMounted(loadInvoices);
 </script>
 
 <template>
@@ -83,8 +78,8 @@ onMounted(async () => {
     </div>
 
     <Teleport to="body">
-      <div v-if="openHistory" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="openHistory = false">
-        <div ref="modalRef" tabindex="-1" class="max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-float" role="dialog" aria-modal="true" aria-labelledby="riwayat-modal-judul">
+      <div v-if="openHistory" class="fixed inset-0 z-[70] flex items-end justify-center bg-[#101820]/20 p-4 backdrop-blur-[2px] sm:items-center" @click.self="openHistory = false">
+        <div ref="modalRef" tabindex="-1" class="max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-lg border border-black/[0.06] bg-white p-5 shadow-float" role="dialog" aria-modal="true" aria-labelledby="riwayat-modal-judul">
           <div class="mb-3 flex items-center justify-between gap-3 border-b border-black/[0.06] pb-3">
             <h3 id="riwayat-modal-judul" class="text-[16px] font-semibold tracking-[-0.02em] text-[#101820]">Riwayat pembelian</h3>
             <button
@@ -98,7 +93,7 @@ onMounted(async () => {
               </svg>
             </button>
           </div>
-          <InvoiceList :invoices="invoices" />
+          <InvoiceList :invoices="invoices" @changed="loadInvoices" />
         </div>
       </div>
     </Teleport>

@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useAuthStore } from "../stores/auth";
 import { PACKAGES, useTokenPurchase, type PurchaseTarget } from "../composables/useTokenPurchase";
 import PackageCards from "../components/token/PackageCards.vue";
 import UnitPurchase from "../components/token/UnitPurchase.vue";
 import TokenInvoicePreview from "../components/token/TokenInvoicePreview.vue";
 import TokenGuide from "../components/token/TokenGuide.vue";
+import PendingPaymentsModal from "../components/token/PendingPaymentsModal.vue";
+import { isResumable } from "../utils/invoiceRow";
 
 const authStore = useAuthStore();
 const p = useTokenPurchase();
 const selected = ref<PurchaseTarget>(PACKAGES[1]);
 const showGuide = ref(false);
+const showPending = ref(false);
+const pendingCount = computed(() => p.invoices.value.filter(isResumable).length);
 
 function onChoose(next: PurchaseTarget) {
   selected.value = next;
@@ -32,6 +36,11 @@ async function onPay() {
         <span class="text-[#354B60]">{{ authStore.role === "PREMIUM" ? "Paket Premium" : "Paket Gratis" }}</span>
       </div>
     </header>
+
+    <div v-if="pendingCount > 0" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/[0.08] bg-white px-4 py-3 text-[13.5px]" role="status">
+      <p class="text-[#101820]">Ada <strong class="font-semibold tabular-nums">{{ pendingCount }}</strong> pembayaran yang belum selesai.</p>
+      <button type="button" class="cursor-pointer text-[13px] font-semibold text-[#101820] underline underline-offset-2 transition-colors hover:text-[#354B60] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="showPending = true">Lihat dan lanjutkan</button>
+    </div>
 
     <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
       <div class="space-y-6 lg:col-span-7">
@@ -77,5 +86,6 @@ async function onPay() {
         </div>
       </div>
     </div>
+    <PendingPaymentsModal :open="showPending" :invoices="p.invoices.value" @close="showPending = false" @changed="p.reload()" />
   </main>
 </template>

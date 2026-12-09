@@ -67,7 +67,7 @@ onBeforeUnmount(() => {
 
   <header
     :class="isNordic
-      ? 'fixed inset-x-0 top-[3px] z-40 select-none border-b border-black/[0.06] bg-white'
+      ? ['fixed inset-x-0 top-[3px] z-40 select-none transition-colors duration-200', isScrolled ? 'bg-white/80 backdrop-blur-md' : 'bg-transparent']
       : ['pointer-events-none fixed inset-x-0 top-0 z-50 select-none px-3 transition-all duration-300 sm:px-5', isScrolled ? 'pt-3' : 'pt-0']"
   >
     <div
@@ -77,8 +77,8 @@ onBeforeUnmount(() => {
           ? 'max-w-[1120px] rounded-full border border-white/60 bg-white/70 px-5 shadow-[0_12px_32px_-10px_rgba(20,17,28,0.12)] backdrop-blur-md sm:px-6'
           : 'max-w-[1180px] bg-transparent px-1 sm:px-2']"
     >
-      <div :class="isNordic ? 'flex h-14 items-center justify-between' : ['flex items-center justify-between transition-[height] duration-300', isScrolled ? 'h-[56px]' : 'h-[64px]']">
-        <div class="flex items-center gap-6 lg:gap-8">
+      <div :class="isNordic ? 'flex h-14 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]' : ['flex items-center justify-between transition-[height] duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr]', isScrolled ? 'h-[56px]' : 'h-[64px]']">
+        <div class="flex items-center lg:justify-self-start">
           <router-link
             :to="isGuest ? '/' : isAdmin ? '/admin' : '/dashboard'"
             class="inline-flex h-10 flex-shrink-0 items-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]"
@@ -86,13 +86,13 @@ onBeforeUnmount(() => {
           >
             <VeriTextLogo :size="26" />
           </router-link>
-
-          <div class="hidden lg:flex items-center">
-            <NavLinks :links="navLinks" :is-active="isItemActive" :flat="isNordic" />
-          </div>
         </div>
 
-        <div class="flex items-center justify-end gap-2">
+        <div class="hidden lg:flex items-center justify-center">
+          <NavLinks :links="navLinks" :is-active="isItemActive" :flat="isNordic" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 lg:justify-self-end">
           <NavAuthActions class="hidden lg:flex" :is-guest="isGuest" :is-admin="isAdmin" :name="displayName" :email="userEmail" :role="authStore.role" :balance="balance" :menu-links="menuLinks" @logout="handleLogout" />
 
           <div class="flex items-center gap-2 lg:hidden">

@@ -75,7 +75,7 @@ async def test_paragraph_scope_absorbs_neighbors_without_duplication(tmp_path):
     assert s0.is_modified and s0.current_text == "" and s2.is_modified and s2.current_text == ""
     assert report.document_text == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
 
-    with patch("app.services.report_text_builder.settings.UPLOAD_DIR", str(tmp_path)):
+    with patch("app.services.text_cache.settings.UPLOAD_DIR", str(tmp_path)):
         structured, _ = build_structured_report_view(report, [], [s0, s1, s2])
         assert structured == "Paragraf gabungan baru yang orisinal membahas metode, data, dan hasil."
         resp = build_revised_document_response(report, [s0, s1, s2], "docx")
@@ -97,4 +97,8 @@ def test_anti_aisigns_prompt_and_real_predicted_score():
         "Gemini",
     )
     vars_, _ = AssistantService.generate_paraphrase_variations(orig, gateway=mock_gw)
-    assert vars_[0]["predicted_score"] == 100.0 and vars_[1]["predicted_score"] < 30.0
+    by_text = {v["text"]: v for v in vars_}
+    assert by_text[orig]["predicted_score"] == 100.0 and by_text[orig]["too_similar_to_original"] is True
+    assert by_text["Pendekatan numerik memperkuat keabsahan kajian."]["predicted_score"] < 30.0
+    # Urutan hasil: variasi aman dahulu, salinan mentah paling akhir.
+    assert vars_[-1]["text"] == orig

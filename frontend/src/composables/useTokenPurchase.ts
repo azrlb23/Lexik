@@ -5,6 +5,9 @@ import { openSnap } from "../utils/midtransSnap";
 import { useNotification } from "./useNotification";
 import { usePolling } from "./usePolling";
 import { apiErrorMessage } from "../utils/errorMessage";
+import { toInvoiceRow, type InvoiceRow } from "../utils/invoiceRow";
+
+export type { InvoiceRow };
 
 export interface TokenPackage {
   id: string;
@@ -21,14 +24,6 @@ export interface PurchaseTarget {
   tokens: number;
   price: number;
   tokenAmount?: number;
-}
-
-export interface InvoiceRow {
-  orderId: string;
-  name: string;
-  amount: number;
-  status: string;
-  date: string;
 }
 
 export const UNIT_PRICE = 2000;
@@ -54,13 +49,7 @@ export function useTokenPurchase() {
   async function loadInvoices() {
     try {
       const data = await billingService.listInvoices();
-      invoices.value = (Array.isArray(data) ? data : []).map((i: any) => ({
-        orderId: i.order_id || i.id || "-",
-        name: i.package_name || "Top-up token",
-        amount: Number(i.gross_amount) || 0,
-        status: i.status || "PENDING",
-        date: i.created_at ? new Date(i.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "-",
-      }));
+      invoices.value = (Array.isArray(data) ? data : []).map(toInvoiceRow);
     } catch {
       invoices.value = [];
     }
@@ -117,5 +106,5 @@ export function useTokenPurchase() {
   }
 
   onMounted(load);
-  return { invoices, target, processing, waitingConfirmation, confirm };
+  return { invoices, target, processing, waitingConfirmation, confirm, reload: load };
 }

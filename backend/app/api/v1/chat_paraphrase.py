@@ -21,9 +21,10 @@ from app.services.assistant_service import AssistantService
 from app.services.html_document_service import load_revised_html, plain_text_to_html, sanitize_editor_html, save_revised_html
 from app.services.ooxml_block_locator import apply_rich_inline_to_matching_paragraph
 from app.services.ooxml_run_stitcher import patch_sentence_in_docx
-from app.services.paraphrase_sources import load_scope_sources
 from app.services.paraphrase_recheck import recheck_replacement
 from app.services.paraphrase_scope import _active_sentence_text, resolve_paraphrase_scope_sentences, resolve_paraphrase_scope_text
+from app.services.paraphrase_section_loader import load_paraphrase_context
+from app.services.paraphrase_sources import load_scope_sources
 from app.services.paraphrase_validation import check_standalone_shape
 from app.services.working_docx_store import ensure_working_docx
 
@@ -59,13 +60,18 @@ async def paraphrase_sentence(
     db: AsyncSession = Depends(get_db),  # noqa: B008
 ):
     sentence = await get_owned_sentence(db, payload.sentence_id, current_user.id)
+    ctx, refuse_msg = await load_paraphrase_context(db, sentence, payload.mode)
+    if refuse_msg:
+        raise HTTPException(status_code=422, detail=refuse_msg)
     AssistantService.check_ai_quota_available(current_user, await read_wallet(db, current_user.id), mode=payload.mode)
     scope_text = await resolve_paraphrase_scope_text(db, sentence, payload.mode)
     sources = await load_scope_sources(db, sentence, payload.mode)
     await db.commit()
     async with ai_user_slot(current_user.id, limit=1):
         variations, active_engine = await asyncio.to_thread(
-            AssistantService.generate_paraphrase_variations, scope_text, mode=payload.mode, preferred_engine=payload.preferred_engine, source_texts=sources
+            AssistantService.generate_paraphrase_variations,
+            scope_text, mode=payload.mode, preferred_engine=payload.preferred_engine,
+            source_texts=sources, context=ctx,
         )
     await charge_ai_usage(db, current_user, payload.mode, "AUDIT_SENTENCE", sentence.id, f"Paraphrase {payload.mode} token debit")
     await db.commit()

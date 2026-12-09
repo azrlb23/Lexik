@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import RiwayatFilters, { type RiwayatFilter } from "../components/riwayat/RiwayatFilters.vue";
 import RiwayatRow from "../components/riwayat/RiwayatRow.vue";
+import ConfirmDialog from "../components/common/ConfirmDialog.vue";
 import { isActiveStatus, isFailedStatus, useAuditTasks } from "../composables/useAuditTasks";
 
 const router = useRouter();
@@ -12,7 +13,6 @@ const query = ref("");
 const pendingCancel = ref<string | null>(null);
 const pendingDelete = ref<string | null>(null);
 const pageBtn = "inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F0F5F7] text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60] disabled:cursor-not-allowed disabled:opacity-40";
-const modalCancelBtn = "inline-flex h-11 cursor-pointer items-center justify-center rounded-full border-0 bg-[#F0F5F7] px-6 text-[14.5px] font-semibold text-[#101820] transition-colors duration-200 hover:bg-[#E4EEF3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]";
 
 const shown = computed(() => {
   const q = query.value.trim().toLowerCase();
@@ -107,26 +107,23 @@ async function confirmDelete() {
       </div>
     </section>
 
-    <div v-if="pendingCancel" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/35 p-4 backdrop-blur-[2px] sm:items-center" @click.self="pendingCancel = null">
-      <div class="w-full max-w-md rounded-2xl border border-black/[0.05] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="batal-judul">
-        <h2 id="batal-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Batalkan pemeriksaan?</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Pemeriksaan dihentikan dan token Anda dikembalikan.</p>
-        <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" :class="modalCancelBtn" @click="pendingCancel = null">Kembali</button>
-          <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#101820] px-4 text-[13.5px] font-semibold text-[#F0F5F7] transition-colors duration-200 hover:bg-[#27323F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmCancel">Ya, batalkan</button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDialog
+      :open="pendingCancel !== null"
+      title="Batalkan pemeriksaan?"
+      message="Pemeriksaan dihentikan dan token Anda dikembalikan."
+      confirm-label="Ya, batalkan"
+      @close="pendingCancel = null"
+      @confirm="confirmCancel"
+    />
 
-    <div v-if="pendingDelete" class="fixed inset-0 z-[60] flex items-end justify-center bg-[#101820]/35 p-4 backdrop-blur-[2px] sm:items-center" @click.self="pendingDelete = null">
-      <div class="w-full max-w-md rounded-2xl border border-black/[0.05] bg-white p-7 shadow-float" role="dialog" aria-modal="true" aria-labelledby="hapus-judul">
-        <h2 id="hapus-judul" class="text-[22px] font-semibold tracking-[-0.03em] text-[#101820]">Hapus naskah permanen?</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-[#354B60]">Berkas naskah, laporan audit, dan riwayat parafrase terkait dihapus permanen. Sertifikat dan kode QR naskah ini juga tidak akan valid lagi. Tindakan ini tidak dapat dibatalkan.</p>
-        <div class="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" :class="modalCancelBtn" @click="pendingDelete = null">Kembali</button>
-          <button type="button" class="inline-flex h-9 cursor-pointer items-center justify-center rounded-lg bg-[#B91C1C] px-4 text-[13.5px] font-semibold text-white transition-colors duration-200 hover:bg-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#354B60]" @click="confirmDelete">Ya, hapus permanen</button>
-        </div>
-      </div>
-    </div>
+    <ConfirmDialog
+      :open="pendingDelete !== null"
+      title="Hapus naskah permanen?"
+      message="Berkas naskah, laporan audit, dan riwayat parafrase terkait dihapus permanen. Sertifikat dan kode QR naskah ini juga tidak akan valid lagi. Tindakan ini tidak dapat dibatalkan."
+      confirm-label="Ya, hapus permanen"
+      tone="danger"
+      @close="pendingDelete = null"
+      @confirm="confirmDelete"
+    />
   </div>
 </template>

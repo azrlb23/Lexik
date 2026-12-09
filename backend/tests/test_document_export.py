@@ -14,11 +14,9 @@ BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
-from app.api.v1.chat_paraphrase import apply_paraphrase
 from app.api.v1.reports import export_document
 from app.models.user import User
 from app.models.wallet import TokenWallet
-from app.schemas.chat import ApplyParaphraseRequest
 from app.services.assistant_service import AssistantService
 from app.services.document_export_service import build_revised_document_response, verify_export_integrity
 
@@ -51,8 +49,14 @@ async def test_export_docx_from_original_file_and_structured_fallback(tmp_path):
     s1 = _sent(1, "Kalimat lama yang terdeteksi plagiat.", "Kalimat baru hasil parafrase akademik.", True, 22, 59)
     doc_meta = SimpleNamespace(storage_path=str(src), stored_filename="asal.docx", mime_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
-    with patch("app.services.report_text_builder.settings.UPLOAD_DIR", str(tmp_path)):
-        resp_orig = build_revised_document_response(_make_report(doc_meta), [s0, s1], "docx")
+    report_orig = _make_report(doc_meta)
+    # Ekspor memakai salinan kerja (.working.docx) yang sudah menerima parafrase lewat editor OOXML.
+    working = docx.Document()
+    working.add_paragraph("Bab Satu Pendahuluan")
+    working.add_paragraph("Kalimat baru hasil parafrase akademik.")
+    working.save(str(tmp_path / f"{report_orig.id}.working.docx"))
+    with patch("app.services.text_cache.settings.UPLOAD_DIR", str(tmp_path)):
+        resp_orig = build_revised_document_response(report_orig, [s0, s1], "docx")
     text_orig = "\n".join(p.text for p in docx.Document(io.BytesIO(await _read_stream(resp_orig))).paragraphs)
     assert "Kalimat baru hasil parafrase akademik." in text_orig
     assert "Kalimat lama yang terdeteksi plagiat." not in text_orig
@@ -90,18 +94,18 @@ def test_verify_export_integrity_rejects_corrupt_or_missing_sentence():
 
 async def test_free_user_blocked_from_paraphrase_and_export_403():
     free_user = User(id=uuid.uuid4(), role="FREE")
-    wallet = TokenWallet(balance=5, ai_trial_remaining=3, ai_chat_allowance_remaining=0)
+    wallet = TokenWallet(balance=5, ai_trial_remaining=0, ai_chat_allowance_remaining=0)
     for mode in ("SENTENCE", "PARAGRAPH"):
         with pytest.raises(HTTPException) as exc_q:
             AssistantService.check_ai_quota_available(free_user, wallet, mode=mode)
-        assert exc_q.value.status_code == 403
+        assert exc_q.value.status_code == 402
         with pytest.raises(HTTPException) as exc_c:
             AssistantService.consume_ai_quota(free_user, wallet, mode=mode)
-        assert exc_c.value.status_code == 403
+        assert exc_c.value.status_code == 402
 
-    with pytest.raises(HTTPException) as exc_apply:
-        await apply_paraphrase(ApplyParaphraseRequest(sentence_id=uuid.uuid4(), selected_text="Baru."), current_user=free_user, db=AsyncMock())
-    assert exc_apply.value.status_code == 403
+    # Selama trial masih ada, FREE boleh mencoba parafrase (3x); ekspor tetap khusus PREMIUM.
+    trial_wallet = TokenWallet(balance=5, ai_trial_remaining=3, ai_chat_allowance_remaining=0)
+    AssistantService.check_ai_quota_available(free_user, trial_wallet, mode="SENTENCE")
 
     report = _make_report(owner_id=free_user.id)
     db_mock = AsyncMock()
