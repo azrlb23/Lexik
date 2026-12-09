@@ -67,7 +67,8 @@ class AssistantService:
     @classmethod
     def generate_paraphrase_variations(
         cls, original_text: str, mode: str = "SENTENCE",
-        gateway: DualEngineLLMGateway | None = None, preferred_engine: str = "auto", source_texts: list[str] | None = None,
+        gateway: DualEngineLLMGateway | None = None, preferred_engine: str = "auto",
+        source_texts: list[str] | None = None, context: Any = None,
     ) -> tuple[list[dict[str, Any]], str]:
         pref = (preferred_engine or "").strip().lower()
         # Model lokal hanya melayani bahasa Indonesia; teks bahasa lain tidak boleh jatuh ke sana.
@@ -84,7 +85,9 @@ class AssistantService:
         variations: list[dict[str, Any]] = []
         active_engine = "Synthesis Engine"
         for attempt in range(2):
-            prompt = build_paraphrase_prompt(original_text, mode, source_texts, reinforce_language=attempt > 0)
+            prompt = build_paraphrase_prompt(
+                original_text, mode, source_texts, reinforce_language=attempt > 0, context=context
+            )
             raw_vars, engine_name = _ask_llm_variations(gw, prompt, effective_engine)
             if engine_name:
                 active_engine = engine_name
